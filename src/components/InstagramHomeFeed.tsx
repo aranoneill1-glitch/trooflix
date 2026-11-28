@@ -152,9 +152,9 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
         <button
           onClick={(e) => { e.stopPropagation(); toggleMute(); }}
           aria-label={muted ? "Unmute" : "Mute"}
-          className="absolute bottom-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md"
+          className="absolute bottom-3 right-3 z-10 p-1 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
         >
-          {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </button>
       )}
       {userPaused && (
@@ -431,12 +431,12 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               <div className="mx-3 overflow-hidden rounded-2xl border border-white/[0.08] bg-black relative">
                 <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-3 bg-gradient-to-b from-black/70 via-black/20 to-transparent pointer-events-none">
                   <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="pointer-events-auto flex items-center gap-2.5 min-w-0">
-                    <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full ring-2 ring-white/20 shadow-lg">
+                    <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full shadow-lg">
                       {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <span className="h-full w-full flex items-center justify-center bg-white/15 text-white/80"><User size={20} /></span>}
                     </span>
                     <span className="truncate text-sm font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{name}</span>
                   </Link>
-                  <button onClick={() => { haptic(); setPostMenu({ videoId: video.id, targetUserId: video.uploaderUserId || (creator as any)?.ownerUserId || (creator as any)?.user_id || null, creatorName: name }); }} aria-label="More options" className="pointer-events-auto p-2 rounded-full bg-black/25 backdrop-blur-sm text-white/90 hover:text-white transition">
+                  <button onClick={() => { haptic(); setPostMenu({ videoId: video.id, targetUserId: video.uploaderUserId || (creator as any)?.ownerUserId || (creator as any)?.user_id || null, creatorName: name }); }} aria-label="More options" className="pointer-events-auto p-1 text-white/90 hover:text-white transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                     <MoreHorizontal size={22} />
                   </button>
                 </div>
