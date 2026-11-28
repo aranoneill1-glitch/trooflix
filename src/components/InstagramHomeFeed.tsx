@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Headphones, Heart, Maximize2, MessageCircle, MoreHorizontal, Play, Repeat2, Send, ShoppingBag, User, Volume2, VolumeX } from "lucide-react";
+import { Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShoppingBag, User, Volume2, VolumeX } from "lucide-react";
 import LikeButton from "@/components/LikeButton";
 import CommentSheet from "@/components/CommentSheet";
 import ReportModal from "@/components/ReportModal";
@@ -59,15 +59,15 @@ if (typeof window !== "undefined") {
 function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = true }: { video: any; onOpen: () => void; onLike: () => void; isActive: boolean; onRegister?: (id: number, el: HTMLVideoElement | null) => void; shouldLoad?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
   const [muted, setMuted] = useState(feedMuted);
   const [isLandscape, setIsLandscape] = useState(false);
   const lastTap = useRef(0);
+  const tapTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const fn = (m: boolean) => setMuted(m);
     feedMuteListeners.add(fn);
-    return () => { feedMuteListeners.delete(fn); };
+    return () => { feedMuteListeners.delete(fn); if (tapTimeout.current) clearTimeout(tapTimeout.current); };
   }, []);
 
   useEffect(() => {
@@ -80,7 +80,6 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
     if (!v) return;
     v.muted = muted;
     if (isActive) {
-      if (userPaused) { v.pause(); return; }
       // Browsers block autoplay with sound; if unmuted playback is rejected,
       // fall back to muted just for this clip until the next user gesture.
       v.play().then(() => setPlaying(true)).catch(() => {
@@ -92,27 +91,24 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
       try { v.currentTime = 0; } catch {}
       setPlaying(false);
     }
-  }, [isActive, muted, userPaused]);
+  }, [isActive, muted]);
 
   const handleTap = () => {
     const v = ref.current;
     if (!v) { onOpen(); return; }
     const now = Date.now();
-    if (now - lastTap.current < 300) { onLike(); lastTap.current = 0; return; }
-    lastTap.current = now;
-    // First tap on an active, muted clip turns sound on globally (user gesture).
-    if (isActive && v.muted) {
-      setFeedMuted(false);
-      if (v.paused) v.play().catch(() => {});
+    if (now - lastTap.current < 300) {
+      if (tapTimeout.current) clearTimeout(tapTimeout.current);
+      onLike();
+      lastTap.current = 0;
       return;
     }
-    if (v.paused) {
-      setUserPaused(false);
-      v.play().catch(() => {});
-    } else {
-      setUserPaused(true);
-      v.pause();
-    }
+    lastTap.current = now;
+    if (tapTimeout.current) clearTimeout(tapTimeout.current);
+    tapTimeout.current = setTimeout(() => {
+      onOpen();
+      lastTap.current = 0;
+    }, 280);
   };
 
   const toggleMute = () => {
@@ -145,9 +141,12 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
       )}
       <button
         className="absolute inset-0"
-        aria-label="Play or pause"
+        aria-label="Open video"
         onClick={handleTap}
       />
+      <span className="absolute bottom-3 left-3 z-10 text-[11px] font-semibold text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] pointer-events-none">
+        {timeAgo(video.createdAt)}
+      </span>
       {src && (
         <button
           onClick={(e) => { e.stopPropagation(); toggleMute(); }}
@@ -156,11 +155,6 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
         >
           {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </button>
-      )}
-      {userPaused && (
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <Play size={44} fill="white" className="text-white/80 drop-shadow-lg" />
-        </span>
       )}
     </div>
   );
@@ -477,13 +471,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                   {Number(repostCounts[String(video.id)] || 0) > 0 && <span className="text-sm font-semibold tabular-nums">{Number(repostCounts[String(video.id)] || 0).toLocaleString()}</span>}
                 </button>
                 <button onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="text-white active:opacity-60"><Send size={23} strokeWidth={1.7} /></button>
-                <button
-                  onClick={() => { haptic(); openShortsPlayer(video.id); }}
-                  aria-label="Open shorts player"
-                  className="ml-auto text-white active:opacity-60"
-                >
-                  <Maximize2 size={23} strokeWidth={1.7} />
-                </button>
               </div>
 
               <div className="px-3 pt-1.5">
@@ -494,7 +481,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 {commentCount > 0 && (
                   <button onClick={() => setSheetVideo(video.id)} className="mt-1 text-[13px] font-medium text-white/60">View all {commentCount} comments</button>
                 )}
-                <p className="mt-1 text-[11px] font-medium uppercase tracking-wide text-white/50">{timeAgo(video.createdAt)}</p>
               </div>
             </article>
             </React.Fragment>
