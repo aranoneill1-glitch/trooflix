@@ -28,6 +28,7 @@ export default function TopBar({ onMenu }: Props) {
   const lastScrollY = useRef(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isCreator, setIsCreator] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -71,6 +72,7 @@ export default function TopBar({ onMenu }: Props) {
   useEffect(() => {
     getCachedUser().then((u) => {
       if (u) {
+        setIsSignedIn(true);
         fetch(`/api/profile?user_id=${u.id}`)
           .then((r) => r.json())
           .then((d) => {
@@ -80,6 +82,8 @@ export default function TopBar({ onMenu }: Props) {
             }
           })
           .catch(() => {});
+      } else {
+        setIsSignedIn(false);
       }
     });
   }, []);
@@ -206,7 +210,7 @@ export default function TopBar({ onMenu }: Props) {
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('open-notifications'))}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition"
+                className={`w-9 h-9 rounded-full items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition ${!isSignedIn ? "hidden md:flex" : "flex"}`}
                 aria-label="Notifications"
               >
                 <Bell size={18} />
@@ -248,7 +252,7 @@ export default function TopBar({ onMenu }: Props) {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('toggle-notifications'))}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition"
+                  className={`w-9 h-9 rounded-full items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition ${!isSignedIn ? "hidden md:flex" : "flex"}`}
                   aria-label="Notifications"
                 >
                   <Bell size={18} />
@@ -258,7 +262,7 @@ export default function TopBar({ onMenu }: Props) {
               <button 
                 onClick={handleRefresh}
                 disabled={isRefreshing}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition disabled:opacity-50"
+                className={`w-9 h-9 rounded-full items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition disabled:opacity-50 ${!isSignedIn ? "hidden md:flex" : "flex"}`}
                 aria-label="Refresh App"
               >
                 <RefreshCw size={18} className={isRefreshing ? "animate-spin" : ""} />
