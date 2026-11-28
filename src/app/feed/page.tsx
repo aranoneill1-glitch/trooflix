@@ -2,7 +2,7 @@
 import { getCachedUser, getCachedVideos, getCachedCreators } from "@/lib/cache";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send } from "lucide-react";
+import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw } from "lucide-react";
 import LikeButton, { externalLike } from "@/components/LikeButton";
 import { motion, AnimatePresence } from "framer-motion";
 import CommentSheet from "@/components/CommentSheet";
@@ -934,6 +934,14 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
     }
   };
 
+  const skipBy = (seconds: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    const next = Math.max(0, Math.min(v.duration || 0, v.currentTime + seconds));
+    v.currentTime = next;
+    if (v.duration) setProgress((next / v.duration) * 100);
+  };
+
   const toggleExpand = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsExpanded(!isExpanded);
@@ -1074,7 +1082,35 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {showPlayIcon && (
+      {!isPlaying && isActive && !isBuffering && !hasError ? (
+        <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+          <div className="flex items-center gap-8 pointer-events-auto">
+            <button
+              onClick={(e) => { e.stopPropagation(); skipBy(-10); }}
+              className="relative w-14 h-14 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
+              aria-label="Rewind 10 seconds"
+            >
+              <RotateCcw size={34} strokeWidth={1.8} />
+              <span className="absolute text-[10px] font-bold mt-[1px]">10</span>
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); handleScreenClick(); }}
+              className="w-20 h-20 bg-black/45 backdrop-blur-sm rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
+              aria-label="Play"
+            >
+              <Play size={40} className="text-white ml-1" fill="currentColor" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); skipBy(10); }}
+              className="relative w-14 h-14 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
+              aria-label="Forward 10 seconds"
+            >
+              <RotateCw size={34} strokeWidth={1.8} />
+              <span className="absolute text-[10px] font-bold mt-[1px]">10</span>
+            </button>
+          </div>
+        </div>
+      ) : showPlayIcon && (
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
           <div className="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center">
             {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-2" fill="currentColor" />}
@@ -1082,7 +1118,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+84px)] lg:bottom-[150px] z-30 flex flex-col items-start gap-3 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
+      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+78px)] lg:bottom-[120px] z-30 flex flex-col items-start gap-3 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
         <div 
           className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer pointer-events-auto max-w-[92%]"
           onClick={toggleExpand}
