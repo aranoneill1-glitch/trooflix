@@ -139,7 +139,7 @@ export default function UserMenu() {
     return (
       <Link
         href="/login"
-        className="inline-flex items-center justify-center rounded-full bg-[#E53945] hover:bg-[#d12e39] px-5 py-2 text-sm font-bold text-white shadow-[0_8px_24px_rgba(229,57,69,0.4)] transition"
+        className="inline-flex items-center justify-center rounded-full bg-[#E53945] hover:bg-[#d12e39] px-4 py-1.5 text-[13px] font-bold text-white shadow-[0_8px_24px_rgba(229,57,69,0.4)] transition"
       >
         Sign In
       </Link>
