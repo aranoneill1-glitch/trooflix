@@ -2,7 +2,8 @@
 import { getCachedUser, getCachedVideos, getCachedCreators } from "@/lib/cache";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw, X } from "lucide-react";
 import LikeButton, { externalLike } from "@/components/LikeButton";
 import { motion, AnimatePresence } from "framer-motion";
 import CommentSheet from "@/components/CommentSheet";
@@ -303,7 +304,7 @@ export default function ShortsFeedPage() {
 
   return (
     <main className="h-[100dvh] w-full bg-[#050505] overflow-hidden flex flex-col lg:flex-row">
-      <Link href="/" aria-label="Return to Home" className="fixed left-4 top-[calc(env(safe-area-inset-top)+22px)] z-[100] inline-flex h-11 w-11 items-center justify-center text-white drop-shadow-lg transition hover:scale-110">
+      <Link href="/" aria-label="Return to Home" className="hidden lg:inline-flex fixed left-4 top-[calc(env(safe-area-inset-top)+22px)] z-[100] h-11 w-11 items-center justify-center text-white drop-shadow-lg transition hover:scale-110">
         <ArrowLeft size={28} strokeWidth={2.5} />
       </Link>
       
@@ -656,6 +657,7 @@ function DesktopVideoShort({ video, isMuted, onSetActive, shouldLoad = true, ini
 }
 
 function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void }) {
+  const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isActive, setIsActive] = useState(false);
   const onSetActiveRef = useRef(onSetActive);
@@ -1012,8 +1014,47 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
     }
   }, [isDragging, scrubTime]);
 
+  const handleClose = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) router.back();
+    else router.push("/");
+  };
+
   return (
     <div className="relative w-full h-[100dvh] snap-start snap-always bg-black flex items-center justify-center overflow-hidden">
+      <div className={`absolute top-[calc(env(safe-area-inset-top)+10px)] left-0 right-0 z-[120] px-4 flex items-center justify-between pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
+        <div className="flex items-center gap-2.5 min-w-0 pointer-events-auto">
+          <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="shrink-0">
+            <div className="w-11 h-11 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e] shadow-lg">
+              {finalPhoto ? (
+                <img src={finalPhoto} alt={finalName} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-sm font-black text-white bg-gradient-to-br from-[#E53945] to-[#8a1e26]">
+                  {finalName.charAt(0).toUpperCase()}
+                </div>
+              )}
+            </div>
+          </Link>
+          <div className="min-w-0 flex items-center gap-2">
+            <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="text-white text-[15px] font-semibold drop-shadow-md truncate max-w-[140px]">
+              {finalName}
+            </Link>
+            <button
+              onClick={handleFollow}
+              disabled={isSubmittingFollow}
+              className={`shrink-0 px-3 py-1 text-xs font-bold rounded-md transition border ${isFollowing ? "bg-white/10 border-white/20 text-white" : "bg-white/20 border-white/30 text-white hover:bg-white/30"} ${isSubmittingFollow ? "opacity-50 cursor-wait" : ""}`}
+            >
+              {isFollowing ? "Following" : "Follow"}
+            </button>
+          </div>
+        </div>
+        <button
+          onClick={handleClose}
+          aria-label="Close"
+          className="pointer-events-auto w-10 h-10 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
+        >
+          <X size={28} strokeWidth={2.2} />
+        </button>
+      </div>
       <video
         ref={videoRef}
         data-short-player
@@ -1052,7 +1093,11 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
           setIsBuffering(false);
           setIsPlaying(true);
         }}
-        onPause={() => setIsPlaying(false)}
+        onPause={() => {
+          setIsPlaying(false);
+          setControlsVisible(true);
+          if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
+        }}
         onError={() => {
           const mediaError = videoRef.current?.error;
           if (!mediaError) return;
@@ -1103,7 +1148,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {(controlsVisible || !isPlaying) && isActive && !isBuffering && !hasError && (
+      {controlsVisible && isActive && !isBuffering && !hasError && (
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
           <div className="flex items-center gap-8 pointer-events-auto">
             <button
@@ -1144,31 +1189,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
           {!isExpanded && hasLongDescription && (
             <span className="text-white/60 font-bold ml-1.5 hover:text-white">... more</span>
           )}
-        </div>
-
-        {/* Avatar/creator kept out of bottom action tab */}
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="flex items-center gap-2 group">
-            <div className="w-11 h-11 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e] shadow-lg">
-              {finalPhoto ? (
-                <img src={finalPhoto} alt={finalName} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-sm font-black text-white bg-gradient-to-br from-[#E53945] to-[#8a1e26]">
-                  {finalName.charAt(0).toUpperCase()}
-                </div>
-              )}
-            </div>
-            <span className="text-white text-[14px] font-semibold drop-shadow-md group-hover:text-white/80 transition-colors">
-              {finalName}
-            </span>
-          </Link>
-          <button 
-            onClick={handleFollow} 
-            disabled={isSubmittingFollow}
-            className={`ml-1 px-3 py-1 text-xs font-bold rounded-md transition border ${isFollowing ? "bg-white/10 border-white/20 text-white" : "bg-white/20 border-white/30 text-white hover:bg-white/30"} ${isSubmittingFollow ? "opacity-50 cursor-wait" : ""}`}
-          >
-            {isFollowing ? "Following" : "Follow"}
-          </button>
         </div>
 
       </div>
