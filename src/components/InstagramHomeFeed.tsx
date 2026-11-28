@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Headphones, Heart, Maximize2, MessageCircle, MoreHorizontal, Play, Repeat2, Send, ShoppingBag, Volume2, VolumeX } from "lucide-react";
+import { Headphones, Heart, Maximize2, MessageCircle, MoreHorizontal, Play, Repeat2, Send, ShoppingBag, User, Volume2, VolumeX } from "lucide-react";
 import LikeButton from "@/components/LikeButton";
 import CommentSheet from "@/components/CommentSheet";
 import ReportModal from "@/components/ReportModal";
@@ -428,20 +428,18 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               ref={(el) => { if (el) postRefs.current.set(video.id, el); else postRefs.current.delete(video.id); }}
               className="pb-3"
             >
-              <header className="flex items-center gap-2.5 px-3 py-2.5">
-                <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-gradient-to-tr from-[#f09433] to-[#dc2743] p-[1.5px]">
-                  <span className="block h-full w-full overflow-hidden rounded-full border-2 border-[#08090c]">
-                    {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center bg-[#E53945] text-xs font-bold text-white">{name[0]}</span>}
-                  </span>
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-semibold text-white/95">{name}</p>
-                  <p className="truncate text-[11px] font-medium text-white/55">{video.category || "Trooflix"}</p>
+              <div className="mx-3 overflow-hidden rounded-2xl border border-white/[0.08] bg-black relative">
+                <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-3 bg-gradient-to-b from-black/70 via-black/20 to-transparent pointer-events-none">
+                  <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="pointer-events-auto flex items-center gap-2.5 min-w-0">
+                    <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full ring-2 ring-white/20 shadow-lg">
+                      {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <span className="h-full w-full flex items-center justify-center bg-white/15 text-white/80"><User size={20} /></span>}
+                    </span>
+                    <span className="truncate text-sm font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{name}</span>
+                  </Link>
+                  <button onClick={() => { haptic(); setPostMenu({ videoId: video.id, targetUserId: video.uploaderUserId || (creator as any)?.ownerUserId || (creator as any)?.user_id || null, creatorName: name }); }} aria-label="More options" className="pointer-events-auto p-2 rounded-full bg-black/25 backdrop-blur-sm text-white/90 hover:text-white transition">
+                    <MoreHorizontal size={22} />
+                  </button>
                 </div>
-                <button onClick={() => { haptic(); setPostMenu({ videoId: video.id, targetUserId: video.uploaderUserId || (creator as any)?.ownerUserId || (creator as any)?.user_id || null, creatorName: name }); }} aria-label="More options" className="p-1 text-white/70 hover:text-white transition"><MoreHorizontal size={20} /></button>
-              </header>
-
-              <div className="mx-3 overflow-hidden rounded-2xl border border-white/[0.08] bg-black">
                 <PostMedia
                   video={video}
                   isActive={activeId === video.id}
