@@ -434,7 +434,10 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                     <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full shadow-lg">
                       {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <span className="h-full w-full flex items-center justify-center bg-white/15 text-white/80"><User size={20} /></span>}
                     </span>
-                    <span className="truncate text-sm font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{name}</span>
+                    <span className="min-w-0 flex flex-col">
+                      <span className="truncate text-sm font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{name}</span>
+                      <span className="truncate text-[11px] font-medium text-white/75 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{video.category || "Trooflix"}</span>
+                    </span>
                   </Link>
                   <button onClick={() => { haptic(); setPostMenu({ videoId: video.id, targetUserId: video.uploaderUserId || (creator as any)?.ownerUserId || (creator as any)?.user_id || null, creatorName: name }); }} aria-label="More options" className="pointer-events-auto p-1 text-white/90 hover:text-white transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                     <MoreHorizontal size={22} />
