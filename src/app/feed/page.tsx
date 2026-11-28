@@ -693,6 +693,8 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   const wasPlayingRef = useRef(false);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
   const [showPlayIcon, setShowPlayIcon] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(false);
+  const controlsTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [showError, setShowError] = useState(false);
@@ -920,17 +922,35 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
     return () => { if (requestRef.current) cancelAnimationFrame(requestRef.current); };
   }, [isDragging]);
 
+  const showControlsTemporarily = () => {
+    setControlsVisible(true);
+    if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
+    controlsTimerRef.current = setTimeout(() => {
+      if (!videoRef.current?.paused) setControlsVisible(false);
+    }, 2500);
+  };
+
   const handleScreenClick = () => {
-    if (videoRef.current) {
-      if (videoRef.current.paused) {
-        videoRef.current.play();
-        setIsPlaying(true);
-      } else {
-        videoRef.current.pause();
-        setIsPlaying(false);
-      }
-      setShowPlayIcon(true);
-      setTimeout(() => setShowPlayIcon(false), 800);
+    if (controlsVisible) {
+      setControlsVisible(false);
+      if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
+    } else {
+      showControlsTemporarily();
+    }
+  };
+
+  const togglePlayPause = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play();
+      setIsPlaying(true);
+      showControlsTemporarily();
+    } else {
+      v.pause();
+      setIsPlaying(false);
+      setControlsVisible(true);
+      if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
     }
   };
 
@@ -940,6 +960,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
     const next = Math.max(0, Math.min(v.duration || 0, v.currentTime + seconds));
     v.currentTime = next;
     if (v.duration) setProgress((next / v.duration) * 100);
+    showControlsTemporarily();
   };
 
   const toggleExpand = (e: React.MouseEvent) => {
@@ -1082,7 +1103,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {!isPlaying && isActive && !isBuffering && !hasError ? (
+      {(controlsVisible || !isPlaying) && isActive && !isBuffering && !hasError && (
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
           <div className="flex items-center gap-8 pointer-events-auto">
             <button
@@ -1094,11 +1115,11 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               <span className="absolute text-[10px] font-bold mt-[1px]">10</span>
             </button>
             <button
-              onClick={(e) => { e.stopPropagation(); handleScreenClick(); }}
+              onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}
               className="w-20 h-20 bg-black/45 backdrop-blur-sm rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
-              aria-label="Play"
+              aria-label={isPlaying ? "Pause" : "Play"}
             >
-              <Play size={40} className="text-white ml-1" fill="currentColor" />
+              {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-1" fill="currentColor" />}
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); skipBy(10); }}
@@ -1110,15 +1131,9 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             </button>
           </div>
         </div>
-      ) : showPlayIcon && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-          <div className="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center">
-            {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-2" fill="currentColor" />}
-          </div>
-        </div>
       )}
 
-      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+78px)] lg:bottom-[120px] z-30 flex flex-col items-start gap-3 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
+      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+82px)] lg:bottom-[94px] z-30 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
         <div 
           className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer pointer-events-auto max-w-[92%]"
           onClick={toggleExpand}
@@ -1134,11 +1149,11 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         {/* Avatar/creator kept out of bottom action tab */}
         <div className="flex items-center gap-2 pointer-events-auto">
           <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="flex items-center gap-2 group">
-            <div className="w-9 h-9 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e]">
+            <div className="w-11 h-11 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e] shadow-lg">
               {finalPhoto ? (
                 <img src={finalPhoto} alt={finalName} className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-xs font-black text-white bg-gradient-to-br from-[#E53945] to-[#8a1e26]">
+                <div className="w-full h-full flex items-center justify-center text-sm font-black text-white bg-gradient-to-br from-[#E53945] to-[#8a1e26]">
                   {finalName.charAt(0).toUpperCase()}
                 </div>
               )}
