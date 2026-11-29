@@ -435,10 +435,6 @@ function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
   return (
     <>
       <section className="relative text-center max-w-3xl mx-auto mb-14">
-        <div className="w-20 h-20 mx-auto rounded-full bg-red-500/12 border border-red-500/20 flex items-center justify-center mb-7 shadow-[0_12px_40px_rgba(229,57,69,0.18)]">
-          <Heart size={34} className="text-red-600" fill="currentColor" />
-        </div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-red-600 mb-4">About Trooflix</p>
         <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[0.95] mb-6">
           Built for creators.
           <br />
@@ -498,9 +494,6 @@ function GuideContent() {
   return (
     <>
       <section className="relative text-center max-w-4xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-6">
-          <Sparkles size={14} className="text-red-600" /> Trooflix User Guide
-        </div>
         <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
           Everything Trooflix can do.
           <br />
