@@ -365,9 +365,9 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
             },
             {
               key: "guide",
-              label: "User Guide",
+              label: "Trooflix",
               image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=600&auto=format&fit=crop",
-              href: "/guide",
+              href: "/guide?tab=about",
             },
           ].map((item) => {
             const inner = (
