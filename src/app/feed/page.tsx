@@ -708,8 +708,61 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   const [floatingHearts, setFloatingHearts] = useState<{ id: number; x: number; y: number }[]>([]);
   const lastTapRef = useRef<number>(0);
   const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const holdTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const holdIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const holdActiveRef = useRef<"left" | "right" | null>(null);
+  const suppressClickRef = useRef(false);
+  const [holdSide, setHoldSide] = useState<"left" | "right" | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+      if (holdIntervalRef.current) clearInterval(holdIntervalRef.current);
+    };
+  }, []);
+
+  const stopHold = () => {
+    if (holdTimerRef.current) { clearTimeout(holdTimerRef.current); holdTimerRef.current = null; }
+    if (holdIntervalRef.current) { clearInterval(holdIntervalRef.current); holdIntervalRef.current = null; }
+    if (holdActiveRef.current) {
+      const v = videoRef.current;
+      if (v && holdActiveRef.current === "right") v.playbackRate = 1;
+      holdActiveRef.current = null;
+      setHoldSide(null);
+      suppressClickRef.current = true;
+      setTimeout(() => { suppressClickRef.current = false; }, 250);
+    }
+  };
+
+  const startHold = (e: React.PointerEvent<HTMLVideoElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const side: "left" | "right" = e.clientX - rect.left < rect.width / 2 ? "left" : "right";
+    stopHold();
+    holdTimerRef.current = setTimeout(() => {
+      if (clickTimeoutRef.current) { clearTimeout(clickTimeoutRef.current); clickTimeoutRef.current = null; }
+      holdActiveRef.current = side;
+      setHoldSide(side);
+      const v = videoRef.current;
+      if (!v) return;
+      if (side === "right") {
+        v.playbackRate = 1.5;
+        v.play().catch(() => {});
+      } else {
+        holdIntervalRef.current = setInterval(() => {
+          const vid = videoRef.current;
+          if (!vid) return;
+          vid.currentTime = Math.max(0, vid.currentTime - 1.2);
+        }, 120);
+      }
+    }, 320);
+  };
 
   const handleVideoTap = (e: React.MouseEvent<HTMLVideoElement>) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
     const now = Date.now();
     const diff = now - lastTapRef.current;
     if (diff < 320) {
@@ -1115,13 +1168,28 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             setShowError(true);
           }, 900);
         }}
-        className={`w-full h-full ${isLandscape ? "object-contain bg-black" : "object-cover"} cursor-pointer`}
+        className={`w-full h-full ${isLandscape ? "object-contain bg-black" : "object-cover"} cursor-pointer select-none`}
+        style={{ WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } as any}
+        draggable={false}
+        onContextMenu={(e) => e.preventDefault()}
+        onPointerDown={startHold}
+        onPointerUp={stopHold}
+        onPointerLeave={stopHold}
+        onPointerCancel={stopHold}
         onClick={handleVideoTap}
       />
 
       {isActive && isBuffering && !hasError && (
         <div className="absolute inset-0 z-[15] flex items-center justify-center pointer-events-none">
           <div className="w-10 h-10 border-[3px] border-white/25 border-t-white rounded-full animate-spin" />
+        </div>
+      )}
+
+      {isActive && holdSide && !hasError && (
+        <div className={`absolute inset-y-0 ${holdSide === "left" ? "left-0" : "right-0"} w-1/2 z-[16] flex items-center ${holdSide === "left" ? "justify-start pl-10" : "justify-end pr-10"} pointer-events-none`}>
+          <div className="px-3 py-1.5 rounded-full bg-black/45 text-white text-sm font-bold backdrop-blur-sm">
+            {holdSide === "right" ? "1.5x" : "« Rewind"}
+          </div>
         </div>
       )}
 
