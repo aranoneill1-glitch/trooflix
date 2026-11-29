@@ -358,10 +358,10 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               href: "/merchandise",
             },
             {
-              key: "about",
-              label: "About",
-              image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=600&auto=format&fit=crop",
-              href: "/about",
+              key: "troocoins",
+              label: "TrooCoins",
+              image: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=600&auto=format&fit=crop",
+              href: "/troocoins",
             },
             {
               key: "guide",
