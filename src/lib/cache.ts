@@ -64,6 +64,35 @@ export function onUserChange(fn: (user: AuthUser) => void) {
 }
 
 // ---------------------------------------------------------------------------
+// Storage helpers (cold-start hydration)
+// ---------------------------------------------------------------------------
+
+const LS_PREFIX = "trooflix:cache:";
+
+function lsGet<T>(key: string, ttlMs: number): { value: T; at: number } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LS_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.at !== "number") return null;
+    if (Date.now() - parsed.at > ttlMs) return null;
+    return { value: parsed.value as T, at: parsed.at };
+  } catch {
+    return null;
+  }
+}
+
+function lsSet(key: string, value: any) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LS_PREFIX + key, JSON.stringify({ at: Date.now(), value }));
+  } catch {
+    // ignore quota/serialization errors
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Videos cache
 // ---------------------------------------------------------------------------
 
@@ -73,6 +102,15 @@ let videosInflight: Promise<Video[]> | null = null;
 const videosListeners = new Set<(v: Video[]) => void>();
 let videosFetchedAt = 0;
 const VIDEOS_TTL_MS = 60_000; // 60s
+
+// Hydrate from localStorage for instant cold start
+(() => {
+  const hit = lsGet<Video[]>("videos", VIDEOS_TTL_MS);
+  if (hit && Array.isArray(hit.value)) {
+    cachedVideos = hit.value;
+    videosFetchedAt = hit.at;
+  }
+})();
 
 async function fetchVideos(): Promise<Video[]> {
   try {
@@ -93,6 +131,7 @@ export async function getCachedVideos(opts: { force?: boolean } = {}): Promise<V
     const v = await fetchVideos();
     cachedVideos = v;
     videosFetchedAt = Date.now();
+    lsSet("videos", v);
     videosInflight = null;
     videosListeners.forEach((fn) => fn(v));
     return v;
@@ -125,6 +164,14 @@ const creatorsListeners = new Set<(c: any[]) => void>();
 let creatorsFetchedAt = 0;
 const CREATORS_TTL_MS = 60_000;
 
+(() => {
+  const hit = lsGet<any[]>("creators", CREATORS_TTL_MS);
+  if (hit && Array.isArray(hit.value)) {
+    cachedCreators = hit.value;
+    creatorsFetchedAt = hit.at;
+  }
+})();
+
 async function fetchCreators(): Promise<any[]> {
   try {
     const r = await fetch("/api/creators", { cache: "no-store" });
@@ -144,6 +191,7 @@ export async function getCachedCreators(opts: { force?: boolean } = {}): Promise
     const c = await fetchCreators();
     cachedCreators = c;
     creatorsFetchedAt = Date.now();
+    lsSet("creators", c);
     creatorsInflight = null;
     creatorsListeners.forEach((fn) => fn(c));
     return c;
@@ -220,6 +268,14 @@ const productsListeners = new Set<(p: any[]) => void>();
 let productsFetchedAt = 0;
 const PRODUCTS_TTL_MS = 60_000;
 
+(() => {
+  const hit = lsGet<any[]>("products", PRODUCTS_TTL_MS);
+  if (hit && Array.isArray(hit.value)) {
+    cachedProducts = hit.value;
+    productsFetchedAt = hit.at;
+  }
+})();
+
 async function fetchProducts(): Promise<any[]> {
   try {
     const r = await fetch("/api/products/global");
@@ -239,6 +295,7 @@ export async function getCachedProducts(opts: { force?: boolean } = {}): Promise
     const p = await fetchProducts();
     cachedProducts = p;
     productsFetchedAt = Date.now();
+    lsSet("products", p);
     productsInflight = null;
     productsListeners.forEach((fn) => fn(p));
     return p;

@@ -373,35 +373,27 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
             {
               key: "categories",
               label: "Categories",
-              image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=600&auto=format&fit=crop",
               onClick: () => { haptic(); setShowCategoryDropdown((v) => !v); },
             },
             {
               key: "marketplace",
               label: "Marketplace",
-              image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?q=80&w=600&auto=format&fit=crop",
               href: "/merchandise",
             },
             {
               key: "troocoins",
               label: "TrooCoins",
-              image: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=600&auto=format&fit=crop",
               href: "/troocoins",
             },
             {
               key: "guide",
               label: "Trooflix",
-              image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=600&auto=format&fit=crop",
               href: "/guide?tab=about",
             },
           ].map((item) => {
             const inner = (
-              <div className="relative aspect-[5/2] rounded-2xl overflow-hidden border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
-                <img src={item.image} alt={item.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                <div className="absolute inset-0 bg-black/30" />
-                <div className="absolute inset-0 flex items-center justify-center p-2">
-                  <span className="block text-[11px] font-bold text-white leading-tight text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">{item.label}</span>
-                </div>
+              <div className="relative h-14 rounded-2xl overflow-hidden border border-white/10 bg-white/[0.05] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-center justify-center px-2">
+                <span className="block text-[11px] font-semibold text-white leading-tight text-center">{item.label}</span>
               </div>
             );
             return item.href ? (
@@ -409,7 +401,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 {inner}
               </Link>
             ) : (
-              <button key={item.key} onClick={item.onClick} className="block text-left active:scale-[0.98] transition-transform">
+              <button key={item.key} onClick={item.onClick} className="block w-full text-left active:scale-[0.98] transition-transform">
                 {inner}
               </button>
             );
@@ -458,7 +450,8 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       {/* Posts */}
       <div className="space-y-5 py-3">
         {posts.map(({ video, creator, commentCount }, index) => {
-          const name = creator?.name || "Trooflix Creator";
+          const creatorsLoading = !creator && creators.length === 0;
+          const name = creator?.name || (creatorsLoading ? "" : "Trooflix Creator");
           const avatar = creator?.photoUrl;
           const shouldLoad = activeIndex === -1 ? index < 2 : Math.abs(index - activeIndex) <= 1;
           return (
@@ -472,11 +465,15 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               <div className="mx-3 overflow-hidden rounded-2xl bg-black relative">
                 <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-3 bg-gradient-to-b from-black/70 via-black/20 to-transparent pointer-events-none">
                   <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="pointer-events-auto flex items-center gap-2.5 min-w-0">
-                    <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full shadow-lg">
-                      {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <span className="h-full w-full flex items-center justify-center bg-white/15 text-white/80"><User size={20} /></span>}
+                    <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full shadow-lg bg-white/10">
+                      {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : creatorsLoading ? <span className="block h-full w-full animate-pulse bg-white/10" /> : <span className="h-full w-full flex items-center justify-center bg-white/15 text-white/80"><User size={20} /></span>}
                     </span>
-                    <span className="min-w-0 flex flex-col">
-                      <span className="truncate text-sm font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{name}</span>
+                    <span className="min-w-0 flex flex-col gap-1">
+                      {creatorsLoading ? (
+                        <span className="h-3.5 w-24 rounded bg-white/15 animate-pulse" />
+                      ) : (
+                        <span className="truncate text-sm font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{name}</span>
+                      )}
                       <span className="truncate text-[11px] font-medium text-white/75 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{video.category || "Trooflix"}</span>
                     </span>
                   </Link>
