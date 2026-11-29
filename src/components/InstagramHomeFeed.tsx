@@ -442,7 +442,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               ref={(el) => { if (el) postRefs.current.set(video.id, el); else postRefs.current.delete(video.id); }}
               className="pb-3"
             >
-              <div className="mx-3 overflow-hidden rounded-2xl border border-white/[0.08] bg-black relative">
+              <div className="mx-3 overflow-hidden rounded-2xl bg-black relative">
                 <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-3 bg-gradient-to-b from-black/70 via-black/20 to-transparent pointer-events-none">
                   <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="pointer-events-auto flex items-center gap-2.5 min-w-0">
                     <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full shadow-lg">

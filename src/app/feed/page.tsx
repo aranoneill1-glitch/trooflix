@@ -1028,7 +1028,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
 
   return (
     <div className="relative w-full h-[100dvh] snap-start snap-always bg-black flex items-center justify-center overflow-hidden">
-      <div className={`absolute top-0 left-0 right-0 z-[9999] pt-[calc(env(safe-area-inset-top)+12px)] pb-4 px-4 flex items-center justify-between pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
+      <div className={`absolute top-0 left-0 right-0 z-[9999] pt-[calc(env(safe-area-inset-top)+24px)] pb-4 px-4 flex items-center justify-between pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
         <div className="flex items-center gap-2.5 min-w-0 pointer-events-auto">
           <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="shrink-0">
             <div className="w-11 h-11 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e] shadow-lg">
@@ -1185,7 +1185,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+82px)] lg:bottom-[94px] z-30 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
+      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
         <div 
           className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer pointer-events-auto max-w-[92%]"
           onClick={toggleExpand}
