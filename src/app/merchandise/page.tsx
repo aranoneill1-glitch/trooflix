@@ -149,59 +149,42 @@ export default function MerchandisePage() {
     <main className="min-h-screen bg-[#09090B] text-white pb-24 lg:pb-20 font-sans selection:bg-[#E53945]/30">
       <TopBar />
       
-                  {/* CINEMATIC HERO */}
-      <div className="relative w-full h-[40vh] md:h-[50vh] mt-[calc(env(safe-area-inset-top)+56px)]">
-        <img
-          src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2000&auto=format&fit=crop"
-          alt="Marketplace"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-black/40 to-black/60" />
-        
-        <button
-          onClick={() => router.back()}
-          className="absolute top-6 left-6 z-20 w-10 h-10 bg-black/40 rounded-full flex items-center justify-center text-white hover:bg-black/60 transition border border-white/10"
-        >
-          <ArrowLeft size={20} />
-        </button>
-
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-12 pb-2 md:pb-3 z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-2">
+      <div className="pt-[calc(env(safe-area-inset-top)+72px)] px-4 md:px-8 max-w-7xl mx-auto">
+        <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <p className="text-[10px] md:text-xs tracking-[0.4em] text-[#E53945] font-semibold mb-2 uppercase">
-              Explore Merchandise
-            </p>
-            <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-white drop-shadow-2xl">
+            <p className="text-[10px] md:text-xs tracking-[0.35em] text-[#E53945] font-semibold mb-1 uppercase">Explore Merchandise</p>
+            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white">
               Creators <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-[#E53945]">Market</span>
             </h1>
           </div>
-
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0 pt-1">
             <button
               onClick={() => setShowWishlist((v) => !v)}
               aria-label="Show wishlist"
-              className={`relative p-2.5 border rounded-full transition ${showWishlist ? "bg-[#E53945]/20 border-[#E53945] text-[#F06A72]" : "bg-black/40 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"}`}
+              className={`relative p-2.5 border rounded-full transition ${showWishlist ? "bg-[#E53945]/20 border-[#E53945] text-[#F06A72]" : "bg-white/[0.04] border-white/10 text-white/70 hover:bg-white/10 hover:text-white"}`}
             >
-              <Heart size={20} fill={showWishlist ? "currentColor" : "none"} />
+              <Heart size={18} fill={showWishlist ? "currentColor" : "none"} />
               {wishlistedIds.length > 0 && (
                 <span className="absolute -top-1 -right-1 bg-[#E53945] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-[#09090B]">
                   {wishlistedIds.length}
                 </span>
               )}
             </button>
-            <Link href="/basket" aria-label="Open basket" className="relative p-2.5 bg-black/40 border border-white/10 rounded-full hover:bg-white/10 transition text-white/70 hover:text-white">
-              <ShoppingBag size={20} />
+            <Link href="/basket" aria-label="Open basket" className="relative p-2.5 bg-white/[0.04] border border-white/10 rounded-full hover:bg-white/10 transition text-white/70 hover:text-white">
+              <ShoppingBag size={18} />
               {basket.length > 0 && (
                 <span className="absolute -top-1 -right-1 bg-[#E53945] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-[#09090B]">
                   {basket.length}
                 </span>
               )}
             </Link>
-            <div className="flex items-center gap-2 bg-black/40 p-1.5 rounded-full border border-white/10">
-              {(["Merchandise", "Books"] as const).map(tab => (
-                <button key={tab} onClick={() => setActiveTab(tab)} className={"px-5 py-2 rounded-full font-bold text-sm transition " + (activeTab === tab ? "bg-white text-black" : "text-white/70 hover:text-white hover:bg-white/10")}>{tab}</button>
-              ))}
-            </div>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2 mb-4">
+          {(["Merchandise", "Books"] as const).map(tab => (
+            <button key={tab} onClick={() => setActiveTab(tab)} className={"px-4 py-2 rounded-full font-bold text-sm transition " + (activeTab === tab ? "bg-white text-black" : "bg-white/[0.04] border border-white/10 text-white/70 hover:text-white hover:bg-white/10")}>{tab}</button>
+          ))}
         </div>
       </div>
 
@@ -228,67 +211,45 @@ export default function MerchandisePage() {
           </div>
         </div>
 
-        {/* PRODUCT GRID */}
-        {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" />
-          </div>
-        ) : filteredProducts.length === 0 ? (
-          <div className="text-center py-24 border border-dashed border-white/10 rounded-3xl bg-[#0f0f12]">
-            <ShoppingBag className="mx-auto text-white/20 mb-4" size={48} />
-            <h3 className="text-xl font-bold text-white mb-2">No items found</h3>
-            <p className="text-white/50 text-sm">
-              {searchQuery ? `We couldn't find anything matching "${searchQuery}".` : `No ${activeTab.toLowerCase()} listed yet.`}
-            </p>
-          </div>
-        ) : (
-          <div className="mx-auto grid max-w-[640px] grid-cols-3 gap-3">
-            {filteredProducts.map((p) => (
-              <div 
-                key={p.id} 
-                onClick={() => setSelectedProduct(p)}
-                className="group flex flex-col cursor-pointer"
-              >
-                {/* Image Container */}
-                <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#141418] mb-2">
-                  <img 
-                    src={p.image_url} 
-                    alt={p.name} 
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-700" 
-                  />
-                  
-                  {/* Like Button */}
-                  <button 
-                    className={`absolute top-2 right-2 p-1.5 rounded-full shadow-md hover:scale-110 transition ${wishlistedIds.includes(p.id) ? "bg-[#E53945] text-white" : "bg-black/40 text-white"}`} 
-                    onClick={(e) => toggleWishlist(e, p.id)}
-                  >
-                    <Heart size={12} fill={wishlistedIds.includes(p.id) ? "currentColor" : "none"} />
-                  </button>
-
-                  {/* Quick Add */}
-                  <div className="absolute inset-x-2 bottom-2 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); addToBasket(p); }}
-                      className="w-full bg-white text-black font-bold text-[10px] py-1.5 rounded-lg hover:bg-gray-200 transition shadow-lg flex items-center justify-center gap-1"
-                    >
-                      <Plus size={11} /> Quick Add
-                    </button>
-                  </div>
-                </div>
-
-                {/* Info */}
-                <div className="flex justify-between items-start gap-2">
-                  <div className="min-w-0">
-                    <p className="text-[8px] font-bold tracking-widest text-white/40 uppercase mb-0.5 truncate">{p.creatorName}</p>
-                    <h3 className="text-[11px] font-bold text-white leading-tight truncate group-hover:text-[#E53945] transition-colors">{p.name}</h3>
-                  </div>
-                  <p className="text-[11px] font-black text-green-400 shrink-0">${(p.price_cents / 100).toFixed(2)}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
+
+      {/* PRODUCT GRID */}
+      {loading ? (
+        <div className="flex justify-center py-20">
+          <div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" />
+        </div>
+      ) : filteredProducts.length === 0 ? (
+        <div className="text-center py-24 px-4">
+          <ShoppingBag className="mx-auto text-white/20 mb-4" size={48} />
+          <h3 className="text-xl font-bold text-white mb-2">No items found</h3>
+          <p className="text-white/50 text-sm">
+            {searchQuery ? `We couldn't find anything matching "${searchQuery}".` : `No ${activeTab.toLowerCase()} listed yet.`}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-[2px]">
+          {filteredProducts.map((p) => (
+            <div
+              key={p.id}
+              onClick={() => setSelectedProduct(p)}
+              className="relative aspect-square bg-[#141418] cursor-pointer overflow-hidden"
+            >
+              <img
+                src={p.image_url}
+                alt={p.name}
+                className="w-full h-full object-cover"
+              />
+              <button
+                className={`absolute top-2 right-2 p-1.5 rounded-full shadow-md transition ${wishlistedIds.includes(p.id) ? "bg-[#E53945] text-white" : "bg-black/45 text-white"}`}
+                onClick={(e) => toggleWishlist(e, p.id)}
+                aria-label={wishlistedIds.includes(p.id) ? "Remove from wishlist" : "Add to wishlist"}
+              >
+                <Heart size={12} fill={wishlistedIds.includes(p.id) ? "currentColor" : "none"} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* PRODUCT MODAL */}
       {showBuyModal && selectedProduct && (
