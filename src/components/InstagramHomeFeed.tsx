@@ -340,7 +340,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
 
   return (
     <div className="pb-24">
-      <div className="pt-[calc(env(safe-area-inset-top)+46px)] pb-1" />
+      <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
       {/* Quick access — below the fixed top bar */}
       <div className="pb-3 border-b border-white/[0.06]">
         <div className="grid grid-cols-4 gap-2 px-3">
