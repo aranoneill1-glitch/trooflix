@@ -712,7 +712,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   const holdIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const holdActiveRef = useRef<"left" | "right" | null>(null);
   const suppressClickRef = useRef(false);
-  const [holdSide, setHoldSide] = useState<"left" | "right" | null>(null);
 
   useEffect(() => {
     return () => {
@@ -728,7 +727,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       const v = videoRef.current;
       if (v && holdActiveRef.current === "right") v.playbackRate = 1;
       holdActiveRef.current = null;
-      setHoldSide(null);
       suppressClickRef.current = true;
       setTimeout(() => { suppressClickRef.current = false; }, 250);
     }
@@ -742,7 +740,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
     holdTimerRef.current = setTimeout(() => {
       if (clickTimeoutRef.current) { clearTimeout(clickTimeoutRef.current); clickTimeoutRef.current = null; }
       holdActiveRef.current = side;
-      setHoldSide(side);
       const v = videoRef.current;
       if (!v) return;
       if (side === "right") {
@@ -752,8 +749,8 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         holdIntervalRef.current = setInterval(() => {
           const vid = videoRef.current;
           if (!vid) return;
-          vid.currentTime = Math.max(0, vid.currentTime - 1.2);
-        }, 120);
+          vid.currentTime = Math.max(0, vid.currentTime - 0.15);
+        }, 100);
       }
     }, 320);
   };
@@ -1185,13 +1182,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {isActive && holdSide && !hasError && (
-        <div className={`absolute inset-y-0 ${holdSide === "left" ? "left-0" : "right-0"} w-1/2 z-[16] flex items-center ${holdSide === "left" ? "justify-start pl-10" : "justify-end pr-10"} pointer-events-none`}>
-          <div className="px-3 py-1.5 rounded-full bg-black/45 text-white text-sm font-bold backdrop-blur-sm">
-            {holdSide === "right" ? "1.5x" : "« Rewind"}
-          </div>
-        </div>
-      )}
+
 
       <AnimatePresence>
         {floatingHearts.map((h) => (
