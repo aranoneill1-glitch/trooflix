@@ -1102,8 +1102,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         }}
         onPause={() => {
           setIsPlaying(false);
-          setControlsVisible(true);
-          if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
         }}
         onError={() => {
           const mediaError = videoRef.current?.error;
