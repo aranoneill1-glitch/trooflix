@@ -1,6 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   BadgeCheck,
@@ -14,6 +16,7 @@ import {
   Eye,
   Heart,
   ImagePlus,
+  Layers,
   LayoutDashboard,
   ListVideo,
   Lock,
@@ -33,6 +36,7 @@ import {
   Upload,
   User,
   UserPlus,
+  Video,
   Wallet,
   Zap,
 } from "lucide-react";
@@ -55,6 +59,19 @@ type GuideSection = {
   description: string;
   items: GuideItem[];
 };
+
+const ABOUT_FEATURES = [
+  { icon: Shield, title: "Freedom of Speech", desc: "A platform built for open expression, without the mainstream noise." },
+  { icon: CoinsIcon, title: "Get Rewarded", desc: "Earn from your hard work through tips, support, and creator monetization." },
+  { icon: Video, title: "Videos, Shorts & Podcasts", desc: "Create and share long-form videos, reels, and podcasts in one place." },
+  { icon: Radio, title: "Go Live", desc: "Stream live and connect with your audience in real time." },
+  { icon: ShoppingBag, title: "Creator Shop", desc: "Sell merch and products directly to your community." },
+  { icon: Star, title: "Premium Subscriptions", desc: "Offer exclusive content and build a loyal subscriber base." },
+  { icon: MessageCircle, title: "Messages & Community", desc: "Chat, comment, and build real connections with your audience." },
+  { icon: Wallet, title: "Wallet & TrooCoins", desc: "Top up, tip creators, and manage your earnings with ease." },
+  { icon: Bell, title: "Notifications", desc: "Stay on top of likes, comments, follows, sales, and more." },
+  { icon: Layers, title: "All in One Place", desc: "We’re blending many platforms into one unique home for creators and viewers." },
+];
 
 const SECTIONS: GuideSection[] = [
   {
@@ -414,7 +431,174 @@ function FeatureCard({ item }: { item: GuideItem }) {
   );
 }
 
-export default function GuidePage() {
+function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
+  return (
+    <>
+      <section className="relative text-center max-w-3xl mx-auto mb-14">
+        <div className="w-20 h-20 mx-auto rounded-full bg-red-500/12 border border-red-500/20 flex items-center justify-center mb-7 shadow-[0_12px_40px_rgba(229,57,69,0.18)]">
+          <Heart size={34} className="text-red-600" fill="currentColor" />
+        </div>
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-red-600 mb-4">About Trooflix</p>
+        <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[0.95] mb-6">
+          Built for creators.
+          <br />
+          <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">Built for you.</span>
+        </h1>
+        <p className="text-lg md:text-xl leading-relaxed text-white/68 font-medium">
+          We built Trooflix for total freedom of speech, and for creators to be rewarded for the hard work they put into their content.
+        </p>
+      </section>
+
+      <section className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
+        {ABOUT_FEATURES.map((f) => {
+          const Icon = f.icon;
+          return (
+            <div
+              key={f.title}
+              className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] transition hover:bg-white/[0.07] hover:border-white/15"
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.10),transparent_40%)] opacity-70 pointer-events-none" />
+              <div className="relative flex items-start gap-4">
+                <div className="w-12 h-12 shrink-0 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-red-600">
+                  <Icon size={22} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-lg font-bold text-white mb-1.5 tracking-tight">{f.title}</h3>
+                  <p className="text-sm leading-relaxed text-white/58">{f.desc}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      <div className="relative mt-14 text-center">
+        <p className="text-white/45 text-sm mb-5">Everything you need. All in one spot.</p>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/90 transition shadow-[0_10px_30px_rgba(255,255,255,0.12)]"
+          >
+            User Guide
+          </button>
+          <Link href="/" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white/[0.08] border border-white/15 text-white font-bold text-sm hover:bg-white/[0.12] transition">
+            Explore Trooflix
+          </Link>
+          <Link href="/signup" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#E53945]/90 hover:bg-[#E53945] border border-red-400/20 text-white font-bold text-sm transition shadow-[0_10px_30px_rgba(229,57,69,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]">
+            Create Account
+          </Link>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function GuideContent() {
+  return (
+    <>
+      <section className="relative text-center max-w-4xl mx-auto mb-12">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-6">
+          <Sparkles size={14} className="text-red-600" /> Trooflix User Guide
+        </div>
+        <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
+          Everything Trooflix can do.
+          <br />
+          <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">All in one simple guide.</span>
+        </h1>
+        <p className="text-base md:text-xl leading-relaxed text-white/68 font-medium max-w-3xl mx-auto">
+          New here? This guide walks you through every major feature — watching, creating, going live, messaging, themes, TrooCoins, subscriptions, marketplace, and more — so you can get the most out of Trooflix.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mt-8">
+          {SECTIONS.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              className="px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-sm font-semibold text-white/75 hover:text-white hover:bg-white/[0.09] transition"
+            >
+              {section.eyebrow}
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className="relative grid grid-cols-1 md:grid-cols-3 gap-4 mb-14">
+        {[
+          { icon: Play, title: "For viewers", desc: "Discover videos, follow creators, join live streams, comment, reshare, and save favorites." },
+          { icon: PlusCircle, title: "For creators", desc: "Upload content, go live, sell products, build subscribers, and track performance." },
+          { icon: Wallet, title: "For everyone", desc: "Use TrooBank and TrooCoins to tip, subscribe, buy, and support the creator economy." },
+        ].map((card) => {
+          const Icon = card.icon;
+          return (
+            <div key={card.title} className="rounded-[26px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5">
+              <div className="w-11 h-11 rounded-2xl bg-[#E53945]/12 border border-[#E53945]/20 text-red-600 flex items-center justify-center mb-4">
+                <Icon size={20} />
+              </div>
+              <h2 className="text-lg font-bold text-white mb-1.5">{card.title}</h2>
+              <p className="text-sm text-white/62 leading-relaxed">{card.desc}</p>
+            </div>
+          );
+        })}
+      </section>
+
+      <div className="space-y-16">
+        {SECTIONS.map((section, idx) => (
+          <section key={section.id} id={section.id} className="relative scroll-mt-28">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-7">
+              <div className="max-w-3xl">
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-red-600 mb-3">{section.eyebrow}</p>
+                <h2 className="text-3xl md:text-5xl font-black tracking-tight text-white mb-3">{section.title}</h2>
+                <p className="text-sm md:text-base text-white/62 leading-relaxed">{section.description}</p>
+              </div>
+              <div className="text-sm font-semibold text-white/35">0{idx + 1}</div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+              {section.items.map((item) => (
+                <FeatureCard key={item.title} item={item} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section className="relative mt-16 rounded-[32px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-7 md:p-10 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.16),transparent_40%)] pointer-events-none" />
+        <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/45 mb-3">Ready to dive in?</p>
+            <h2 className="text-3xl md:text-4xl font-black tracking-tight text-white mb-3">Trooflix is built to be simple, powerful, and creator-first.</h2>
+            <p className="text-sm md:text-base text-white/62 leading-relaxed">
+              Whether you’re here to watch, create, go live, sell, chat, or support your favorite creators — you’ve got everything in one place.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link href="/signup" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#E53945] hover:bg-[#d12e39] text-white font-bold text-sm transition shadow-[0_10px_30px_rgba(229,57,69,0.28)]">
+              Create account
+            </Link>
+            <Link href="/" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/90 transition">
+              Explore Trooflix
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function GuidePageInner() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const tab = searchParams.get("tab") === "about" ? "about" : "guide";
+
+  const setTab = (next: "about" | "guide") => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "guide") params.delete("tab");
+    else params.set("tab", "about");
+    const qs = params.toString();
+    router.replace(qs ? `/guide?${qs}` : "/guide", { scroll: false });
+  };
+
   return (
     <main className="min-h-screen bg-[#09090B] text-white pb-28 font-sans selection:bg-[#E53945]/30 overflow-x-hidden">
       <TopBar />
@@ -424,94 +608,37 @@ export default function GuidePage() {
         <div className="absolute top-10 right-0 w-72 h-72 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
         <div className="absolute top-[28rem] left-[-6rem] w-72 h-72 bg-orange-500/10 blur-3xl rounded-full pointer-events-none" />
 
-        <section className="relative text-center max-w-4xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-6">
-            <Sparkles size={14} className="text-red-600" /> Trooflix User Guide
+        <div className="relative flex justify-center mb-10">
+          <div className="inline-flex items-center p-1 rounded-full bg-white/[0.05] border border-white/10 backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={() => setTab("about")}
+              className={`px-5 py-2.5 rounded-full text-sm font-bold transition ${tab === "about" ? "bg-[#E53945] text-white shadow-[0_8px_24px_rgba(229,57,69,0.35)]" : "text-white/65 hover:text-white"}`}
+            >
+              About
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("guide")}
+              className={`px-5 py-2.5 rounded-full text-sm font-bold transition ${tab === "guide" ? "bg-[#E53945] text-white shadow-[0_8px_24px_rgba(229,57,69,0.35)]" : "text-white/65 hover:text-white"}`}
+            >
+              User Guide
+            </button>
           </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
-            Everything Trooflix can do.
-            <br />
-            <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">All in one simple guide.</span>
-          </h1>
-          <p className="text-base md:text-xl leading-relaxed text-white/68 font-medium max-w-3xl mx-auto">
-            New here? This guide walks you through every major feature — watching, creating, going live, messaging, themes, TrooCoins, subscriptions, marketplace, and more — so you can get the most out of Trooflix.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-8">
-            {SECTIONS.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-sm font-semibold text-white/75 hover:text-white hover:bg-white/[0.09] transition"
-              >
-                {section.eyebrow}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section className="relative grid grid-cols-1 md:grid-cols-3 gap-4 mb-14">
-          {[
-            { icon: Play, title: "For viewers", desc: "Discover videos, follow creators, join live streams, comment, reshare, and save favorites." },
-            { icon: PlusCircle, title: "For creators", desc: "Upload content, go live, sell products, build subscribers, and track performance." },
-            { icon: Wallet, title: "For everyone", desc: "Use TrooBank and TrooCoins to tip, subscribe, buy, and support the creator economy." },
-          ].map((card) => {
-            const Icon = card.icon;
-            return (
-              <div key={card.title} className="rounded-[26px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5">
-                <div className="w-11 h-11 rounded-2xl bg-[#E53945]/12 border border-[#E53945]/20 text-red-600 flex items-center justify-center mb-4">
-                  <Icon size={20} />
-                </div>
-                <h2 className="text-lg font-bold text-white mb-1.5">{card.title}</h2>
-                <p className="text-sm text-white/62 leading-relaxed">{card.desc}</p>
-              </div>
-            );
-          })}
-        </section>
-
-        <div className="space-y-16">
-          {SECTIONS.map((section, idx) => (
-            <section key={section.id} id={section.id} className="relative scroll-mt-28">
-              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-7">
-                <div className="max-w-3xl">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-red-600 mb-3">{section.eyebrow}</p>
-                  <h2 className="text-3xl md:text-5xl font-black tracking-tight text-white mb-3">{section.title}</h2>
-                  <p className="text-sm md:text-base text-white/62 leading-relaxed">{section.description}</p>
-                </div>
-                <div className="text-sm font-semibold text-white/35">0{idx + 1}</div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
-                {section.items.map((item) => (
-                  <FeatureCard key={item.title} item={item} />
-                ))}
-              </div>
-            </section>
-          ))}
         </div>
 
-        <section className="relative mt-16 rounded-[32px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-7 md:p-10 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.16),transparent_40%)] pointer-events-none" />
-          <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/45 mb-3">Ready to dive in?</p>
-              <h2 className="text-3xl md:text-4xl font-black tracking-tight text-white mb-3">Trooflix is built to be simple, powerful, and creator-first.</h2>
-              <p className="text-sm md:text-base text-white/62 leading-relaxed">
-                Whether you’re here to watch, create, go live, sell, chat, or support your favorite creators — you’ve got everything in one place.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link href="/signup" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#E53945] hover:bg-[#d12e39] text-white font-bold text-sm transition shadow-[0_10px_30px_rgba(229,57,69,0.28)]">
-                Create account
-              </Link>
-              <Link href="/" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/90 transition">
-                Explore Trooflix
-              </Link>
-            </div>
-          </div>
-        </section>
+        {tab === "about" ? <AboutContent onOpenGuide={() => setTab("guide")} /> : <GuideContent />}
       </div>
 
       <MobileBottomNav />
     </main>
+  );
+}
+
+export default function GuidePage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-[#09090B]" />}>
+      <GuidePageInner />
+    </Suspense>
   );
 }
