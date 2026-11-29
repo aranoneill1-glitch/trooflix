@@ -15,6 +15,7 @@ type BasketItem = {
   price_cents: number;
   creatorName?: string;
   quantity: number;
+  metadata?: any;
 };
 
 const BASKET_KEY = "trooflix_basket";
@@ -146,6 +147,12 @@ export default function BasketPage() {
                     )}
                     <h2 className="text-sm font-bold text-white truncate">{item.name}</h2>
                     <p className="text-sm font-black text-green-400 mt-1">${((item.price_cents || 0) / 100).toFixed(2)}</p>
+                    {item.metadata && (
+                      <p className="text-[11px] text-white/45 mt-1 truncate">
+                        {[item.metadata.condition, item.metadata.size, item.metadata.colour].filter(Boolean).join(" · ") || "Standard item"}
+                        {item.metadata.returns_accepted === false ? " · No returns" : ""}
+                      </p>
+                    )}
 
                     <div className="flex items-center gap-3 mt-2">
                       <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-full px-2 py-1">

@@ -16,6 +16,7 @@ export default function MerchandisePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"Merchandise" | "Books">("Merchandise");
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [basket, setBasket] = useState<any[]>([]);
   const [creatorProfiles, setCreatorProfiles] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
@@ -100,7 +101,7 @@ export default function MerchandisePage() {
     if (existing) {
       existing.quantity += 1;
     } else {
-      newBasket.push({ ...product, quantity: 1 });
+      newBasket.push({ ...product, quantity: 1, metadata: product.metadata || {} });
     }
     setBasket(newBasket);
     localStorage.setItem("trooflix_basket", JSON.stringify(newBasket));
@@ -231,7 +232,7 @@ export default function MerchandisePage() {
           {filteredProducts.map((p) => (
             <div
               key={p.id}
-              onClick={() => setSelectedProduct(p)}
+              onClick={() => { setSelectedProduct(p); setSelectedImageIdx(0); }}
               className="relative aspect-square bg-[#141418] cursor-pointer overflow-hidden"
             >
               <img
@@ -292,52 +293,84 @@ export default function MerchandisePage() {
         </div>
       )}
 
-      {selectedProduct && (
-        <div className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4" onClick={() => setSelectedProduct(null)}>
-          <div className="bg-[#1c1c1e] border border-white/10 rounded-3xl w-full max-w-sm overflow-hidden flex flex-col relative shadow-2xl animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
-            
-            <button onClick={() => setSelectedProduct(null)} className="absolute top-3 right-3 z-10 p-1.5 bg-black/50 hover:bg-black/80 rounded-full text-white transition">
+      {selectedProduct && (() => {
+        const meta = selectedProduct.metadata && typeof selectedProduct.metadata === "object" ? selectedProduct.metadata : {};
+        const images = [selectedProduct.image_url, ...(Array.isArray(meta.images) ? meta.images : [])].filter(Boolean);
+        const activeImage = images[selectedImageIdx] || images[0];
+        const shippingLocal = meta.shipping_local_cents != null ? Number(meta.shipping_local_cents) / 100 : null;
+        const shippingIntl = meta.shipping_international_cents != null ? Number(meta.shipping_international_cents) / 100 : null;
+        return (
+        <div className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setSelectedProduct(null)}>
+          <div className="bg-white/[0.08] backdrop-blur-2xl border border-white/15 rounded-t-[30px] sm:rounded-[30px] w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col relative shadow-[0_24px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]" onClick={e => e.stopPropagation()}>
+            <button onClick={() => setSelectedProduct(null)} className="absolute top-3 right-3 z-20 p-2 bg-black/45 hover:bg-black/65 border border-white/10 rounded-full text-white transition">
               <X size={18} />
             </button>
-            
-            <div className="w-full aspect-[4/5] bg-black relative">
-              <img src={selectedProduct.image_url} alt={selectedProduct.name} className="w-full h-full object-cover" />
-            </div>
-            
-            <div className="p-5">
-              <p className="text-2xl font-black text-[#1DB954] mb-1">${(selectedProduct.price_cents / 100).toFixed(2)}</p>
-              <h2 className="text-base font-bold text-white mb-2 leading-tight line-clamp-2">{selectedProduct.name}</h2>
-              <p className="text-xs text-white/60 mb-4">Stock: {selectedProduct.stock} available</p>
-              
-              <Link href={`/profile/${selectedProduct.creatorSlug}`} className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition group">
-                <div className="flex items-center gap-2.5">
-                  {selectedProduct.creatorPhoto ? (
-                    <img src={selectedProduct.creatorPhoto} className="w-8 h-8 rounded-full object-cover border border-white/10" />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-[#E53945] flex items-center justify-center font-bold text-white text-xs">
-                      {selectedProduct.creatorName?.charAt(0) || "C"}
+
+            <div className="overflow-y-auto">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+                <div className="bg-black/30">
+                  <div className="aspect-square relative">
+                    {activeImage ? <img src={activeImage} alt={selectedProduct.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-white/20"><ShoppingBag size={40} /></div>}
+                  </div>
+                  {images.length > 1 && (
+                    <div className="flex gap-2 p-3 overflow-x-auto">
+                      {images.map((img: string, idx: number) => (
+                        <button key={idx} onClick={() => setSelectedImageIdx(idx)} className={`w-14 h-14 rounded-xl overflow-hidden border shrink-0 ${idx === selectedImageIdx ? "border-[#E53945]" : "border-white/10"}`}>
+                          <img src={img} alt="" className="w-full h-full object-cover" />
+                        </button>
+                      ))}
                     </div>
                   )}
-                  <div className="flex flex-col">
-                    <p className="text-xs font-bold text-white group-hover:text-[#E53945] transition-colors">{selectedProduct.creatorName}</p>
-                    <p className="text-[10px] text-white/50">Visit Store</p>
+                </div>
+
+                <div className="p-5 md:p-6">
+                  <p className="text-2xl font-black text-[#1DB954] mb-1">${(selectedProduct.price_cents / 100).toFixed(2)}</p>
+                  <h2 className="text-xl font-bold text-white mb-2 leading-tight">{selectedProduct.name}</h2>
+                  <p className="text-sm text-white/60 mb-4 leading-relaxed">{selectedProduct.description || "No description provided."}</p>
+
+                  <div className="grid grid-cols-2 gap-2 mb-4 text-xs">
+                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Condition</p><p className="font-semibold text-white capitalize">{meta.condition || "new"}</p></div>
+                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Quantity</p><p className="font-semibold text-white">{selectedProduct.stock ?? selectedProduct.inventory_count ?? 0} available</p></div>
+                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Size</p><p className="font-semibold text-white">{meta.size || "—"}</p></div>
+                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Colour</p><p className="font-semibold text-white">{meta.colour || "—"}</p></div>
+                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Local shipping</p><p className="font-semibold text-white">{shippingLocal == null ? "—" : `$${shippingLocal.toFixed(2)}`}</p></div>
+                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">International shipping</p><p className="font-semibold text-white">{shippingIntl == null ? "—" : `$${shippingIntl.toFixed(2)}`}</p></div>
+                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Age restricted</p><p className="font-semibold text-white">{meta.age_restricted ? "Yes" : "No"}</p></div>
+                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Returns</p><p className="font-semibold text-white">{meta.returns_accepted === false ? "No returns" : "Accepts returns"}</p></div>
+                  </div>
+
+                  <Link href={`/profile/${selectedProduct.creatorSlug}`} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:bg-white/[0.08] transition group mb-4">
+                    <div className="flex items-center gap-2.5">
+                      {selectedProduct.creatorPhoto ? (
+                        <img src={selectedProduct.creatorPhoto} className="w-9 h-9 rounded-full object-cover border border-white/10" />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-[#E53945] flex items-center justify-center font-bold text-white text-xs">
+                          {selectedProduct.creatorName?.charAt(0) || "C"}
+                        </div>
+                      )}
+                      <div className="flex flex-col">
+                        <p className="text-sm font-bold text-white group-hover:text-[#E53945] transition-colors">{selectedProduct.creatorName}</p>
+                        <p className="text-[11px] text-white/50">Visit Store</p>
+                      </div>
+                    </div>
+                    <ArrowRight size={14} className="text-white/30 group-hover:text-white transition" />
+                  </Link>
+
+                  <div className="flex gap-2">
+                    <button onClick={() => addToBasket(selectedProduct)} className="flex-1 flex items-center justify-center gap-1.5 py-3 bg-white/[0.08] hover:bg-white/[0.12] text-white text-sm font-bold rounded-xl transition border border-white/10">
+                      <Plus size={16} /> Add to Basket
+                    </button>
+                    <button onClick={openBuyModal} className="flex-1 py-3 bg-[#E53945] hover:bg-[#d12e39] text-white text-sm font-bold rounded-xl transition shadow-[0_0_15px_rgba(229,57,69,0.3)]">
+                      Buy Now
+                    </button>
                   </div>
                 </div>
-                <ArrowRight size={14} className="text-white/30 group-hover:text-white transition" />
-              </Link>
-
-              <div className="flex gap-2 mt-5">
-                <button onClick={() => addToBasket(selectedProduct)} className="flex-1 flex items-center justify-center gap-1.5 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl transition border border-white/10">
-                  <Plus size={16} /> Add to Basket
-                </button>
-                <button onClick={openBuyModal} className="flex-1 py-3 bg-[#E53945] hover:bg-[#d12e39] text-white text-xs font-bold rounded-xl transition shadow-[0_0_15px_rgba(229,57,69,0.3)]">
-                  Buy Now
-                </button>
               </div>
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       <MobileBottomNav />
     </main>

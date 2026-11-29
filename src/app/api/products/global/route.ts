@@ -40,14 +40,17 @@ export async function GET() {
       return {
         id: p.id,
         name: p.name,
+        description: p.description || "",
         price_cents: p.price_cents,
         image_url: p.image_url,
         stock: p.inventory_count || 0,
+        inventory_count: p.inventory_count || 0,
         type: p.type || "merch",
         creator_id: p.creator_id, // <--- FIX: Added missing creator_id
         creatorName: creator.name || dbProfile.username || "Unknown Creator",
         creatorSlug: creator.slug || dbProfile.username || "",
         creatorPhoto: creator.photoUrl || dbProfile.avatar_url || "",
+        metadata: p.metadata && typeof p.metadata === "object" ? p.metadata : {},
       };
     });
 

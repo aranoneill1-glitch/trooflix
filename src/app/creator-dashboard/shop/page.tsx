@@ -44,6 +44,14 @@ function ManageShopContent() {
   const [inventory, setInventory] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [extraImages, setExtraImages] = useState<string[]>([]);
+  const [shippingLocal, setShippingLocal] = useState("");
+  const [shippingInternational, setShippingInternational] = useState("");
+  const [condition, setCondition] = useState<"new" | "used">("new");
+  const [size, setSize] = useState("");
+  const [colour, setColour] = useState("");
+  const [ageRestricted, setAgeRestricted] = useState(false);
+  const [returnsAccepted, setReturnsAccepted] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -88,9 +96,10 @@ function ManageShopContent() {
     }
   };
 
-  const openModal = (product?: Product) => {
+  const openModal = (product?: any) => {
     setImageFile(null);
     if (product) {
+      const meta = product.metadata && typeof product.metadata === "object" ? product.metadata : {};
       setEditingId(product.id);
       setName(product.name);
       setDescription(product.description || "");
@@ -98,6 +107,14 @@ function ManageShopContent() {
       setInventory(product.inventory_count.toString());
       setProductType(product.type || "merch");
       setImageUrl(product.image_url || "");
+      setExtraImages(Array.isArray(meta.images) ? meta.images.filter(Boolean) : []);
+      setShippingLocal(meta.shipping_local_cents != null ? (Number(meta.shipping_local_cents) / 100).toFixed(2) : "");
+      setShippingInternational(meta.shipping_international_cents != null ? (Number(meta.shipping_international_cents) / 100).toFixed(2) : "");
+      setCondition(meta.condition === "used" ? "used" : "new");
+      setSize(meta.size || "");
+      setColour(meta.colour || "");
+      setAgeRestricted(!!meta.age_restricted);
+      setReturnsAccepted(meta.returns_accepted !== false);
     } else {
       setEditingId(null);
       setName("");
@@ -106,6 +123,14 @@ function ManageShopContent() {
       setProductType("merch");
       setInventory("");
       setImageUrl("");
+      setExtraImages([]);
+      setShippingLocal("");
+      setShippingInternational("");
+      setCondition("new");
+      setSize("");
+      setColour("");
+      setAgeRestricted(false);
+      setReturnsAccepted(true);
     }
     setIsModalOpen(true);
   };
@@ -115,6 +140,26 @@ function ManageShopContent() {
       const file = e.target.files[0];
       setImageFile(file);
       setImageUrl(URL.createObjectURL(file));
+    }
+  };
+
+  const handleExtraImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    try {
+      for (const file of files.slice(0, 6 - extraImages.length)) {
+        const presign = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: file.name, contentType: file.type || "image/jpeg", folder: "products" }),
+        });
+        if (!presign.ok) continue;
+        const { signedUrl, publicUrl } = await presign.json();
+        const put = await fetch(signedUrl, { method: "PUT", headers: { "Content-Type": file.type || "image/jpeg" }, body: file });
+        if (put.ok && publicUrl) setExtraImages((prev) => [...prev, publicUrl]);
+      }
+    } finally {
+      e.target.value = "";
     }
   };
 
@@ -150,6 +195,16 @@ function ManageShopContent() {
       }
 
       const priceCents = Math.round(Number(price) * 100);
+      const metadata = {
+        images: Array.isArray(extraImages) ? extraImages.filter(Boolean) : [],
+        shipping_local_cents: shippingLocal !== "" ? Math.max(0, Math.round(Number(shippingLocal) * 100)) : null,
+        shipping_international_cents: shippingInternational !== "" ? Math.max(0, Math.round(Number(shippingInternational) * 100)) : null,
+        condition,
+        size: size.trim(),
+        colour: colour.trim(),
+        age_restricted: !!ageRestricted,
+        returns_accepted: !!returnsAccepted,
+      };
       const payload = {
         creatorId,
         userId,
@@ -159,6 +214,7 @@ function ManageShopContent() {
         type: productType,
         inventory_count: Number(inventory) || 0,
         image_url: finalImageUrl,
+        metadata,
       };
 
       const url = editingId ? `/api/creator/products?id=${editingId}` : "/api/creator/products";
@@ -411,6 +467,25 @@ function ManageShopContent() {
               </div>
 
               <div>
+                <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Additional Images</label>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {extraImages.map((img, idx) => (
+                    <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border border-white/10 bg-white/[0.04]">
+                      <img src={img} alt="" className="w-full h-full object-cover" />
+                      <button type="button" onClick={() => setExtraImages((prev) => prev.filter((_, i) => i !== idx))} className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] flex items-center justify-center">×</button>
+                    </div>
+                  ))}
+                  {extraImages.length < 6 && (
+                    <label className="w-16 h-16 rounded-xl border border-dashed border-white/15 bg-white/[0.03] flex items-center justify-center cursor-pointer hover:border-[#E53945]/60 transition">
+                      <Plus size={18} className="text-white/50" />
+                      <input type="file" accept="image/*" multiple className="hidden" onChange={handleExtraImageUpload} />
+                    </label>
+                  )}
+                </div>
+                <p className="text-[11px] text-white/35">Add up to 6 extra images.</p>
+              </div>
+
+              <div>
                 <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Product Type</label>
                 <div className="flex bg-white/[0.04] border border-white/10 rounded-2xl p-1 mb-4">
                   <button type="button" onClick={() => setProductType("merch")} className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition ${productType === "merch" ? "bg-white text-black shadow-sm" : "text-white/55 hover:text-white"}`}>Merch</button>
@@ -427,16 +502,57 @@ function ManageShopContent() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Price ($)</label>
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 font-bold">$</span>
-                    <input required type="number" step="0.01" min="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="25.00" className="w-full bg-white/[0.04] border border-white/10 rounded-2xl pl-8 pr-4 py-3.5 text-white outline-none focus:border-[#E53945]/60 focus:bg-white/[0.07] transition" />
-                  </div>
+                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Condition</label>
+                  <select value={condition} onChange={(e) => setCondition(e.target.value as "new" | "used")} className="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-white outline-none focus:border-[#E53945]/60 focus:bg-white/[0.07] transition">
+                    <option value="new" className="bg-[#141418]">New</option>
+                    <option value="used" className="bg-[#141418]">Used</option>
+                  </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Inventory</label>
+                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Quantity Available</label>
                   <input required type="number" min="0" value={inventory} onChange={(e) => setInventory(e.target.value)} placeholder="100" className="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-white outline-none focus:border-[#E53945]/60 focus:bg-white/[0.07] transition" />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Size</label>
+                  <input type="text" value={size} onChange={(e) => setSize(e.target.value)} placeholder="e.g. M, L, One size" className="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-white outline-none focus:border-[#E53945]/60 focus:bg-white/[0.07] transition" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Colour</label>
+                  <input type="text" value={colour} onChange={(e) => setColour(e.target.value)} placeholder="e.g. Black" className="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-white outline-none focus:border-[#E53945]/60 focus:bg-white/[0.07] transition" />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Price ($)</label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 font-bold">$</span>
+                  <input required type="number" step="0.01" min="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="25.00" className="w-full bg-white/[0.04] border border-white/10 rounded-2xl pl-8 pr-4 py-3.5 text-white outline-none focus:border-[#E53945]/60 focus:bg-white/[0.07] transition" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Shipping (Local $)</label>
+                  <input type="number" step="0.01" min="0" value={shippingLocal} onChange={(e) => setShippingLocal(e.target.value)} placeholder="e.g. 5.00" className="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-white outline-none focus:border-[#E53945]/60 focus:bg-white/[0.07] transition" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Shipping (International $)</label>
+                  <input type="number" step="0.01" min="0" value={shippingInternational} onChange={(e) => setShippingInternational(e.target.value)} placeholder="e.g. 15.00" className="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-white outline-none focus:border-[#E53945]/60 focus:bg-white/[0.07] transition" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <label className="flex items-center gap-3 bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-sm text-white/80">
+                  <input type="checkbox" checked={ageRestricted} onChange={(e) => setAgeRestricted(e.target.checked)} className="accent-[#E53945]" />
+                  Age restricted
+                </label>
+                <label className="flex items-center gap-3 bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-sm text-white/80">
+                  <input type="checkbox" checked={returnsAccepted} onChange={(e) => setReturnsAccepted(e.target.checked)} className="accent-[#E53945]" />
+                  Accepts returns
+                </label>
               </div>
 
               <button type="submit" disabled={saving} className="w-full mt-2 bg-[#E53945]/90 hover:bg-[#E53945] disabled:opacity-50 text-white font-bold py-4 rounded-full transition border border-red-400/20 shadow-[0_10px_30px_rgba(229,57,69,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]">

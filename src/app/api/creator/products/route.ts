@@ -29,7 +29,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { creatorId, name, description, price_cents, image_url, inventory_count, type, userId } = await req.json();
+    const { creatorId, name, description, price_cents, image_url, inventory_count, type, userId, metadata } = await req.json();
     if (!creatorId || !name || !price_cents) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
@@ -37,18 +37,21 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Buy any coins to unlock Creator Tools" }, { status: 403 });
     }
 
+    const payload: any = {
+      creator_id: Number(creatorId),
+      name,
+      description,
+      price_cents: Number(price_cents),
+      image_url,
+      inventory_count: Number(inventory_count) || 0,
+      type: type || "merch",
+      active: true,
+    };
+    if (metadata && typeof metadata === "object") payload.metadata = metadata;
+
     const { data, error } = await supabaseAdmin
       .from("products")
-      .insert({
-        creator_id: Number(creatorId),
-        name,
-        description,
-        price_cents: Number(price_cents),
-        image_url,
-        inventory_count: Number(inventory_count) || 0,
-        type: type || "merch",
-        active: true,
-      })
+      .insert(payload)
       .select()
       .single();
 
@@ -64,7 +67,7 @@ export async function PUT(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
-    const { name, description, price_cents, image_url, inventory_count, type, userId } = await req.json();
+    const { name, description, price_cents, image_url, inventory_count, type, userId, metadata } = await req.json();
     
     if (!id || !name || !price_cents) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -73,16 +76,19 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: "Buy any coins to unlock Creator Tools" }, { status: 403 });
     }
 
+    const updatePayload: any = {
+      name,
+      description,
+      price_cents: Number(price_cents),
+      image_url,
+      inventory_count: Number(inventory_count),
+      type: type || "merch",
+    };
+    if (metadata && typeof metadata === "object") updatePayload.metadata = metadata;
+
     const { data, error } = await supabaseAdmin
       .from("products")
-      .update({
-        name,
-        description,
-        price_cents: Number(price_cents),
-        image_url,
-        inventory_count: Number(inventory_count),
-        type: type || "merch",
-      })
+      .update(updatePayload)
       .eq("id", Number(id))
       .select()
       .single();
