@@ -444,16 +444,16 @@ export default function PublicProfilePage() {
                     {displayName} {(profile as any).verification_tick && (profile as any).verification_tick !== "none" && <VerifiedBadge size={22} variant={(profile as any).verification_tick as any} />}
                   </h1>
                 </div>
-                <p className="text-base text-white/50 mb-3">@{username}</p>
+                <p className="text-base text-white/70 mb-3">@{username}</p>
                 <div className="flex items-center gap-4 mb-4 flex-wrap">
                   {profile.instagram_handle && (
-                    <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors">
+                    <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
                       <InstagramIcon size={14} />
                       <span className="text-xs font-semibold">{profile.instagram_handle}</span>
                     </a>
                   )}
                   {profile.x_handle && (
-                    <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors">
+                    <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
                       <XIcon size={14} />
                       <span className="text-xs font-semibold">{profile.x_handle}</span>
                     </a>
@@ -484,9 +484,9 @@ export default function PublicProfilePage() {
               </div>
 
               <div className="flex flex-col gap-6 lg:pl-4">
-                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(followerCount)}</span> <span className="text-white/50 text-xs uppercase tracking-wider font-semibold">Followers</span></div>
-                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(subscriberCount)}</span> <span className="text-white/50 text-xs uppercase tracking-wider font-semibold">Subscribers</span></div>
-                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{videos.length}</span> <span className="text-white/50 text-xs uppercase tracking-wider font-semibold">Posts</span></div>
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(followerCount)}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Followers</span></div>
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(subscriberCount)}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Subscribers</span></div>
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{videos.length}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Posts</span></div>
               </div>
             </div>
 
@@ -512,9 +512,9 @@ export default function PublicProfilePage() {
                     </div>
                   </div>
                   <div className="flex-1 flex justify-around md:justify-start md:gap-8 px-2">
-                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{formatNumber(followerCount)}</span> <span className="text-white/50 text-[11px] uppercase tracking-wider">Followers</span></div>
-                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{formatNumber(subscriberCount)}</span> <span className="text-white/50 text-[11px] uppercase tracking-wider">Subscribers</span></div>
-                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{videos.length}</span> <span className="text-white/50 text-[11px] uppercase tracking-wider">Posts</span></div>
+                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{formatNumber(followerCount)}</span> <span className="text-white/70 text-[11px] uppercase tracking-wider">Followers</span></div>
+                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{formatNumber(subscriberCount)}</span> <span className="text-white/70 text-[11px] uppercase tracking-wider">Subscribers</span></div>
+                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{videos.length}</span> <span className="text-white/70 text-[11px] uppercase tracking-wider">Posts</span></div>
                   </div>
                 </div>
                 <div className="px-1">
@@ -523,22 +523,22 @@ export default function PublicProfilePage() {
                       {displayName} {(profile as any).verification_tick && (profile as any).verification_tick !== "none" && <VerifiedBadge size={20} variant={(profile as any).verification_tick as any} />}
                     </h1>
                   </div>
-                  <p className="text-sm md:text-base text-white/50 mb-3">@{username}</p>
+                  <p className="text-sm md:text-base text-white/70 mb-3">@{username}</p>
                   <div className="flex items-center gap-4 mb-4">
                     {profile.instagram_handle && (
-                      <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors">
+                      <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
                         <InstagramIcon size={14} />
                         <span className="text-xs font-semibold">{profile.instagram_handle}</span>
                       </a>
                     )}
                     {profile.x_handle && (
-                      <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors">
+                      <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
                         <XIcon size={14} />
                         <span className="text-xs font-semibold">{profile.x_handle}</span>
                       </a>
                     )}
                   </div>
-                  <p className="text-sm text-white/60 leading-relaxed">{profile.bio || "No bio yet."}</p>
+                  <p className="text-sm text-white/75 leading-relaxed">{profile.bio || "No bio yet."}</p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 mb-8">
@@ -572,7 +572,7 @@ export default function PublicProfilePage() {
                     <button
                       key={tab}
                       onClick={() => setActiveContentTab(tab)}
-                      className={`pb-3 text-sm font-bold transition-colors border-b-2 ${active ? "text-white border-[#E53945]" : "text-white/50 hover:text-white border-transparent"}`}
+                      className={`pb-3 text-sm font-bold transition-colors border-b-2 ${active ? "text-white border-[#E53945]" : "text-white/70 hover:text-white border-transparent"}`}
                     >
                       {tab}
                     </button>
@@ -580,8 +580,8 @@ export default function PublicProfilePage() {
                 })}
               </div>
               <div className="flex items-center gap-1 mb-2">
-                <button onClick={() => setContentView("grid")} aria-label="Grid view" className={`p-1.5 transition ${contentView === "grid" ? "text-white" : "text-white/40 hover:text-white"}`}><LayoutGrid size={18} /></button>
-                <button onClick={() => setContentView("list")} aria-label="List view" className={`p-1.5 transition ${contentView === "list" ? "text-white" : "text-white/40 hover:text-white"}`}><List size={18} /></button>
+                <button onClick={() => setContentView("grid")} aria-label="Grid view" className={`p-1.5 transition ${contentView === "grid" ? "text-white" : "text-white/75 hover:text-white"}`}><LayoutGrid size={18} /></button>
+                <button onClick={() => setContentView("list")} aria-label="List view" className={`p-1.5 transition ${contentView === "list" ? "text-white" : "text-white/75 hover:text-white"}`}><List size={18} /></button>
               </div>
             </div>
 
@@ -590,7 +590,7 @@ export default function PublicProfilePage() {
             <div className="w-full">
               {activeContentTab === "Reshares" && (
                 filteredVideos.length === 0 ? (
-                  <div className="py-20 text-center text-white/50">No reshares yet.</div>
+                  <div className="py-20 text-center text-white/70">No reshares yet.</div>
                 ) : contentView === "grid" ? (
                   <div className="-mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                     {filteredVideos.map((video) => (
@@ -611,7 +611,7 @@ export default function PublicProfilePage() {
                     {filteredVideos.map((video) => (
                       <Link key={video.id} href={`/feed?reel=${video.id}&muted=0&playing=1`} onContextMenu={(e) => e.preventDefault()} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 hover:bg-white/[0.08] transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] select-none">
                         <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
-                          {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white/40" /></div>}
+                          {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white/75" /></div>}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-sm font-bold text-white truncate">{video.title}</div>
@@ -626,7 +626,7 @@ export default function PublicProfilePage() {
     {activeContentTab === "Premium" && (
                 <div className="w-full">
                   {filteredVideos.length === 0 ? (
-                    <div className="text-center py-20 text-white/50">No premium content yet.</div>
+                    <div className="text-center py-20 text-white/70">No premium content yet.</div>
                   ) : contentView === "grid" ? (
                     <div className="-mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                       {filteredVideos.map((video) => (
@@ -711,7 +711,7 @@ export default function PublicProfilePage() {
               {activeContentTab === "Videos" && (
                 <div className="w-full">
                   {filteredVideos.length === 0 ? (
-                    <div className="text-center py-20 text-white/50">No videos found yet.</div>
+                    <div className="text-center py-20 text-white/70">No videos found yet.</div>
                   ) : contentView === "grid" ? (
                     <div className="-mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                       {filteredVideos.map((video) => {
@@ -757,7 +757,7 @@ export default function PublicProfilePage() {
                               <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                             </div>
                             <span className="text-sm font-bold text-white truncate flex-1 min-w-0">{video.title}</span>
-                            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white/60">
+                            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white/75">
                               {isPodcast ? <Mic size={14} /> : <Film size={14} />}
                             </div>
                           </div>
@@ -784,7 +784,7 @@ export default function PublicProfilePage() {
         <div className="fixed inset-0 z-[500] bg-black/80 flex items-center justify-center p-4" onClick={() => setShowSubscribeModal(false)}>
           <div className="bg-[#0f0f12] border border-white/10 rounded-3xl w-full max-w-sm p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
             <h2 className="text-xl font-black text-center mb-2">Subscribe to {displayName}</h2>
-            <p className="text-white/50 text-sm text-center mb-6">Pay with TrooCoins</p>
+            <p className="text-white/70 text-sm text-center mb-6">Pay with TrooCoins</p>
 
             <div className="space-y-3">
               
@@ -796,13 +796,13 @@ export default function PublicProfilePage() {
                   </div>
                   <div>
                     <p className="font-bold text-white group-hover:text-[#D4AF37] transition">Pay with TrooCoins</p>
-                    <p className="text-xs text-white/50">${subscriptionPrice} TC</p>
+                    <p className="text-xs text-white/70">${subscriptionPrice} TC</p>
                   </div>
                 </div>
               </button>
             </div>
             
-            <button onClick={() => setShowSubscribeModal(false)} className="w-full mt-4 py-3 text-white/50 hover:text-white text-sm font-semibold transition">Cancel</button>
+            <button onClick={() => setShowSubscribeModal(false)} className="w-full mt-4 py-3 text-white/70 hover:text-white text-sm font-semibold transition">Cancel</button>
           </div>
         </div>
       )}
