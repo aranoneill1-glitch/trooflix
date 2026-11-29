@@ -862,7 +862,14 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
           current.muted = isMutedRef.current;
           setIsActive(true);
           if (shouldApplyInitial) applyInitialSeekIfNeeded();
-          current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+          current.play().then(() => setIsPlaying(true)).catch(() => {
+            if (!current.muted) {
+              current.muted = true;
+              current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+            } else {
+              setIsPlaying(false);
+            }
+          });
           onSetActiveRef.current();
           if (!hasTrackedViewRef.current) {
             hasTrackedViewRef.current = true;

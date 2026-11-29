@@ -196,9 +196,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
     } catch {}
     const el = mediaRefs.current.get(id);
     const t = el && Number.isFinite(el.currentTime) ? Math.max(0, el.currentTime) : 0;
-    const muted = el ? (el.muted ? 1 : 0) : (feedMuted ? 1 : 0);
-    const playing = el && !el.paused ? 1 : 0;
-    const params = new URLSearchParams({ reel: String(id), t: t.toFixed(3), muted: String(muted), playing: String(playing) });
+    const params = new URLSearchParams({ reel: String(id), t: t.toFixed(3), muted: "0", playing: "1" });
     window.location.href = `/feed?${params.toString()}`;
   };
 
