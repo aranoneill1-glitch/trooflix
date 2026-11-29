@@ -387,7 +387,7 @@ function FeatureCard({ item }: { item: GuideItem }) {
     <div className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-white/[0.07] hover:border-white/15 transition">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.12),transparent_42%)] opacity-70 pointer-events-none" />
       <div className="relative">
-        <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-[#ff6b75] mb-5">
+        <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-red-600 mb-5">
           <Icon size={22} />
         </div>
         <h3 className="text-xl font-bold tracking-tight text-white mb-3">{item.title}</h3>
@@ -404,7 +404,7 @@ function FeatureCard({ item }: { item: GuideItem }) {
         {item.href && (
           <Link
             href={item.href}
-            className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-white hover:text-[#ff8a92] transition"
+            className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-white hover:text-red-500 transition"
           >
             {item.cta || "Open"} <ArrowRight size={15} />
           </Link>
@@ -426,7 +426,7 @@ export default function GuidePage() {
 
         <section className="relative text-center max-w-4xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-6">
-            <Sparkles size={14} className="text-[#ff6b75]" /> Trooflix User Guide
+            <Sparkles size={14} className="text-red-600" /> Trooflix User Guide
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
             Everything Trooflix can do.
@@ -459,7 +459,7 @@ export default function GuidePage() {
             const Icon = card.icon;
             return (
               <div key={card.title} className="rounded-[26px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5">
-                <div className="w-11 h-11 rounded-2xl bg-[#E53945]/12 border border-[#E53945]/20 text-[#ff6b75] flex items-center justify-center mb-4">
+                <div className="w-11 h-11 rounded-2xl bg-[#E53945]/12 border border-[#E53945]/20 text-red-600 flex items-center justify-center mb-4">
                   <Icon size={20} />
                 </div>
                 <h2 className="text-lg font-bold text-white mb-1.5">{card.title}</h2>
@@ -474,7 +474,7 @@ export default function GuidePage() {
             <section key={section.id} id={section.id} className="relative scroll-mt-28">
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-7">
                 <div className="max-w-3xl">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#ff7b84] mb-3">{section.eyebrow}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-red-600 mb-3">{section.eyebrow}</p>
                   <h2 className="text-3xl md:text-5xl font-black tracking-tight text-white mb-3">{section.title}</h2>
                   <p className="text-sm md:text-base text-white/62 leading-relaxed">{section.description}</p>
                 </div>
