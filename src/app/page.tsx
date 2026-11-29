@@ -34,7 +34,7 @@ import {  Play, Info, ChevronLeft, ChevronRight, X,
   CheckCircle2, Pause, VolumeX, Volume2, MoreVertical, Plus, Maximize,
   ThumbsUp, MessageCircle, Share2, Bookmark , DollarSign, ShieldOff, Radio, MessageSquare, Download , Wallet , ArrowRight , Tv , Landmark, Phone, Monitor, Smartphone, Palette, Film, Eye } from "lucide-react";
 import AuthPlaybackGate from "@/components/AuthPlaybackGate";
-import AppleVideoPlayer from "@/components/AppleVideoPlayer";
+
 import UserMenu from "@/components/UserMenu";
 import { useSearch } from "@/context/SearchContext";
 import TopBar from "@/components/TopBar";
@@ -105,8 +105,6 @@ export default function Home() {
   const [likeCounts, setLikeCounts] = useState<Record<number, number>>({});
   const [creators, setCreators] = useState<any[]>(() => (typeof window !== "undefined" ? getSyncCachedCreators() || [] : []));
   const { search } = useSearch();
-  const [selected, setSelected] = useState<Video | null>(null);
-  const [playing, setPlaying] = useState<Video | null>(null);
   const [gateVideo, setGateVideo] = useState<Video | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState("Home");
@@ -301,19 +299,22 @@ export default function Home() {
   const hero = heroPool[heroIndex] || null;
   const showingFiltered = activeCategory || activeTab !== "Home" || filtered;
 
+  const openReelPlayer = (video: Video) => {
+    router.push(`/feed?reel=${video.id}&muted=0&playing=1`);
+  };
+
   const handleCardSelect = (item: Video) => {
     if (item.type === "Merchandise") router.push("/merchandise");
     else if (item.type === "Book") router.push("/books");
-    else setSelected(item);
+    else openReelPlayer(item);
   };
 
   const handleInstantPlay = (video: Video) => {
-    setSelected(null);
     if (!user) {
       setGateVideo(video);
       return;
     }
-    setPlaying(video);
+    openReelPlayer(video);
   };
 
   const toggleFollow = async (e: React.MouseEvent, creatorId: number) => {
@@ -466,7 +467,7 @@ export default function Home() {
         </>
       )}
         <div className="hidden relative z-10 pt-0 md:pt-2 pb-32 md:pb-20 space-y-2 md:space-y-6">
-            {filtered && <SearchResults search={search} videos={videos} creators={creators} onVideoClick={setSelected} />}
+            {filtered && <SearchResults search={search} videos={videos} creators={creators} onVideoClick={handleCardSelect} />}
 
             {!filtered && showingFiltered && (
               <div className="px-4 md:px-12">
@@ -474,7 +475,7 @@ export default function Home() {
                   <h2 className="text-2xl md:text-3xl font-bold">{activeCategory || activeTab}</h2>
                   {activeCategory && <button onClick={() => setActiveCategory(null)} className="text-sm text-white/50 hover:text-white transition">Clear filter</button>}
                 </div>
-                {displayVideos.length === 0 ? <p className="text-white/40">No videos yet.</p> : <Grid items={displayVideos} onSelect={setSelected} onPlay={handleInstantPlay} />}
+                {displayVideos.length === 0 ? <p className="text-white/40">No videos yet.</p> : <Grid items={displayVideos} onSelect={handleCardSelect} onPlay={handleInstantPlay} />}
               </div>
             )}
 
@@ -517,23 +518,7 @@ export default function Home() {
         onClose={() => setCommentSheetVideoId(null)}
       />
 
-      <AnimatePresence>
-        {selected && <DetailModal item={selected} onClose={() => setSelected(null)} onPlay={handleInstantPlay} creators={creators} />}
-      </AnimatePresence>
-
       {gateVideo && <AuthPlaybackGate onClose={() => setGateVideo(null)} videoTitle={gateVideo.title} />}
-        {playing && (
-          <AppleVideoPlayer
-            src={playing.videoUrl ?? playing.bitchuteUrl ?? ""}
-            title={playing.title}
-            poster={playing.posterUrl}
-            textOverlays={playing.textOverlays}
-            chapters={playing.chapters || []}
-            onClose={() => setPlaying(null)}
-            creatorId={playing.creatorId}
-            isPremium={playing.visibility === "premium"}
-          />
-        )}
       </div>
     </main>
         <MobileBottomNav />
@@ -1601,79 +1586,4 @@ function Card({ item, hovered, onHover, onLeave, onSelect, onPlay, showCreator, 
 }
 
 /* ============ MODAL ============ */
-function DetailModal({ item, onClose, onPlay, creators }: { item: Video; onClose: () => void; onPlay: (v: Video) => void; creators?: any[] }) {
-  const modalContentRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (modalContentRef.current) modalContentRef.current.scrollTop = 0; }, [item.id]);
 
-  const uploader = item.creatorId ? (creators || []).find((c: any) => c.id === item.creatorId) || null : null;
-  const uploaderName = uploader?.name || "TROOFLIX";
-  const uploaderPhoto = uploader?.photoUrl || "";
-  const uploaderSlug = uploader?.slug || "";
-  const uploaderInitial = uploaderName.charAt(0).toUpperCase();
-
-  const previewRef = useRef<HTMLVideoElement>(null);
-  const [previewReady, setPreviewReady] = useState(false);
-  const videoSrc = item.videoUrl ?? item.bitchuteUrl ?? "";
-
-  useEffect(() => {
-    if (!videoSrc) return;
-    const v = previewRef.current;
-    if (!v) return;
-    const onMeta = () => { try { const dur = v.duration; if (isFinite(dur) && dur > 0) v.currentTime = Math.min(300, dur / 3); } catch {} };
-    const onCanPlay = () => { setPreviewReady(true); v.play().catch(() => {}); };
-    v.addEventListener("loadedmetadata", onMeta);
-    v.addEventListener("canplay", onCanPlay);
-    return () => { v.removeEventListener("loadedmetadata", onMeta); v.removeEventListener("canplay", onCanPlay); v.pause(); try { v.removeAttribute("src"); v.load(); } catch {} };
-  }, [videoSrc]);
-
-  const metaParts: string[] = [item.category];
-  if (item.duration && item.duration.trim()) metaParts.push(item.duration);
-  if (item.year) metaParts.push(String(item.year));
-  if (item.rating) metaParts.push(item.rating);
-
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4" onClick={onClose}>
-      <motion.div key={item.id} ref={modalContentRef} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }} 
-        className="bg-black shadow-2xl rounded-lg relative w-full max-w-4xl overflow-y-auto" 
-        style={{ maxHeight: "90dvh" }} onClick={(e) => e.stopPropagation()}>
-        <div className="relative h-[260px] md:h-[420px] w-full overflow-hidden">
-          
-          {videoSrc && (
-            <>
-              <video ref={previewRef} src={videoSrc} muted playsInline preload="metadata" className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${previewReady ? "opacity-100" : "opacity-0"}`} />
-              <TextOverlayRenderer overlays={item.textOverlays} />
-            </>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/30 to-transparent" />
-          <button onClick={onClose} className="absolute top-3 right-3 md:top-4 md:right-4 z-20 bg-black/70 hover:bg-black/90 rounded-full p-2 transition" aria-label="Close"><X size={20} /></button>
-
-          <div className="absolute bottom-0 left-0 right-0 p-5 md:p-10">
-            
-            <p className="text-xs md:text-sm text-white/70 mb-3 md:mb-4">{metaParts.join(" · ")}</p>
-            <div className="flex items-center gap-2 md:gap-3 flex-wrap">
-              <button onClick={() => onPlay(item)} className="flex items-center gap-2 bg-white/[0.16] backdrop-saturate-150 border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] text-white font-bold text-sm px-4 md:px-5 py-2 md:py-2.5 rounded-xl shadow-lg hover:bg-white/30 transition-all active:scale-95"><Play size={18} fill="currentColor" /> Play</button>
-              
-              <div className="flex items-center justify-center w-[36px] h-[36px] md:w-[40px] md:h-[40px] bg-white/[0.12] backdrop-saturate-150 border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] rounded-xl hover:bg-white/20 transition-all text-white cursor-pointer">
-                <SaveButton videoId={item.id} variant="icon" size={20} />
-              </div>
-
-              <div className="flex items-center gap-2 bg-[#000000]/40 border border-white/10 rounded-xl px-2 py-1 md:py-1.5 ml-0 md:ml-2 shadow-lg">
-                {uploaderPhoto ? <img src={uploaderPhoto} alt={uploaderName} className="w-6 h-6 md:w-7 md:h-7 rounded-full object-cover border border-white/20" /> : <div className="w-6 h-6 md:w-7 md:h-7 rounded-full overflow-hidden bg-[#E53945] flex items-center justify-center text-[10px] font-bold text-white">{uploaderInitial}</div>}
-                <div className="min-w-0 flex flex-col justify-center">
-                  <p className="text-[7px] uppercase tracking-widest text-white/50 leading-none mb-0.5">Uploaded by</p>
-                  {uploaderSlug ? <a href={`/podcaster/${uploaderSlug}`} className="text-[10px] md:text-xs font-semibold text-white hover:underline truncate leading-tight">{uploaderName}</a> : <p className="text-[10px] md:text-xs font-semibold text-white truncate leading-tight">{uploaderName}</p>}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="p-5 md:p-10 flex items-start justify-between gap-4">
-          <div className="flex-1">
-            {item.description && <p className="text-white/90 leading-relaxed text-sm md:text-base">{item.description}</p>}
-          </div>
-          
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}

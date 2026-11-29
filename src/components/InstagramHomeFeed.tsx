@@ -441,7 +441,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                   video={video}
                   isActive={activeId === video.id}
                   shouldLoad={shouldLoad}
-                  onOpen={() => onVideoSelect(video)}
+                  onOpen={() => openShortsPlayer(video.id)}
                   onLike={() => setLikedLocal(prev => prev.includes(video.id) ? prev : [...prev, video.id])}
                   onRegister={registerMedia}
                 />
