@@ -358,24 +358,24 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               href: "/merchandise",
             },
             {
-              key: "dashboard",
-              label: "Dashboard",
-              image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop",
-              href: "/creator-dashboard",
+              key: "about",
+              label: "About",
+              image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=600&auto=format&fit=crop",
+              href: "/about",
             },
             {
-              key: "bank",
-              label: "Bank",
-              image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=600&auto=format&fit=crop",
-              href: "/wallet",
+              key: "guide",
+              label: "User Guide",
+              image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=600&auto=format&fit=crop",
+              href: "/guide",
             },
           ].map((item) => {
             const inner = (
-              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+              <div className="relative aspect-[8/3] rounded-2xl overflow-hidden border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
                 <img src={item.image} alt={item.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10" />
-                <div className="absolute inset-x-0 bottom-0 p-2.5">
-                  <span className="block text-[11px] font-bold text-white leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{item.label}</span>
+                <div className="absolute inset-x-0 bottom-0 p-2">
+                  <span className="block text-[10px] font-bold text-white leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{item.label}</span>
                 </div>
               </div>
             );
