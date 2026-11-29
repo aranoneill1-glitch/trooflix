@@ -416,12 +416,12 @@ export default function PublicProfilePage() {
 
           {/* CREATOR-STYLE PROFILE LAYOUT */}
           <div className="animate-in fade-in duration-300">
-            {/* Desktop: clean profile header */}
-            <div className="hidden lg:grid lg:grid-cols-[auto_1fr] lg:gap-12 lg:items-center mb-10 w-full">
+            {/* Desktop: 3-column profile header */}
+            <div className="hidden lg:grid lg:grid-cols-3 lg:gap-10 lg:items-start mb-8 w-full">
               <div className="flex items-start justify-start">
                 <div
                   onClick={() => profile.is_live && router.push(`/live/${profile.username}`)}
-                  className={`w-44 h-44 xl:w-52 xl:h-52 rounded-full p-[4px] shrink-0 relative ${profile.is_live ? 'cursor-pointer bg-red-600 animate-pulse' : 'bg-gradient-to-tr from-[#E53945] to-orange-500'}`}
+                  className={`w-44 h-44 xl:w-56 xl:h-56 rounded-full p-[4px] shrink-0 relative ${profile.is_live ? 'cursor-pointer bg-red-600 animate-pulse' : 'bg-gradient-to-tr from-[#E53945] to-orange-500'}`}
                 >
                   <div className="w-full h-full rounded-full border-4 border-[#09090B] overflow-hidden bg-[#1c1c1e] relative">
                     {profile.avatar_url ? (
@@ -440,29 +440,11 @@ export default function PublicProfilePage() {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-3 mb-1 w-full flex-wrap">
-                  <h1 className="text-4xl xl:text-5xl font-black flex items-center gap-2 text-white tracking-tight">
-                    {displayName} {(profile as any).verification_tick && (profile as any).verification_tick !== "none" && <VerifiedBadge size={24} variant={(profile as any).verification_tick as any} />}
+                  <h1 className="text-3xl xl:text-4xl font-black flex items-center gap-2 text-white">
+                    {displayName} {(profile as any).verification_tick && (profile as any).verification_tick !== "none" && <VerifiedBadge size={22} variant={(profile as any).verification_tick as any} />}
                   </h1>
                 </div>
-                <p className="text-base text-white/70 mb-4">@{username}</p>
-
-                <div className="flex items-center gap-8 mb-5">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-black text-white">{formatNumber(followerCount)}</span>
-                    <span className="text-sm font-medium text-white/70">Followers</span>
-                  </div>
-                  <div className="w-px h-5 bg-white/15" />
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-black text-white">{formatNumber(subscriberCount)}</span>
-                    <span className="text-sm font-medium text-white/70">Subscribers</span>
-                  </div>
-                  <div className="w-px h-5 bg-white/15" />
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-black text-white">{videos.length}</span>
-                    <span className="text-sm font-medium text-white/70">Posts</span>
-                  </div>
-                </div>
-
+                <p className="text-base text-white/70 mb-3">@{username}</p>
                 <div className="flex items-center gap-4 mb-4 flex-wrap">
                   {profile.instagram_handle && (
                     <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
@@ -477,28 +459,34 @@ export default function PublicProfilePage() {
                     </a>
                   )}
                 </div>
-                <p className="text-sm text-white/70 leading-relaxed mb-6 max-w-2xl">{profile.bio || "No bio yet."}</p>
-                <div className="flex items-center gap-3 w-full max-w-xl">
+                <p className="text-sm text-white/70 leading-relaxed mb-5">{profile.bio || "No bio yet."}</p>
+                <div className="grid grid-cols-3 gap-2.5 w-full max-w-xl">
                   <button
                     onClick={handleFollow}
                     disabled={isSubmittingFollow}
-                    className={`inline-flex items-center justify-center gap-2 font-bold px-6 py-2.5 rounded-full text-sm transition backdrop-blur-xl border ${isSubmittingFollow ? "opacity-50 cursor-wait" : isFollowing ? "bg-white/[0.08] text-white border-white/15 hover:bg-white/[0.12]" : "bg-white text-black border-white/20 hover:bg-white/90"}`}
+                    className={`inline-flex items-center justify-center gap-2 font-bold px-4 py-2.5 rounded-full text-sm transition backdrop-blur-xl border ${isSubmittingFollow ? "opacity-50 cursor-wait" : isFollowing ? "bg-white/[0.08] text-white border-white/15 hover:bg-white/[0.12]" : "bg-white text-black border-white/20 hover:bg-white/90"}`}
                   >
                     <UserPlus size={16} /> {isFollowing ? "Following" : "Follow"}
                   </button>
                   {isSubscribed ? (
-                    <button onClick={handleCancelSubscription} disabled={cancelLoading} className="inline-flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-red-500/15 text-red-400 font-bold px-6 py-2.5 rounded-full text-sm transition backdrop-blur-xl border border-red-500/25 disabled:opacity-50">
+                    <button onClick={handleCancelSubscription} disabled={cancelLoading} className="inline-flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-red-500/15 text-red-400 font-bold px-4 py-2.5 rounded-full text-sm transition backdrop-blur-xl border border-red-500/25 disabled:opacity-50">
                       <X size={16} /> {cancelLoading ? "..." : "Subscribed"}
                     </button>
                   ) : (
-                    <button onClick={() => setShowSubscribeModal(true)} className="inline-flex items-center justify-center gap-2 bg-[#E53945]/90 hover:bg-[#E53945] text-white font-bold px-6 py-2.5 rounded-full text-sm transition backdrop-blur-xl border border-red-400/20 shadow-[0_8px_24px_rgba(229,57,69,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]">
+                    <button onClick={() => setShowSubscribeModal(true)} className="inline-flex items-center justify-center gap-2 bg-[#E53945]/90 hover:bg-[#E53945] text-white font-bold px-4 py-2.5 rounded-full text-sm transition backdrop-blur-xl border border-red-400/20 shadow-[0_8px_24px_rgba(229,57,69,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]">
                       <Star size={16} fill="currentColor" /> Subscribe
                     </button>
                   )}
-                  <Link href={`/messages/${profile.user_id}`} className="inline-flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-white/[0.12] text-white font-bold px-6 py-2.5 rounded-full text-sm transition backdrop-blur-xl border border-white/15">
+                  <Link href={`/messages/${profile.user_id}`} className="inline-flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-white/[0.12] text-white font-bold px-4 py-2.5 rounded-full text-sm transition backdrop-blur-xl border border-white/15">
                     <MessageSquare size={16} /> Message
                   </Link>
                 </div>
+              </div>
+
+              <div className="flex flex-col gap-6 lg:pl-4">
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(followerCount)}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Followers</span></div>
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(subscriberCount)}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Subscribers</span></div>
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{videos.length}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Posts</span></div>
               </div>
             </div>
 
