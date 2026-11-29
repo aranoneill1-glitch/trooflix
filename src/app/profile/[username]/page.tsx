@@ -445,21 +445,21 @@ export default function PublicProfilePage() {
                   </h1>
                 </div>
                 <p className="text-base text-white mb-3">@{username}</p>
-                <div className="flex items-center gap-4 mb-4 flex-wrap">
+                <p className="text-base text-white leading-relaxed mb-4">{profile.bio || "No bio yet."}</p>
+                <div className="flex items-center gap-4 mb-5 flex-wrap">
                   {profile.instagram_handle && (
-                    <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white hover:text-white transition-colors">
-                      <InstagramIcon size={14} />
-                      <span className="text-xs font-semibold">{profile.instagram_handle}</span>
+                    <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-white hover:text-white transition-colors">
+                      <InstagramIcon size={16} />
+                      <span className="text-sm font-semibold">{profile.instagram_handle}</span>
                     </a>
                   )}
                   {profile.x_handle && (
-                    <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white hover:text-white transition-colors">
-                      <XIcon size={14} />
-                      <span className="text-xs font-semibold">{profile.x_handle}</span>
+                    <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-white hover:text-white transition-colors">
+                      <XIcon size={16} />
+                      <span className="text-sm font-semibold">{profile.x_handle}</span>
                     </a>
                   )}
                 </div>
-                <p className="text-sm text-white leading-relaxed mb-5">{profile.bio || "No bio yet."}</p>
                 <div className="grid grid-cols-3 gap-2.5 w-full max-w-xl">
                   <button
                     onClick={handleFollow}
@@ -524,21 +524,21 @@ export default function PublicProfilePage() {
                     </h1>
                   </div>
                   <p className="text-sm md:text-base text-white mb-3">@{username}</p>
-                  <div className="flex items-center gap-4 mb-4">
+                  <p className="text-base text-white leading-relaxed mb-4">{profile.bio || "No bio yet."}</p>
+                  <div className="flex items-center gap-4 mb-2">
                     {profile.instagram_handle && (
-                      <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white hover:text-white transition-colors">
-                        <InstagramIcon size={14} />
-                        <span className="text-xs font-semibold">{profile.instagram_handle}</span>
+                      <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-white hover:text-white transition-colors">
+                        <InstagramIcon size={16} />
+                        <span className="text-sm font-semibold">{profile.instagram_handle}</span>
                       </a>
                     )}
                     {profile.x_handle && (
-                      <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white hover:text-white transition-colors">
-                        <XIcon size={14} />
-                        <span className="text-xs font-semibold">{profile.x_handle}</span>
+                      <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-white hover:text-white transition-colors">
+                        <XIcon size={16} />
+                        <span className="text-sm font-semibold">{profile.x_handle}</span>
                       </a>
                     )}
                   </div>
-                  <p className="text-sm text-white leading-relaxed">{profile.bio || "No bio yet."}</p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 mb-8">
