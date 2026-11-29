@@ -69,7 +69,10 @@ export default function AboutTrooflixPage() {
         <div className="relative mt-14 text-center">
           <p className="text-white/45 text-sm mb-5">Everything you need. All in one spot.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link href="/" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/90 transition shadow-[0_10px_30px_rgba(255,255,255,0.12)]">
+            <Link href="/guide" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/90 transition shadow-[0_10px_30px_rgba(255,255,255,0.12)]">
+              User Guide
+            </Link>
+            <Link href="/" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white/[0.08] border border-white/15 text-white font-bold text-sm hover:bg-white/[0.12] transition">
               Explore Trooflix
             </Link>
             <Link href="/signup" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#E53945]/90 hover:bg-[#E53945] border border-red-400/20 text-white font-bold text-sm transition shadow-[0_10px_30px_rgba(229,57,69,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]">
