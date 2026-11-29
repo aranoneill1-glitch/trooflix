@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, LogOut, Settings, CreditCard, LayoutDashboard, MessageCircle, Bell, ShoppingBag, Wallet, Palette, Heart } from "lucide-react";
+import { User, LogOut, Settings, CreditCard, LayoutDashboard, MessageCircle, Bell, ShoppingBag, Wallet, Palette, Heart, BookOpen } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { motion, AnimatePresence } from "framer-motion";
@@ -222,6 +222,15 @@ export default function UserMenu() {
               >
                 <Palette size={16} />
                 App Theme
+              </Link>
+
+              <Link
+                href="/guide"
+                onClick={() => setIsOpen(false)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 transition text-sm text-white/80 hover:text-white"
+              >
+                <BookOpen size={16} />
+                User Guide
               </Link>
 
               <Link
