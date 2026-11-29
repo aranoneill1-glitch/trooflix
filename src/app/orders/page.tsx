@@ -192,7 +192,11 @@ function OrdersContent() {
                   <p className="text-white/60 text-sm">${(o.amount_cents / 100).toFixed(2)}</p>
                   <div className="flex items-center gap-2 mt-2">
                     <p className="text-xs text-white/40">{new Date(o.created_at).toLocaleDateString()}</p>
-                    <span className="text-[10px] font-mono font-bold bg-white/10 text-white/70 px-2 py-0.5 rounded">{o.order_code}</span>
+                    {activeTab === "bought" ? (
+                      <Link href={`/orders/${o.id}`} className="text-[10px] font-mono font-bold bg-white/10 text-white/70 px-2 py-0.5 rounded hover:bg-white/15 transition">{o.order_code}</Link>
+                    ) : (
+                      <span className="text-[10px] font-mono font-bold bg-white/10 text-white/70 px-2 py-0.5 rounded">{o.order_code}</span>
+                    )}
                   </div>
                 </div>
               </div>

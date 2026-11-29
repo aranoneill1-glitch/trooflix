@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, Loader2 } from "lucide-react";
@@ -16,6 +16,7 @@ type BasketItem = {
   creatorName?: string;
   quantity: number;
   metadata?: any;
+  shippingMode?: "local" | "international";
 };
 
 const BASKET_KEY = "trooflix_basket";
@@ -26,6 +27,7 @@ export default function BasketPage() {
   const [ready, setReady] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState("");
+  const userIdRef = useRef<string | null>(null);
   const [shipping, setShipping] = useState({
     name: "",
     address: "",
@@ -35,16 +37,46 @@ export default function BasketPage() {
   });
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(BASKET_KEY);
-      if (stored) setItems(JSON.parse(stored));
-    } catch {}
-    setReady(true);
+    let mounted = true;
+    (async () => {
+      let localItems: BasketItem[] = [];
+      try {
+        const stored = localStorage.getItem(BASKET_KEY);
+        if (stored) localItems = JSON.parse(stored);
+      } catch {}
+      if (mounted) setItems(Array.isArray(localItems) ? localItems : []);
+
+      const user = await getCachedUser();
+      if (!mounted) return;
+      if (user?.id) {
+        userIdRef.current = user.id;
+        try {
+          const res = await fetch(`/api/user/basket?userId=${encodeURIComponent(user.id)}`, { cache: "no-store" });
+          const data = await res.json();
+          if (res.ok && Array.isArray(data.items) && data.items.length > 0) {
+            // Prefer server basket when it exists; otherwise keep local and sync up
+            setItems(data.items);
+            localStorage.setItem(BASKET_KEY, JSON.stringify(data.items));
+          } else if (Array.isArray(localItems) && localItems.length > 0) {
+            fetch("/api/user/basket", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: user.id, items: localItems }) }).catch(() => {});
+          }
+        } catch {}
+      }
+      if (mounted) setReady(true);
+    })();
+    return () => { mounted = false; };
   }, []);
 
   const persist = (next: BasketItem[]) => {
     setItems(next);
     localStorage.setItem(BASKET_KEY, JSON.stringify(next));
+    if (userIdRef.current) {
+      fetch("/api/user/basket", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: userIdRef.current, items: next }),
+      }).catch(() => {});
+    }
   };
 
   const changeQuantity = (id: number, delta: number) => {
@@ -57,10 +89,24 @@ export default function BasketPage() {
     persist(items.filter((item) => item.id !== id));
   };
 
-  const subtotal = useMemo(
+  const getShippingCents = (item: BasketItem) => {
+    const meta = item.metadata || {};
+    const mode = item.shippingMode === "international" ? "international" : "local";
+    const cents = mode === "international" ? Number(meta.shipping_international_cents ?? 0) : Number(meta.shipping_local_cents ?? 0);
+    return Math.max(0, cents);
+  };
+
+  const itemsSubtotal = useMemo(
     () => items.reduce((sum, item) => sum + (item.price_cents || 0) * (item.quantity || 1), 0) / 100,
     [items]
   );
+
+  const shippingTotal = useMemo(
+    () => items.reduce((sum, item) => sum + getShippingCents(item) * (item.quantity || 1), 0) / 100,
+    [items]
+  );
+
+  const subtotal = itemsSubtotal + shippingTotal;
 
   const totalUnits = useMemo(
     () => items.reduce((sum, item) => sum + (item.quantity || 1), 0),
@@ -80,30 +126,22 @@ export default function BasketPage() {
       const user = await getCachedUser();
       if (!user) { router.push("/login"); return; }
 
-      const orders: string[] = [];
-      for (const item of items) {
-        for (let i = 0; i < item.quantity; i++) {
-          const res = await fetch("/api/wallet/buy-merch", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId: user.id, productId: item.id, shipping }),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            if (orders.length > 0) {
-              setError(`Placed ${orders.length} item(s), then failed: ${data.error || "Purchase failed"}. Check your orders.`);
-              persist(items.slice(items.findIndex((x) => x.id === item.id)));
-              return;
-            }
-            throw new Error(data.error || "Purchase failed.");
-          }
-          orders.push(data.orderCode);
-        }
-      }
+      const res = await fetch("/api/wallet/checkout-basket", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user.id,
+          shipping,
+          items: items.map((item) => ({ productId: item.id, quantity: item.quantity, shippingMode: item.shippingMode || "local" })),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Checkout failed.");
 
       localStorage.removeItem(BASKET_KEY);
       setItems([]);
-      router.push("/orders");
+      fetch("/api/user/basket", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: user.id, items: [] }) }).catch(() => {});
+      router.push("/orders?purchased=1");
     } catch (e: any) {
       setError(e?.message || "Checkout failed. Please try again.");
     } finally {
@@ -153,6 +191,20 @@ export default function BasketPage() {
                         {item.metadata.returns_accepted === false ? " · No returns" : ""}
                       </p>
                     )}
+                    <div className="mt-2 flex items-center gap-2">
+                      <label className="text-[11px] text-white/45">Shipping:</label>
+                      <select
+                        value={item.shippingMode || "local"}
+                        onChange={(e) => {
+                          const mode = e.target.value === "international" ? "international" : "local";
+                          persist(items.map((it) => it.id === item.id ? { ...it, shippingMode: mode } : it));
+                        }}
+                        className="bg-black/40 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white outline-none"
+                      >
+                        <option value="local" className="bg-[#141418]">Local {item.metadata?.shipping_local_cents != null ? `($${(Number(item.metadata.shipping_local_cents)/100).toFixed(2)})` : ""}</option>
+                        <option value="international" className="bg-[#141418]">International {item.metadata?.shipping_international_cents != null ? `($${(Number(item.metadata.shipping_international_cents)/100).toFixed(2)})` : ""}</option>
+                      </select>
+                    </div>
 
                     <div className="flex items-center gap-3 mt-2">
                       <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-full px-2 py-1">
@@ -192,11 +244,21 @@ export default function BasketPage() {
             </div>
 
             <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-white/60 text-sm">Subtotal</span>
-                <span className="text-xl font-black text-white">${subtotal.toFixed(2)}</span>
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-white/60">Items</span>
+                  <span className="text-white font-semibold">${itemsSubtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-white/60">Shipping</span>
+                  <span className="text-white font-semibold">${shippingTotal.toFixed(2)}</span>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                  <span className="text-white/70 text-sm font-semibold">Total</span>
+                  <span className="text-xl font-black text-white">${subtotal.toFixed(2)}</span>
+                </div>
               </div>
-              <p className="text-[11px] text-white/40 mb-4">Paid with TrooCoins at checkout.</p>
+              <p className="text-[11px] text-white/40 mb-4">Paid with TrooCoins at checkout. Shipping is calculated per item (local/international).</p>
 
               {error && (
                 <p className="text-sm text-red-400 mb-4">{error}</p>

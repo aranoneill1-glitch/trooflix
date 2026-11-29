@@ -13,13 +13,16 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get("userId");
+    const orderId = searchParams.get("id");
     if (!userId) return NextResponse.json({ orders: [] });
 
-    const { data: orders, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from("merch_orders")
       .select("*")
       .eq("buyer_user_id", userId)
       .order("created_at", { ascending: false });
+    if (orderId) query = query.eq("id", Number(orderId));
+    const { data: orders, error } = await query;
 
     if (error) throw error;
     if (!orders || orders.length === 0) return NextResponse.json({ orders: [] });

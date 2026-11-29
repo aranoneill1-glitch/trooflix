@@ -438,7 +438,7 @@ function ManageShopContent() {
               </button>
             </div>
 
-            <form onSubmit={saveProduct} className="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+            <form onSubmit={saveProduct} className="p-6 pb-[calc(env(safe-area-inset-bottom)+7rem)] space-y-5 max-h-[78vh] overflow-y-auto">
               <div>
                 <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">Product Image</label>
                 <div
