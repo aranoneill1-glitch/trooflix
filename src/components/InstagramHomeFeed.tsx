@@ -63,6 +63,8 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
   const [isLandscape, setIsLandscape] = useState(false);
   const lastTap = useRef(0);
   const tapTimeout = useRef<NodeJS.Timeout | null>(null);
+  const autoplayBlockedRef = useRef(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
 
   useEffect(() => {
     const fn = (m: boolean) => setMuted(m);
@@ -78,13 +80,21 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    v.muted = muted;
     if (isActive) {
-      // Browsers block autoplay with sound; if unmuted playback is rejected,
-      // fall back to muted just for this clip until the next user gesture.
+      const wantMuted = feedMuted;
+      autoplayBlockedRef.current = false;
+      setAutoplayBlocked(false);
+      if (muted !== wantMuted) setMuted(wantMuted);
+      v.muted = wantMuted;
       v.play().then(() => setPlaying(true)).catch(() => {
-        if (!v.muted) { v.muted = true; setMuted(true); }
-        v.play().then(() => setPlaying(true)).catch(() => {});
+        if (!v.muted) {
+          v.muted = true;
+          autoplayBlockedRef.current = true;
+          setAutoplayBlocked(true);
+          v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+        } else {
+          setPlaying(false);
+        }
       });
     } else {
       v.pause();
@@ -126,7 +136,7 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
         <video
           ref={ref}
           src={src}
-          muted={muted}
+          muted={muted || autoplayBlocked}
           playsInline
           loop
           preload={isActive ? "auto" : "metadata"}

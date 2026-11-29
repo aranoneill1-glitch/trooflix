@@ -665,6 +665,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   const initialSeekRef = useRef(initialSeek);
   const initialSeekAppliedRef = useRef(false);
   const pendingInitialSeekRef = useRef(false);
+  const autoplayFallbackMutedRef = useRef(false);
   onSetActiveRef.current = onSetActive;
   isMutedRef.current = isMuted;
   initialSeekRef.current = initialSeek;
@@ -909,12 +910,14 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
           } else {
             try { current.currentTime = 0; } catch {}
           }
+          autoplayFallbackMutedRef.current = false;
           current.muted = isMutedRef.current;
           setIsActive(true);
           if (shouldApplyInitial) applyInitialSeekIfNeeded();
           current.play().then(() => setIsPlaying(true)).catch(() => {
             if (!current.muted) {
               current.muted = true;
+              autoplayFallbackMutedRef.current = true;
               current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
             } else {
               setIsPlaying(false);
@@ -957,6 +960,11 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
 
   useEffect(() => {
     if (!videoRef.current) return;
+    if (autoplayFallbackMutedRef.current && !isMuted && isActive) {
+      videoRef.current.muted = true;
+      return;
+    }
+    autoplayFallbackMutedRef.current = false;
     videoRef.current.muted = isMuted || !isActive;
   }, [isMuted, isActive]);
 
