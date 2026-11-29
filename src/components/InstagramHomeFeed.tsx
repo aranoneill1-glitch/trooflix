@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShoppingBag, User, Volume2, VolumeX } from "lucide-react";
+import { Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShoppingBag, Trash2, User, Volume2, VolumeX } from "lucide-react";
 import LikeButton from "@/components/LikeButton";
 import CommentSheet from "@/components/CommentSheet";
 import ReportModal from "@/components/ReportModal";
@@ -181,6 +181,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   const [sheetVideo, setSheetVideo] = useState<number | null>(null);
   const [reportVideoId, setReportVideoId] = useState<number | null>(null);
   const [postMenu, setPostMenu] = useState<{ videoId: number; targetUserId: string | null; creatorName: string } | null>(null);
+  const [deletedIds, setDeletedIds] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
   const [likedLocal, setLikedLocal] = useState<number[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -226,7 +227,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   }, []);
 
   const posts: Post[] = useMemo(() => {
-    let usable = videos.filter((v: any) => (v.videoUrl || v.bitchuteUrl) && v.type?.toLowerCase() !== "tweet");
+    let usable = videos.filter((v: any) => (v.videoUrl || v.bitchuteUrl) && v.type?.toLowerCase() !== "tweet" && !deletedIds.includes(v.id));
     if (activeType) usable = usable.filter((v: any) => normalizeMainType(v) === activeType);
     if (activeCategory) usable = usable.filter((v: any) => String(v.category || "") === activeCategory);
     return usable.slice().sort((a: any, b: any) => b.id - a.id).slice(0, 40).map((video: any) => {
@@ -236,7 +237,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       ) || null;
       return { video, creator, commentCount: commentCounts[video.id] || 0 };
     });
-  }, [videos, creators, commentCounts, activeType, activeCategory]);
+  }, [videos, creators, commentCounts, activeType, activeCategory, deletedIds]);
 
   const activeIndex = posts.findIndex((p) => p.video.id === activeId);
 
@@ -343,6 +344,22 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       setPostMenu(null);
     } catch {
       alert("Could not block user. Please try again.");
+    }
+  };
+
+  const handleDeleteVideo = async () => {
+    if (!postMenu?.videoId || !currentUserId) return;
+    if (!confirm("Delete this video? This cannot be undone.")) return;
+    try {
+      const res = await fetch(`/api/user/posts?id=${postMenu.videoId}&userId=${encodeURIComponent(currentUserId)}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to delete video");
+      }
+      setDeletedIds((prev) => [...prev, postMenu.videoId]);
+      setPostMenu(null);
+    } catch (e: any) {
+      alert(e?.message || "Could not delete video.");
     }
   };
 
@@ -524,26 +541,35 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
 
       <CommentSheet videoId={sheetVideo} open={sheetVideo !== null} onClose={() => setSheetVideo(null)} />
       {postMenu && (
-        <div className="fixed inset-0 z-[600] bg-black/60 flex items-end sm:items-center justify-center pb-[calc(env(safe-area-inset-bottom)+76px)] sm:pb-0" onClick={() => setPostMenu(null)}>
-          <div className="w-full sm:max-w-sm bg-[#141416] border border-white/10 rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="px-4 py-3 border-b border-white/10">
+        <div className="fixed inset-0 z-[600] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center pb-[calc(env(safe-area-inset-bottom)+76px)] sm:pb-0" onClick={() => setPostMenu(null)}>
+          <div className="w-full sm:max-w-sm bg-white/[0.08] backdrop-blur-2xl border border-white/15 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]" onClick={(e) => e.stopPropagation()}>
+            <div className="px-5 py-4 border-b border-white/10">
               <p className="text-sm font-semibold text-white">Post options</p>
               <p className="text-xs text-white/45 truncate">{postMenu.creatorName}</p>
             </div>
+            {currentUserId && postMenu.targetUserId === currentUserId && (
+              <button
+                onClick={handleDeleteVideo}
+                className="w-full flex items-center gap-3 text-left px-5 py-3.5 text-sm font-medium text-red-400 hover:bg-white/[0.06] transition border-b border-white/10"
+              >
+                <Trash2 size={16} />
+                Delete video
+              </button>
+            )}
             <button
               onClick={() => { setReportVideoId(postMenu.videoId); setPostMenu(null); }}
-              className="w-full text-left px-4 py-3.5 text-sm font-medium text-white hover:bg-white/5 transition border-b border-white/10"
+              className="w-full text-left px-5 py-3.5 text-sm font-medium text-white hover:bg-white/[0.06] transition border-b border-white/10"
             >
               Report
             </button>
             <button
               onClick={handleBlockUser}
               disabled={!postMenu.targetUserId || postMenu.targetUserId === currentUserId}
-              className="w-full text-left px-4 py-3.5 text-sm font-medium text-[#FF5A5F] hover:bg-white/5 transition disabled:opacity-40"
+              className="w-full text-left px-5 py-3.5 text-sm font-medium text-[#FF5A5F] hover:bg-white/[0.06] transition disabled:opacity-40 border-b border-white/10"
             >
               Block user
             </button>
-            <button onClick={() => setPostMenu(null)} className="w-full text-center px-4 py-3.5 text-sm font-semibold text-white/70 hover:bg-white/5 transition border-t border-white/10">Cancel</button>
+            <button onClick={() => setPostMenu(null)} className="w-full text-center px-5 py-3.5 text-sm font-semibold text-white/75 hover:bg-white/[0.06] transition">Cancel</button>
           </div>
         </div>
       )}

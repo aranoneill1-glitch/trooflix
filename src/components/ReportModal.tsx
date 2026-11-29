@@ -94,14 +94,14 @@ export default function ReportModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 z-[600] bg-black/70"
+            className="fixed inset-0 z-[600] bg-black/55 backdrop-blur-sm"
           />
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="fixed left-0 right-0 bottom-0 z-[601] bg-[#0f0f12] rounded-t-2xl md:max-w-md md:mx-auto md:rounded-2xl md:bottom-4 max-h-[90vh] overflow-y-auto"
+            className="fixed left-0 right-0 bottom-0 z-[601] bg-white/[0.08] backdrop-blur-2xl border border-white/15 rounded-t-3xl md:max-w-md md:mx-auto md:rounded-3xl md:bottom-4 max-h-[90vh] overflow-y-auto shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]"
           >
             <div className="flex justify-center pt-2.5">
               <div className="w-10 h-1 rounded-full bg-white/25" />
@@ -137,10 +137,10 @@ export default function ReportModal({
                     <button
                       key={r.key}
                       onClick={() => setSelectedReason(r.key)}
-                      className={`w-full text-left p-3 rounded-lg border transition ${
+                      className={`w-full text-left p-3.5 rounded-2xl border transition ${
                         selectedReason === r.key
-                          ? "bg-red-600/15 border-red-600/60"
-                          : "bg-white/5 border-white/10 hover:bg-white/10"
+                          ? "bg-red-600/15 border-red-500/50"
+                          : "bg-white/[0.05] border-white/10 hover:bg-white/[0.08]"
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -173,12 +173,12 @@ export default function ReportModal({
                       rows={2}
                       maxLength={500}
                       placeholder="Tell us more…"
-                      className="w-full bg-black/40 border border-white/10 rounded px-3 py-2 text-sm outline-none focus:border-red-600 resize-none"
+                      className="w-full bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl px-3.5 py-3 text-sm outline-none focus:border-red-500/60 resize-none placeholder:text-white/35"
                     />
                   </div>
 
                   {error && (
-                    <div className="bg-red-950/30 border border-red-600/40 rounded px-3 py-2 text-xs text-red-300">
+                    <div className="bg-red-500/10 backdrop-blur-xl border border-red-500/30 rounded-2xl px-3.5 py-3 text-xs text-red-200">
                       {error}
                     </div>
                   )}
@@ -186,7 +186,7 @@ export default function ReportModal({
                   <button
                     onClick={submit}
                     disabled={!selectedReason || submitting}
-                    className="w-full py-3 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-50 font-semibold transition mt-2"
+                    className="w-full py-3.5 rounded-full bg-red-600/90 hover:bg-red-600 disabled:opacity-50 font-semibold transition mt-2 border border-red-400/20 shadow-[0_8px_24px_rgba(229,57,69,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]"
                   >
                     {submitting ? "Submitting…" : "Submit report"}
                   </button>
