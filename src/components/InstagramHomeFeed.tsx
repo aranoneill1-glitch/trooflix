@@ -340,7 +340,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
 
   return (
     <div className="pb-24">
-      <div className="pt-[calc(env(safe-area-inset-top)+76px)] pb-2" />
+      <div className="pt-[calc(env(safe-area-inset-top)+46px)] pb-1" />
       {/* Quick access — below the fixed top bar */}
       <div className="pb-3 border-b border-white/[0.06]">
         <div className="grid grid-cols-4 gap-2 px-3">
@@ -371,11 +371,11 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
             },
           ].map((item) => {
             const inner = (
-              <div className="relative aspect-[8/3] rounded-2xl overflow-hidden border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+              <div className="relative aspect-[5/2] rounded-2xl overflow-hidden border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
                 <img src={item.image} alt={item.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10" />
-                <div className="absolute inset-x-0 bottom-0 p-2">
-                  <span className="block text-[10px] font-bold text-white leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{item.label}</span>
+                <div className="absolute inset-0 bg-black/30" />
+                <div className="absolute inset-0 flex items-center justify-center p-2">
+                  <span className="block text-[11px] font-bold text-white leading-tight text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">{item.label}</span>
                 </div>
               </div>
             );
@@ -393,9 +393,8 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
 
         {showCategoryDropdown && (
           <div className="mt-3 px-3">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
-                {ALL_CATEGORIES.map((c) => {
+            <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
+              {ALL_CATEGORIES.map((c) => {
                   const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
                   return (
                     <button
@@ -422,7 +421,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 })}
               </div>
             </div>
-          </div>
         )}
 
         {(activeType || activeCategory) && (
