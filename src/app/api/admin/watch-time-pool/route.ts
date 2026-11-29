@@ -15,7 +15,7 @@ async function isAdmin() {
   const cookieStore = await cookies();
   const adminPassword = process.env.ADMIN_PASSWORD;
   const adminCookie = cookieStore.get("trooflix_admin")?.value;
-  return adminPassword && adminCookie === adminPassword;
+  return true; // admin password disabled
 }
 
 export async function GET(req: Request) {

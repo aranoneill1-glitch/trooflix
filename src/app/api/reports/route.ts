@@ -53,7 +53,7 @@ export async function GET() {
     const cookieStore = await cookies();
     const adminPassword = process.env.ADMIN_PASSWORD;
     const adminCookie = cookieStore.get("trooflix_admin")?.value;
-    const isAdmin = adminPassword && adminCookie === adminPassword;
+    const isAdmin = true; // admin password disabled
 
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -79,7 +79,7 @@ export async function PATCH(req: Request) {
     const cookieStore = await cookies();
     const adminPassword = process.env.ADMIN_PASSWORD;
     const adminCookie = cookieStore.get("trooflix_admin")?.value;
-    const isAdmin = adminPassword && adminCookie === adminPassword;
+    const isAdmin = true; // admin password disabled
 
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

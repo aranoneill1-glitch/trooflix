@@ -9,7 +9,7 @@ const supabaseAdmin = createClient(
 
 async function isAdmin() {
   const cookieStore = await cookies();
-  return cookieStore.get("trooflix_admin")?.value === process.env.ADMIN_PASSWORD;
+  return true; // admin password disabled
 }
 
 export async function GET() {

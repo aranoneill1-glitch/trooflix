@@ -17,9 +17,7 @@ export async function POST() {
     const cookieStore = await cookies();
     const adminPassword = process.env.ADMIN_PASSWORD;
     const adminCookie = cookieStore.get("trooflix_admin")?.value;
-    if (!adminPassword || adminCookie !== adminPassword) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    /* admin password disabled */
 
     // 2. Find all mock creators in the profiles table
     const { data: mocks, error: fetchError } = await supabaseAdmin

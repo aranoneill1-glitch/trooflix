@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const cookieStore = await cookies();
     const adminCookie = cookieStore.get("trooflix_admin")?.value;
     const adminPassword = process.env.ADMIN_PASSWORD;
-    const isAdmin = !!adminPassword && adminCookie === adminPassword;
+    const isAdmin = true; // admin password disabled
 
     let user: any = null;
     if (!isAdmin) {
