@@ -21,7 +21,7 @@ import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { GripVertical } from "lucide-react";
 
 import ShortPreviewFrame from "@/components/ShortPreviewFrame";
-import AppleVideoPlayer from "@/components/AppleVideoPlayer";
+
 import VideoFramePicker from "@/components/VideoFramePicker";
 
 
@@ -86,7 +86,7 @@ function CreatorDashboardContent() {
   const [selectedVideoAction, setSelectedVideoAction] = useState<any>(null);
   const [uploadingPreview, setUploadingPreview] = useState(false);
   const [previewError, setPreviewError] = useState("");
-  const [playingVideo, setPlayingVideo] = useState<any>(null);
+
   const [framePickerVideo, setFramePickerVideo] = useState<any>(null);
   const [isReordering, setIsReordering] = useState(false);
   const [selectedMerchItem, setSelectedMerchItem] = useState<any>(null);
@@ -414,7 +414,7 @@ function CreatorDashboardContent() {
       longPressFired.current = false;
       return;
     }
-    if (video?.videoUrl || video?.bitchuteUrl) setPlayingVideo(video);
+    if (video?.id) window.location.href = `/feed?reel=${video.id}&muted=0&playing=1`;
   };
 
   const deleteVideo = async (video: any) => {
@@ -588,12 +588,12 @@ function CreatorDashboardContent() {
 
                 <div className="min-w-0">
                   <h1 className="text-3xl xl:text-4xl font-black flex min-w-0 items-center gap-2 text-white"><Link href={`/profile/${username}`} className="hover:text-[#F06A72] transition-colors">{displayName}</Link> {profile?.verification_tick && profile.verification_tick !== "none" && <VerifiedBadge size={22} variant={profile.verification_tick as any} />}</h1>
-                  <p className="text-base text-white/50 mt-1 mb-3"><Link href={`/profile/${username}`} className="hover:text-white transition-colors">@{username}</Link></p>
+                  <p className="text-base text-white mt-1 mb-3"><Link href={`/profile/${username}`} className="hover:text-white transition-colors">@{username}</Link></p>
                   <div className="flex items-center gap-4 mb-4 flex-wrap">
-                    <a href="#" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors"><InstagramIcon size={14} /><span className="text-xs font-semibold">{profile?.instagram_handle || "@instagram"}</span></a>
-                    <a href="#" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors"><XIcon size={14} /><span className="text-xs font-semibold">{profile?.x_handle || "@x"}</span></a>
+                    <a href="#" className="flex items-center gap-1.5 text-white hover:text-white transition-colors"><InstagramIcon size={14} /><span className="text-xs font-semibold">{profile?.instagram_handle || "@instagram"}</span></a>
+                    <a href="#" className="flex items-center gap-1.5 text-white hover:text-white transition-colors"><XIcon size={14} /><span className="text-xs font-semibold">{profile?.x_handle || "@x"}</span></a>
                   </div>
-                  <p className="text-sm text-white/70 leading-relaxed mb-5">{profile?.bio || "No bio yet."}</p>
+                  <p className="text-sm text-white leading-relaxed mb-5">{profile?.bio || "No bio yet."}</p>
                   <div className="flex flex-wrap items-center gap-3">
                     <style>{`@keyframes go-live-shine{0%{transform:translateX(-140%) skewX(-18deg);opacity:0}20%{opacity:.35}50%{opacity:.12}100%{transform:translateX(180%) skewX(-18deg);opacity:0}} @keyframes go-live-pulse{0%,100%{box-shadow:0 8px 24px rgba(229,57,69,0.28),0 0 0 1px rgba(229,57,69,0.35),inset 0 1px 0 rgba(255,255,255,0.08)}50%{box-shadow:0 10px 30px rgba(229,57,69,0.42),0 0 0 1px rgba(229,57,69,0.5),inset 0 1px 0 rgba(255,255,255,0.1)}}`}</style>
                     {creatorToolsUnlocked ? (
@@ -603,13 +603,13 @@ function CreatorDashboardContent() {
                         <span className="relative">Go Live</span>
                       </Link>
                     ) : (
-                      <Link href="/wallet?topup=true&unlock=creator-tools" className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/10 bg-[linear-gradient(180deg,#141414_0%,#000000_100%)] px-4 py-2 text-sm font-bold text-white/60 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">
-                        <span className="relative inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-white/60"><Radio size={13} /></span>
+                      <Link href="/wallet?topup=true&unlock=creator-tools" className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/10 bg-[linear-gradient(180deg,#141414_0%,#000000_100%)] px-4 py-2 text-sm font-bold text-white transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">
+                        <span className="relative inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-white"><Radio size={13} /></span>
                         <span className="relative">Go Live</span>
-                        <Lock size={11} className="relative text-white/45" />
+                        <Lock size={11} className="relative text-white" />
                       </Link>
                     )}
-                    <button onClick={() => profileFeatureInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-4 py-2 text-sm font-bold text-white/80 transition hover:bg-white/10">
+                    <button onClick={() => profileFeatureInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10">
                       <Pencil size={14} /> {uploadingProfileFeature ? "Uploading..." : "Change featured"}
                     </button>
                   </div>
@@ -629,13 +629,13 @@ function CreatorDashboardContent() {
                 <div className="flex flex-col gap-6 lg:pl-4">
                   <button type="button" onClick={() => openPeopleModal("followers")} className="text-left hover:opacity-80 transition-opacity">
                     <span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(followerCount)}</span>
-                    <span className="text-white/50 text-xs uppercase tracking-wider font-semibold">Followers</span>
+                    <span className="text-white text-xs uppercase tracking-wider font-semibold">Followers</span>
                   </button>
                   <button type="button" onClick={() => openPeopleModal("subscribers")} className="text-left hover:opacity-80 transition-opacity">
                     <span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(subscriberCount)}</span>
-                    <span className="text-white/50 text-xs uppercase tracking-wider font-semibold">Subscribers</span>
+                    <span className="text-white text-xs uppercase tracking-wider font-semibold">Subscribers</span>
                   </button>
-                  <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{creatorVideos.length}</span> <span className="text-white/50 text-xs uppercase tracking-wider font-semibold">Posts</span></div>
+                  <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{creatorVideos.length}</span> <span className="text-white text-xs uppercase tracking-wider font-semibold">Posts</span></div>
                 </div>
               </div>
              
@@ -663,13 +663,13 @@ function CreatorDashboardContent() {
                   <div className="flex-1 flex justify-around md:justify-start md:gap-8 px-2">
                     <button type="button" onClick={() => openPeopleModal("followers")} className="text-center md:text-left hover:opacity-80 transition-opacity">
                       <span className="font-bold text-white block text-xl">{formatNumber(followerCount)}</span>
-                      <span className="text-white/50 text-[11px] uppercase tracking-wider">Followers</span>
+                      <span className="text-white text-[11px] uppercase tracking-wider">Followers</span>
                     </button>
                     <button type="button" onClick={() => openPeopleModal("subscribers")} className="text-center md:text-left hover:opacity-80 transition-opacity">
                       <span className="font-bold text-white block text-xl">{formatNumber(subscriberCount)}</span>
-                      <span className="text-white/50 text-[11px] uppercase tracking-wider">Subscribers</span>
+                      <span className="text-white text-[11px] uppercase tracking-wider">Subscribers</span>
                     </button>
-                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{creatorVideos.length}</span> <span className="text-white/50 text-[11px] uppercase tracking-wider">Posts</span></div>
+                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{creatorVideos.length}</span> <span className="text-white text-[11px] uppercase tracking-wider">Posts</span></div>
                   </div>
                 </div>
 
@@ -684,20 +684,20 @@ function CreatorDashboardContent() {
                         <span className="relative">Go Live</span>
                       </Link>
                     ) : (
-                      <Link href="/wallet?topup=true&unlock=creator-tools" className="group relative mr-2 inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full border border-white/10 bg-[linear-gradient(180deg,#141414_0%,#000000_100%)] px-3.5 py-2 text-xs font-bold text-white/60 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] sm:px-4 sm:text-sm">
-                        <span className="relative inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-white/60"><Radio size={13} /></span>
+                      <Link href="/wallet?topup=true&unlock=creator-tools" className="group relative mr-2 inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full border border-white/10 bg-[linear-gradient(180deg,#141414_0%,#000000_100%)] px-3.5 py-2 text-xs font-bold text-white transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] sm:px-4 sm:text-sm">
+                        <span className="relative inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-white"><Radio size={13} /></span>
                         <span className="relative">Go Live</span>
-                        <Lock size={11} className="relative text-white/45" />
+                        <Lock size={11} className="relative text-white" />
                       </Link>
                     )}
                   </div>
-                  <p className="text-sm md:text-base text-white/50 mb-3"><Link href={`/profile/${username}`} className="hover:text-white transition-colors">@{username}</Link></p>
+                  <p className="text-sm md:text-base text-white mb-3"><Link href={`/profile/${username}`} className="hover:text-white transition-colors">@{username}</Link></p>
                   
                   <div className="flex items-center gap-4 mb-4">
-                    <a href="#" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors"><InstagramIcon size={14} /><span className="text-xs font-semibold">{profile?.instagram_handle || "@instagram"}</span></a>
-                    <a href="#" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors"><XIcon size={14} /><span className="text-xs font-semibold">{profile?.x_handle || "@x"}</span></a>
+                    <a href="#" className="flex items-center gap-1.5 text-white hover:text-white transition-colors"><InstagramIcon size={14} /><span className="text-xs font-semibold">{profile?.instagram_handle || "@instagram"}</span></a>
+                    <a href="#" className="flex items-center gap-1.5 text-white hover:text-white transition-colors"><XIcon size={14} /><span className="text-xs font-semibold">{profile?.x_handle || "@x"}</span></a>
                   </div>
-                  <p className="text-sm text-white/60 leading-relaxed">{profile?.bio || "No bio yet."}</p>
+                  <p className="text-sm text-white leading-relaxed">{profile?.bio || "No bio yet."}</p>
                   <div className="mt-5">
                     <StudioWidgets
                       active="profile"
@@ -717,15 +717,15 @@ function CreatorDashboardContent() {
                   {(["Videos", "Reshares", "Premium", "Shop"] as const).map((tab) => {
                     const active = activeContentTab === tab;
                     return (
-                      <button key={tab} onClick={() => setActiveContentTab(tab)} className={`pb-3 text-sm font-bold transition-colors border-b-2 ${active ? "text-white border-[#E53945]" : "text-white/50 hover:text-white border-transparent"}`}>
+                      <button key={tab} onClick={() => setActiveContentTab(tab)} className={`pb-3 text-sm font-bold transition-colors border-b-2 ${active ? "text-white border-[#E53945]" : "text-white hover:text-white border-transparent"}`}>
                         {tab}
                       </button>
                     );
                   })}
                 </div>
                 <div className="flex items-center gap-1 mb-2">
-                  <button onClick={() => setContentView("grid")} aria-label="Grid view" className={`p-1.5 transition ${contentView === "grid" ? "text-white" : "text-white/40 hover:text-white"}`}><LayoutGrid size={18} /></button>
-                  <button onClick={() => setContentView("list")} aria-label="List view" className={`p-1.5 transition ${contentView === "list" ? "text-white" : "text-white/40 hover:text-white"}`}><List size={18} /></button>
+                  <button onClick={() => setContentView("grid")} aria-label="Grid view" className={`p-1.5 transition ${contentView === "grid" ? "text-white" : "text-white hover:text-white"}`}><LayoutGrid size={18} /></button>
+                  <button onClick={() => setContentView("list")} aria-label="List view" className={`p-1.5 transition ${contentView === "list" ? "text-white" : "text-white hover:text-white"}`}><List size={18} /></button>
                 </div>
               </div>
 
@@ -734,12 +734,12 @@ function CreatorDashboardContent() {
               {activeContentTab === "Reshares" && (
                 <div className="w-full">
                   {filteredVideos.length === 0 ? (
-                    <div className="text-center py-20 text-white/50">No reshares yet.</div>
+                    <div className="text-center py-20 text-white">No reshares yet.</div>
                   ) : contentView === "grid" ? (
                     <div className="no-image-callout -mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                       {filteredVideos.map((video) => (
                         <Link key={video.id} href={`/feed?reel=${video.id}&muted=0&playing=1`} onContextMenu={(e) => e.preventDefault()} className="relative aspect-[3/4] overflow-hidden bg-[#111114] lg:rounded-xl lg:border lg:border-white/10 lg:shadow-lg cursor-pointer select-none">
-                          {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" loading="lazy" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center bg-black/40"><Repeat2 size={24} className="text-white/30" /></div>}
+                          {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" loading="lazy" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center bg-black/40"><Repeat2 size={24} className="text-white" /></div>}
                           <div className="absolute top-2 left-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-white shadow-md" title="Reshared">
                             <Repeat2 size={13} />
                           </div>
@@ -751,11 +751,11 @@ function CreatorDashboardContent() {
                       {filteredVideos.map((video) => (
                         <Link key={video.id} href={`/feed?reel=${video.id}&muted=0&playing=1`} onContextMenu={(e) => e.preventDefault()} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 cursor-pointer hover:bg-white/[0.08] transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] select-none">
                           <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
-                            {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white/40" /></div>}
+                            {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white" /></div>}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-sm font-bold text-white truncate">{video.title}</div>
-                            <div className="text-[11px] text-white/45">Reshared</div>
+                            <div className="text-[11px] text-white">Reshared</div>
                           </div>
                         </Link>
                       ))}
@@ -767,7 +767,7 @@ function CreatorDashboardContent() {
               {activeContentTab === "Premium" && (
                 <div className="w-full">
                   {filteredVideos.length === 0 ? (
-                    <div className="text-center py-20 text-white/50">No premium content yet.</div>
+                    <div className="text-center py-20 text-white">No premium content yet.</div>
                   ) : contentView === "grid" ? (
                     <div className="no-image-callout -mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                       {filteredVideos.map((video) => (
@@ -800,7 +800,7 @@ function CreatorDashboardContent() {
               {activeContentTab === "Shop" && (
                 <div className="w-full">
                   {merch.length === 0 ? (
-                    <div className="text-center py-12 bg-white/[0.08] backdrop-saturate-150 border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] rounded-2xl"><ShoppingBag size={32} className="mx-auto text-white/20 mb-3" /><p className="text-white/50 text-sm">No products available yet.</p></div>
+                    <div className="text-center py-12 bg-white/[0.08] backdrop-saturate-150 border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] rounded-2xl"><ShoppingBag size={32} className="mx-auto text-white mb-3" /><p className="text-white text-sm">No products available yet.</p></div>
                   ) : (
                     <div className="-mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                       {merch.map((item) => (
@@ -833,7 +833,7 @@ function CreatorDashboardContent() {
                   {videosLoading ? (
                     <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" /></div>
                   ) : filteredVideos.length === 0 ? (
-                    <div className="text-center py-20 text-white/50">No videos found yet.</div>
+                    <div className="text-center py-20 text-white">No videos found yet.</div>
                   ) : contentView === "grid" ? (
                     <div className="no-image-callout -mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                       {filteredVideos.map((video) => {
@@ -879,7 +879,7 @@ function CreatorDashboardContent() {
                               <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                             </div>
                             <span className="text-sm font-bold text-white truncate flex-1 min-w-0">{video.title}</span>
-                            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white/60">
+                            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white">
                               {isPodcast ? <Mic size={14} /> : <Film size={14} />}
                             </div>
                           </div>
@@ -936,7 +936,7 @@ function CreatorDashboardContent() {
                       >
                         <Icon size={30} className="text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" strokeWidth={1.8} />
                       </div>
-                      <span className="mt-2 block text-center text-[11px] font-semibold tracking-tight text-white/80">{item.label}</span>
+                      <span className="mt-2 block text-center text-[11px] font-semibold tracking-tight text-white">{item.label}</span>
                     </>
                   );
                   if (item.onClick) {
@@ -953,9 +953,9 @@ function CreatorDashboardContent() {
           <div className="fixed inset-0 z-[400] bg-black/70 flex items-center justify-center p-4" onClick={() => setShowAccountType(false)}>
             <div className="bg-[#141416] border border-white/10 rounded-3xl w-full max-w-sm p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <h2 className="text-xl font-black text-white mb-1">Account Type</h2>
-              <p className="text-sm text-white/55 mb-5">Your current account status.</p>
+              <p className="text-sm text-white mb-5">Your current account status.</p>
               <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5">
-                <p className="text-xs text-white/45 uppercase tracking-wider font-bold mb-1">Status</p>
+                <p className="text-xs text-white uppercase tracking-wider font-bold mb-1">Status</p>
                 <p className="text-lg font-bold text-white">{creatorToolsUnlocked ? "Creator" : "Free"}</p>
               </div>
               {creatorToolsUnlocked ? (
@@ -963,7 +963,7 @@ function CreatorDashboardContent() {
               ) : (
                 <Link href="/upgrade" onClick={() => setShowAccountType(false)} className="block w-full text-center bg-[#E53945] hover:bg-[#d12e39] text-white font-bold py-3 rounded-xl transition">Upgrade</Link>
               )}
-              <button onClick={() => setShowAccountType(false)} className="w-full mt-3 text-sm font-semibold text-white/55 hover:text-white transition">Close</button>
+              <button onClick={() => setShowAccountType(false)} className="w-full mt-3 text-sm font-semibold text-white hover:text-white transition">Close</button>
             </div>
           </div>
         )}
@@ -1012,7 +1012,7 @@ function CreatorDashboardContent() {
                     </div>
                     <div className="relative z-10">
                       <h4 className="font-bold text-white text-base">Upload Video</h4>
-                      <p className="text-xs text-white/50">Publish a video, podcast, film or documentary</p>
+                      <p className="text-xs text-white">Publish a video, podcast, film or documentary</p>
                     </div>
                   </Link>
 
@@ -1028,7 +1028,7 @@ function CreatorDashboardContent() {
                     </div>
                     <div className="relative z-10">
                       <h4 className="font-bold text-white text-base">Upload Audio</h4>
-                      <p className="text-xs text-white/50">Song, audio podcast, audiobook</p>
+                      <p className="text-xs text-white">Song, audio podcast, audiobook</p>
                     </div>
                   </Link>
 
@@ -1044,7 +1044,7 @@ function CreatorDashboardContent() {
                     </div>
                     <div className="relative z-10">
                       <h4 className="font-bold text-white text-base flex items-center gap-1.5">Go Live {!creatorToolsUnlocked && <Lock size={12} className="text-yellow-400" />}</h4>
-                      <p className="text-xs text-white/50">{creatorToolsUnlocked ? "Start a live stream with your fans" : "Buy any coins to unlock — your coins go to creators, not us"}</p>
+                      <p className="text-xs text-white">{creatorToolsUnlocked ? "Start a live stream with your fans" : "Buy any coins to unlock — your coins go to creators, not us"}</p>
                     </div>
                   </Link>
 
@@ -1059,7 +1059,7 @@ function CreatorDashboardContent() {
                     </div>
                     <div className="relative z-10">
                       <h4 className="font-bold text-white text-base flex items-center gap-1.5">Upload Merch {!creatorToolsUnlocked && <Lock size={12} className="text-yellow-400" />}</h4>
-                      <p className="text-xs text-white/50">{creatorToolsUnlocked ? "Add an item to your store" : "Buy any coins to unlock — your coins go to creators, not us"}</p>
+                      <p className="text-xs text-white">{creatorToolsUnlocked ? "Add an item to your store" : "Buy any coins to unlock — your coins go to creators, not us"}</p>
                     </div>
                   </Link>
 
@@ -1099,9 +1099,9 @@ function CreatorDashboardContent() {
                     </div>
                     <div>
                       <h4 className="font-bold">Edit Profile</h4>
-                      <p className="text-xs text-white/50">Update your name, bio, and links</p>
+                      <p className="text-xs text-white">Update your name, bio, and links</p>
                     </div>
-                    <ChevronRight size={18} className="ml-auto text-white/40" />
+                    <ChevronRight size={18} className="ml-auto text-white" />
                   </Link>
 
                   <button 
@@ -1114,7 +1114,7 @@ function CreatorDashboardContent() {
                     </div>
                     <div>
                       <h4 className="font-bold">Change Image</h4>
-                      <p className="text-xs text-white/50">Upload a new profile photo</p>
+                      <p className="text-xs text-white">Upload a new profile photo</p>
                     </div>
                   </button>
 
@@ -1128,9 +1128,9 @@ function CreatorDashboardContent() {
                     </div>
                     <div>
                       <h4 className="font-bold">Change Theme</h4>
-                      <p className="text-xs text-white/50">Customize your profile look</p>
+                      <p className="text-xs text-white">Customize your profile look</p>
                     </div>
-                    <ChevronRight size={18} className="ml-auto text-white/40" />
+                    <ChevronRight size={18} className="ml-auto text-white" />
                   </Link>
 
                   {profile?.avatar_url && (
@@ -1179,9 +1179,9 @@ function CreatorDashboardContent() {
 
                 <div className="overflow-y-auto -mx-1 px-1 min-h-0 flex-1">
                   {peopleLoading ? (
-                    <div className="py-10 text-center text-white/50 text-sm">Loading...</div>
+                    <div className="py-10 text-center text-white text-sm">Loading...</div>
                   ) : peopleList.length === 0 ? (
-                    <div className="py-10 text-center text-white/50 text-sm">
+                    <div className="py-10 text-center text-white text-sm">
                       {peopleModal === "followers" ? "No followers yet." : "No subscribers yet."}
                     </div>
                   ) : (
@@ -1197,16 +1197,16 @@ function CreatorDashboardContent() {
                             {p.avatarUrl ? (
                               <img src={p.avatarUrl} alt="" className="w-full h-full object-cover" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-sm font-bold text-white/70">
+                              <div className="w-full h-full flex items-center justify-center text-sm font-bold text-white">
                                 {String(p.displayName || p.username || "U").charAt(0).toUpperCase()}
                               </div>
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold text-white truncate">{p.displayName || p.username}</p>
-                            <p className="text-xs text-white/45 truncate">@{p.username}</p>
+                            <p className="text-xs text-white truncate">@{p.username}</p>
                           </div>
-                          <ChevronRight size={16} className="text-white/30 shrink-0" />
+                          <ChevronRight size={16} className="text-white shrink-0" />
                         </Link>
                       ))}
                     </div>
@@ -1251,7 +1251,7 @@ function CreatorDashboardContent() {
                 <button onClick={() => { setSelectedMerchItem(null); window.location.href = "/creator-dashboard/shop"; }} className="w-full py-4 text-center font-bold text-white bg-white/5 hover:bg-white/10 rounded-xl transition">Edit Product</button>
                 <button onClick={() => { setSelectedMerchItem(null); setIsReordering(true); }} className="w-full py-4 text-center font-bold text-white bg-white/5 hover:bg-white/10 rounded-xl transition">Reorder Grid</button>
                 <button onClick={() => handleDelete(selectedMerchItem.id)} className="w-full py-4 text-center font-bold text-red-500 bg-red-500/10 hover:bg-red-500/20 rounded-xl transition border border-red-500/20 mt-2">Delete Product</button>
-                <button onClick={() => setSelectedMerchItem(null)} className="w-full py-3 mt-2 text-sm text-white/50 hover:text-white transition">Cancel</button>
+                <button onClick={() => setSelectedMerchItem(null)} className="w-full py-3 mt-2 text-sm text-white hover:text-white transition">Cancel</button>
               </div>
             </motion.div>
           </>
@@ -1292,7 +1292,7 @@ function CreatorDashboardContent() {
                 >
                   Delete
                 </button>
-                <button onClick={() => setSelectedVideoAction(null)} className="w-full py-3 mt-2 text-sm text-white/50 hover:text-white transition">Cancel</button>
+                <button onClick={() => setSelectedVideoAction(null)} className="w-full py-3 mt-2 text-sm text-white hover:text-white transition">Cancel</button>
               </div>
             </motion.div>
           </>
@@ -1316,16 +1316,7 @@ function CreatorDashboardContent() {
           </div>
         )}
 
-        {playingVideo && (
-          <AppleVideoPlayer
-            src={playingVideo.videoUrl ?? playingVideo.bitchuteUrl ?? ""}
-            title={playingVideo.title}
-            poster={playingVideo.posterUrl || playingVideo.backdropUrl}
-            onClose={() => setPlayingVideo(null)}
-            creatorId={playingVideo.creatorId}
-            isPremium={playingVideo.visibility === "premium"}
-          />
-        )}
+
 
         <MobileBottomNav />
       </div>

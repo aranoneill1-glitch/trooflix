@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import { getCachedUser } from "@/lib/cache";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import AppleVideoPlayer from "@/components/AppleVideoPlayer";
+
 import { getAllProgress } from "@/lib/progress";
 import { createClient } from "@/utils/supabase/client";
 import VerifiedBadge from "@/components/VerifiedBadge";
@@ -48,7 +48,7 @@ export default function MyTrooFlixContent({ embedded = false }: { embedded?: boo
   const [wishlistItems, setWishlistItems] = useState<any[]>([]);
   const [myOrders, setMyOrders] = useState<any[]>([]);
   const [walletBalance, setWalletBalance] = useState<number>(0);
-  const [playing, setPlaying] = useState<Video | null>(null);
+
 
   useEffect(() => {
     getCachedUser().then(async (u) => {
@@ -210,7 +210,7 @@ export default function MyTrooFlixContent({ embedded = false }: { embedded?: boo
               {continueWatching.map((v) => {
                 const progress = v.progressDuration ? Math.min((v.progressSeconds / v.progressDuration) * 100, 100) : 0;
                 return (
-                  <div key={v.id} onClick={() => setPlaying(v)} className="flex-shrink-0 w-[240px] md:w-[320px] group cursor-pointer">
+                  <div key={v.id} onClick={() => { window.location.href = `/feed?reel=${v.id}&muted=0&playing=1`; }} className="flex-shrink-0 w-[240px] md:w-[320px] group cursor-pointer">
                     <div className="relative aspect-video rounded-xl overflow-hidden bg-[#1c1c1e] mb-3 shadow-2xl">
                       <img src={v.posterUrl || v.backdropUrl} alt={v.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -283,16 +283,7 @@ export default function MyTrooFlixContent({ embedded = false }: { embedded?: boo
 
       </div>
 
-      {playing && (
-        <AppleVideoPlayer
-          src={playing.videoUrl ?? playing.bitchuteUrl ?? ""}
-          title={playing.title}
-          poster={playing.posterUrl}
-          textOverlays={playing.textOverlays}
-          chapters={playing.chapters || []}
-          onClose={() => setPlaying(null)}
-        />
-      )}
+
 
       {!embedded && <MobileBottomNav />}
     </main>

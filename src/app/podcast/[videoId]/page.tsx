@@ -19,7 +19,7 @@ import InlineComments from "@/components/InlineComments";
 import PaywallGate from "@/components/PaywallGate";
 import ReportModal from "@/components/ReportModal";
 import WatchTimeTracker from "@/components/WatchTimeTracker";
-import AppleVideoPlayer from "@/components/AppleVideoPlayer";
+
 
 type Chapter = { title: string; time: number };
 
@@ -74,7 +74,7 @@ export default function WatchPage() {
   const [showShare, setShowShare] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [followerCount, setFollowerCount] = useState<number | null>(null);
-  const [isPlayerOpen, setIsPlayerOpen] = useState(false);
+
   const [showAuthGate, setShowAuthGate] = useState(false);
 
   useEffect(() => {
@@ -154,7 +154,7 @@ export default function WatchPage() {
               {() => (
                 <div 
                   className="relative w-full aspect-video bg-black md:rounded-xl overflow-hidden shadow-2xl group cursor-pointer"
-                  onClick={() => setIsPlayerOpen(true)}
+                  onClick={() => { if (!userId) { setShowAuthGate(true); return; } router.push(`/feed?reel=${video.id}&muted=0&playing=1`); }}
                 >
                   <img 
                     src={video.posterUrl} 
@@ -182,7 +182,7 @@ export default function WatchPage() {
                   {video.chapters.map((ch, i) => (
                     <button
                       key={i}
-                      onClick={() => setIsPlayerOpen(true)}
+                      onClick={() => { if (!userId) { setShowAuthGate(true); return; } router.push(`/feed?reel=${video.id}&muted=0&playing=1`); }}
                       className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 transition text-left group"
                     >
                       <span className="text-xs font-mono text-white/40 group-hover:text-white/70 transition">
@@ -297,21 +297,6 @@ export default function WatchPage() {
       {showAuthGate && (
         <AuthPlaybackGate onClose={() => setShowAuthGate(false)} videoTitle={video.title} />
       )}
-
-      {isPlayerOpen && userId && (
-        <AppleVideoPlayer
-          src={video.videoUrl ?? video.bitchuteUrl ?? ""}
-          poster={video.posterUrl}
-          title={video.title}
-          onClose={() => setIsPlayerOpen(false)}
-          textOverlays={video.textOverlays}
-          chapters={video.chapters || []}
-          creatorId={(video as any).creatorId}
-          isPremium={(video as any).visibility === "premium"}
-        />
-      )}
-
-      {isPlayerOpen && !userId && (() => { setShowAuthGate(true); setIsPlayerOpen(false); return null; })()}
     </main>
   );
 }

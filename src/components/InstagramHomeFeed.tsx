@@ -177,6 +177,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   const postRefs = useRef<Map<number, HTMLElement>>(new Map());
   const [activeType, setActiveType] = useState<MainType | null>(null);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const mediaRefs = useRef<Map<number, HTMLVideoElement | null>>(new Map());
   const registerMedia = React.useCallback((id: number, el: HTMLVideoElement | null) => {
     if (el) mediaRefs.current.set(id, el);
@@ -340,35 +341,89 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   return (
     <div className="pb-24">
       <div className="pt-[calc(env(safe-area-inset-top)+76px)] pb-2" />
-      {/* Category widgets — below the fixed top bar */}
+      {/* Quick access — below the fixed top bar */}
       <div className="pb-3 border-b border-white/[0.06]">
-        <div className="flex gap-3 overflow-x-auto scrollbar-hide px-3 pb-1">
-          {ALL_CATEGORIES.map((c) => {
-            const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
-            return (
-              <button
-                key={c.id}
-                onClick={() => {
-                  haptic();
-                  if (c.kind === "main") {
-                    setActiveType(prev => prev === c.mainType ? null : c.mainType!);
-                    setActiveCategory(null);
-                  } else {
-                    setActiveCategory(prev => prev === c.label ? null : c.label);
-                    setActiveType(null);
-                  }
-                }}
-                className="shrink-0 flex flex-col items-center gap-2 w-[76px]"
-              >
-                <div className={`relative w-[72px] h-[72px] rounded-2xl overflow-hidden border-2 transition-all duration-200 ${active ? "border-[#E53945] shadow-[0_8px_24px_rgba(229,57,69,0.35)] scale-[1.03]" : "border-white/10 hover:border-white/25"}`}>
-                  <img src={c.image} alt={c.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                  <div className={`absolute inset-0 ${active ? "bg-black/20" : "bg-black/25"}`} />
+        <div className="grid grid-cols-4 gap-2 px-3">
+          {[
+            {
+              key: "categories",
+              label: "Categories",
+              image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=600&auto=format&fit=crop",
+              onClick: () => { haptic(); setShowCategoryDropdown((v) => !v); },
+            },
+            {
+              key: "marketplace",
+              label: "Marketplace",
+              image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?q=80&w=600&auto=format&fit=crop",
+              href: "/merchandise",
+            },
+            {
+              key: "dashboard",
+              label: "Dashboard",
+              image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop",
+              href: "/creator-dashboard",
+            },
+            {
+              key: "bank",
+              label: "Bank",
+              image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=600&auto=format&fit=crop",
+              href: "/wallet",
+            },
+          ].map((item) => {
+            const inner = (
+              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+                <img src={item.image} alt={item.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10" />
+                <div className="absolute inset-x-0 bottom-0 p-2.5">
+                  <span className="block text-[11px] font-bold text-white leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{item.label}</span>
                 </div>
-                <span className={`text-[10px] leading-tight text-center font-medium line-clamp-2 ${active ? "text-white" : "text-white/70"}`}>{c.label}</span>
+              </div>
+            );
+            return item.href ? (
+              <Link key={item.key} href={item.href} className="block active:scale-[0.98] transition-transform">
+                {inner}
+              </Link>
+            ) : (
+              <button key={item.key} onClick={item.onClick} className="block text-left active:scale-[0.98] transition-transform">
+                {inner}
               </button>
             );
           })}
         </div>
+
+        {showCategoryDropdown && (
+          <div className="mt-3 px-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
+                {ALL_CATEGORIES.map((c) => {
+                  const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
+                  return (
+                    <button
+                      key={c.id}
+                      onClick={() => {
+                        haptic();
+                        if (c.kind === "main") {
+                          setActiveType(prev => prev === c.mainType ? null : c.mainType!);
+                          setActiveCategory(null);
+                        } else {
+                          setActiveCategory(prev => prev === c.label ? null : c.label);
+                          setActiveType(null);
+                        }
+                      }}
+                      className="shrink-0 flex flex-col items-center gap-2 w-[76px]"
+                    >
+                      <div className={`relative w-[72px] h-[72px] rounded-2xl overflow-hidden border-2 transition-all duration-200 ${active ? "border-[#E53945] shadow-[0_8px_24px_rgba(229,57,69,0.35)] scale-[1.03]" : "border-white/10 hover:border-white/25"}`}>
+                        <img src={c.image} alt={c.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                        <div className={`absolute inset-0 ${active ? "bg-black/20" : "bg-black/25"}`} />
+                      </div>
+                      <span className={`text-[10px] leading-tight text-center font-medium line-clamp-2 ${active ? "text-white" : "text-white/70"}`}>{c.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
 
         {(activeType || activeCategory) && (
           <button onClick={() => { setActiveType(null); setActiveCategory(null); }} className="mt-3 mx-3 inline-flex items-center gap-1 text-[11px] text-white/45">
@@ -385,38 +440,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
           const shouldLoad = activeIndex === -1 ? index < 2 : Math.abs(index - activeIndex) <= 1;
           return (
             <React.Fragment key={video.id}>
-            {index === 4 && (
-              <article className="mx-3 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03]">
-                <Link href="/merchandise" className="block overflow-hidden">
-                  <div className="relative aspect-[16/9] overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=1200&auto=format&fit=crop" alt="Trooflix merch" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
-                      <span className="text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.6)]">Creators Market</span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.14] backdrop-blur-xl border border-white/20 px-5 py-2.5 text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.25)]">
-                        <ShoppingBag size={14} /> Visit store
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </article>
-            )}
-            {index === 8 && (
-              <article className="mx-3 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03]">
-                <Link href="/latest?category=Podcasts" className="block overflow-hidden">
-                  <div className="relative aspect-[16/9] overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=1200&auto=format&fit=crop" alt="Podcast studio" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
-                      <span className="text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.6)]">Podcasts</span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.14] backdrop-blur-xl border border-white/20 px-5 py-2.5 text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.25)]">
-                        <Headphones size={14} /> Explore
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </article>
-            )}
+
             <article
               data-post-id={video.id}
               ref={(el) => { if (el) postRefs.current.set(video.id, el); else postRefs.current.delete(video.id); }}
@@ -447,7 +471,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 />
               </div>
 
-              <div className="flex items-center gap-4 px-3 pt-2.5">
+              <div className="flex items-center gap-4 px-5 pt-2.5">
                 <LikeButton videoId={video.id} size={24} showCount={true} />
                 <button onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex items-center gap-1.5 text-white active:opacity-60">
                   <MessageCircle size={24} strokeWidth={1.7} />
@@ -473,7 +497,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 <button onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="text-white active:opacity-60"><Send size={23} strokeWidth={1.7} /></button>
               </div>
 
-              <div className="px-3 pt-1.5">
+              <div className="px-5 pt-1.5">
                 <ViewCount videoId={video.id} />
                 <p className="mt-1 text-[15px] leading-[1.35] text-white">
                   <span className="font-semibold">{name}</span> {video.description || video.title}
@@ -494,7 +518,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
 
       <CommentSheet videoId={sheetVideo} open={sheetVideo !== null} onClose={() => setSheetVideo(null)} />
       {postMenu && (
-        <div className="fixed inset-0 z-[600] bg-black/60 flex items-end sm:items-center justify-center" onClick={() => setPostMenu(null)}>
+        <div className="fixed inset-0 z-[600] bg-black/60 flex items-end sm:items-center justify-center pb-[calc(env(safe-area-inset-bottom)+76px)] sm:pb-0" onClick={() => setPostMenu(null)}>
           <div className="w-full sm:max-w-sm bg-[#141416] border border-white/10 rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="px-4 py-3 border-b border-white/10">
               <p className="text-sm font-semibold text-white">Post options</p>

@@ -1050,9 +1050,9 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         <button
           onClick={handleClose}
           aria-label="Close"
-          className="pointer-events-auto w-10 h-10 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
+          className="pointer-events-auto w-10 h-10 flex items-center justify-center rounded-full bg-black/40 text-white"
         >
-          <X size={28} strokeWidth={2.2} />
+          <X size={24} strokeWidth={2.2} />
         </button>
       </div>
       <video
@@ -1161,7 +1161,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}
-              className="w-20 h-20 bg-black/45 backdrop-blur-sm rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
+              className="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
               aria-label={isPlaying ? "Pause" : "Play"}
             >
               {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-1" fill="currentColor" />}

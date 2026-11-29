@@ -444,22 +444,22 @@ export default function PublicProfilePage() {
                     {displayName} {(profile as any).verification_tick && (profile as any).verification_tick !== "none" && <VerifiedBadge size={22} variant={(profile as any).verification_tick as any} />}
                   </h1>
                 </div>
-                <p className="text-base text-white/70 mb-3">@{username}</p>
+                <p className="text-base text-white mb-3">@{username}</p>
                 <div className="flex items-center gap-4 mb-4 flex-wrap">
                   {profile.instagram_handle && (
-                    <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
+                    <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white hover:text-white transition-colors">
                       <InstagramIcon size={14} />
                       <span className="text-xs font-semibold">{profile.instagram_handle}</span>
                     </a>
                   )}
                   {profile.x_handle && (
-                    <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
+                    <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white hover:text-white transition-colors">
                       <XIcon size={14} />
                       <span className="text-xs font-semibold">{profile.x_handle}</span>
                     </a>
                   )}
                 </div>
-                <p className="text-sm text-white/70 leading-relaxed mb-5">{profile.bio || "No bio yet."}</p>
+                <p className="text-sm text-white leading-relaxed mb-5">{profile.bio || "No bio yet."}</p>
                 <div className="grid grid-cols-3 gap-2.5 w-full max-w-xl">
                   <button
                     onClick={handleFollow}
@@ -484,9 +484,9 @@ export default function PublicProfilePage() {
               </div>
 
               <div className="flex flex-col gap-6 lg:pl-4">
-                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(followerCount)}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Followers</span></div>
-                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(subscriberCount)}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Subscribers</span></div>
-                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{videos.length}</span> <span className="text-white/70 text-xs uppercase tracking-wider font-semibold">Posts</span></div>
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(followerCount)}</span> <span className="text-white text-xs uppercase tracking-wider font-semibold">Followers</span></div>
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{formatNumber(subscriberCount)}</span> <span className="text-white text-xs uppercase tracking-wider font-semibold">Subscribers</span></div>
+                <div className="text-left"><span className="font-black text-white block text-3xl xl:text-4xl">{videos.length}</span> <span className="text-white text-xs uppercase tracking-wider font-semibold">Posts</span></div>
               </div>
             </div>
 
@@ -512,9 +512,9 @@ export default function PublicProfilePage() {
                     </div>
                   </div>
                   <div className="flex-1 flex justify-around md:justify-start md:gap-8 px-2">
-                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{formatNumber(followerCount)}</span> <span className="text-white/70 text-[11px] uppercase tracking-wider">Followers</span></div>
-                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{formatNumber(subscriberCount)}</span> <span className="text-white/70 text-[11px] uppercase tracking-wider">Subscribers</span></div>
-                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{videos.length}</span> <span className="text-white/70 text-[11px] uppercase tracking-wider">Posts</span></div>
+                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{formatNumber(followerCount)}</span> <span className="text-white text-[11px] uppercase tracking-wider">Followers</span></div>
+                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{formatNumber(subscriberCount)}</span> <span className="text-white text-[11px] uppercase tracking-wider">Subscribers</span></div>
+                    <div className="text-center md:text-left"><span className="font-bold text-white block text-xl">{videos.length}</span> <span className="text-white text-[11px] uppercase tracking-wider">Posts</span></div>
                   </div>
                 </div>
                 <div className="px-1">
@@ -523,22 +523,22 @@ export default function PublicProfilePage() {
                       {displayName} {(profile as any).verification_tick && (profile as any).verification_tick !== "none" && <VerifiedBadge size={20} variant={(profile as any).verification_tick as any} />}
                     </h1>
                   </div>
-                  <p className="text-sm md:text-base text-white/70 mb-3">@{username}</p>
+                  <p className="text-sm md:text-base text-white mb-3">@{username}</p>
                   <div className="flex items-center gap-4 mb-4">
                     {profile.instagram_handle && (
-                      <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
+                      <a href={`https://instagram.com/${profile.instagram_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white hover:text-white transition-colors">
                         <InstagramIcon size={14} />
                         <span className="text-xs font-semibold">{profile.instagram_handle}</span>
                       </a>
                     )}
                     {profile.x_handle && (
-                      <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
+                      <a href={`https://x.com/${profile.x_handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-white hover:text-white transition-colors">
                         <XIcon size={14} />
                         <span className="text-xs font-semibold">{profile.x_handle}</span>
                       </a>
                     )}
                   </div>
-                  <p className="text-sm text-white/75 leading-relaxed">{profile.bio || "No bio yet."}</p>
+                  <p className="text-sm text-white leading-relaxed">{profile.bio || "No bio yet."}</p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 mb-8">
@@ -572,7 +572,7 @@ export default function PublicProfilePage() {
                     <button
                       key={tab}
                       onClick={() => setActiveContentTab(tab)}
-                      className={`pb-3 text-sm font-bold transition-colors border-b-2 ${active ? "text-white border-[#E53945]" : "text-white/70 hover:text-white border-transparent"}`}
+                      className={`pb-3 text-sm font-bold transition-colors border-b-2 ${active ? "text-white border-[#E53945]" : "text-white hover:text-white border-transparent"}`}
                     >
                       {tab}
                     </button>
@@ -580,8 +580,8 @@ export default function PublicProfilePage() {
                 })}
               </div>
               <div className="flex items-center gap-1 mb-2">
-                <button onClick={() => setContentView("grid")} aria-label="Grid view" className={`p-1.5 transition ${contentView === "grid" ? "text-white" : "text-white/75 hover:text-white"}`}><LayoutGrid size={18} /></button>
-                <button onClick={() => setContentView("list")} aria-label="List view" className={`p-1.5 transition ${contentView === "list" ? "text-white" : "text-white/75 hover:text-white"}`}><List size={18} /></button>
+                <button onClick={() => setContentView("grid")} aria-label="Grid view" className={`p-1.5 transition ${contentView === "grid" ? "text-white" : "text-white hover:text-white"}`}><LayoutGrid size={18} /></button>
+                <button onClick={() => setContentView("list")} aria-label="List view" className={`p-1.5 transition ${contentView === "list" ? "text-white" : "text-white hover:text-white"}`}><List size={18} /></button>
               </div>
             </div>
 
@@ -590,7 +590,7 @@ export default function PublicProfilePage() {
             <div className="w-full">
               {activeContentTab === "Reshares" && (
                 filteredVideos.length === 0 ? (
-                  <div className="py-20 text-center text-white/70">No reshares yet.</div>
+                  <div className="py-20 text-center text-white">No reshares yet.</div>
                 ) : contentView === "grid" ? (
                   <div className="-mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                     {filteredVideos.map((video) => (
@@ -598,7 +598,7 @@ export default function PublicProfilePage() {
                         {video.posterUrl || video.backdropUrl ? (
                           <img src={video.posterUrl || video.backdropUrl} alt={video.title || ""} loading="lazy" draggable={false} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-black/40"><Repeat2 size={24} className="text-white/30" /></div>
+                          <div className="w-full h-full flex items-center justify-center bg-black/40"><Repeat2 size={24} className="text-white" /></div>
                         )}
                         <div className="absolute top-2 left-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-white shadow-md" title="Reshared">
                           <Repeat2 size={13} />
@@ -611,11 +611,11 @@ export default function PublicProfilePage() {
                     {filteredVideos.map((video) => (
                       <Link key={video.id} href={`/feed?reel=${video.id}&muted=0&playing=1`} onContextMenu={(e) => e.preventDefault()} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 hover:bg-white/[0.08] transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] select-none">
                         <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
-                          {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white/75" /></div>}
+                          {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white" /></div>}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-sm font-bold text-white truncate">{video.title}</div>
-                          <div className="text-[11px] text-white/45">Reshared</div>
+                          <div className="text-[11px] text-white">Reshared</div>
                         </div>
                       </Link>
                     ))}
@@ -626,7 +626,7 @@ export default function PublicProfilePage() {
     {activeContentTab === "Premium" && (
                 <div className="w-full">
                   {filteredVideos.length === 0 ? (
-                    <div className="text-center py-20 text-white/70">No premium content yet.</div>
+                    <div className="text-center py-20 text-white">No premium content yet.</div>
                   ) : contentView === "grid" ? (
                     <div className="-mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                       {filteredVideos.map((video) => (
@@ -660,21 +660,21 @@ export default function PublicProfilePage() {
               {activeContentTab === "Shop" && (
                 <div className="w-full">
                   {localMerch.length === 0 ? (
-                    <div className="text-center py-14 bg-white/[0.04] backdrop-blur-xl border border-white/10 rounded-[28px] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"><ShoppingBag size={32} className="mx-auto text-white/25 mb-3" /><p className="text-white/55 text-sm font-medium">No products available yet.</p></div>
+                    <div className="text-center py-14 bg-white/[0.04] backdrop-blur-xl border border-white/10 rounded-[28px] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"><ShoppingBag size={32} className="mx-auto text-white mb-3" /><p className="text-white text-sm font-medium">No products available yet.</p></div>
                   ) : isReordering ? (
                     // REORDER MODE
                     <div className="bg-[#1c1c1e]/50 p-4 rounded-2xl border border-[#E53945]/30">
                       <div className="flex justify-between items-center mb-4">
                         <p className="text-sm font-bold text-white">Drag to reorder</p>
                         <div className="flex gap-2">
-                          <button onClick={() => { setIsReordering(false); setLocalMerch(merch); }} className="px-4 py-2 text-xs font-bold text-white/70 hover:text-white bg-white/5 rounded-lg transition">Cancel</button>
+                          <button onClick={() => { setIsReordering(false); setLocalMerch(merch); }} className="px-4 py-2 text-xs font-bold text-white hover:text-white bg-white/5 rounded-lg transition">Cancel</button>
                           <button onClick={saveOrder} className="px-4 py-2 text-xs font-bold text-white bg-[#E53945] hover:bg-[#d12e39] rounded-lg transition">Save Order</button>
                         </div>
                       </div>
                       <Reorder.Group axis="y" values={localMerch} onReorder={setLocalMerch} className="flex flex-col gap-3">
                         {localMerch.map((item) => (
                           <Reorder.Item key={item.id} value={item} className="flex items-center gap-4 bg-[#1c1c1e] border border-white/10 rounded-xl p-3 cursor-grab active:cursor-grabbing shadow-lg">
-                            <GripVertical size={20} className="text-white/30" />
+                            <GripVertical size={20} className="text-white" />
                             <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0"><img src={item.image_url} alt={item.name} className="w-full h-full object-cover select-none pointer-events-none" style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", pointerEvents: "none" }} draggable={false} /></div>
                             <div className="flex-1 min-w-0 text-left"><h3 className="text-sm font-bold text-white truncate">{item.name}</h3></div>
                           </Reorder.Item>
@@ -711,7 +711,7 @@ export default function PublicProfilePage() {
               {activeContentTab === "Videos" && (
                 <div className="w-full">
                   {filteredVideos.length === 0 ? (
-                    <div className="text-center py-20 text-white/70">No videos found yet.</div>
+                    <div className="text-center py-20 text-white">No videos found yet.</div>
                   ) : contentView === "grid" ? (
                     <div className="-mx-4 sm:-mx-4 lg:mx-0 grid grid-cols-3 gap-[2px] pb-20 sm:gap-1 lg:grid-cols-6 lg:gap-3">
                       {filteredVideos.map((video) => {
@@ -726,12 +726,12 @@ export default function PublicProfilePage() {
                           );
                         }
                         return (
-                          <div key={video.id} className="relative aspect-[3/4] overflow-hidden bg-[#111114] lg:rounded-xl lg:border lg:border-white/10 lg:shadow-lg cursor-pointer">
+                          <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}&muted=0&playing=1`} aria-label={`Watch ${video.title}`} className="group relative aspect-[3/4] overflow-hidden bg-[#111114] lg:rounded-xl lg:border lg:border-white/10 lg:shadow-lg">
                             <img src={video.posterUrl || video.backdropUrl} alt="" loading="lazy" className="w-full h-full object-cover" />
                             <div className="absolute top-2 left-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-white shadow-md" title={isPodcast ? "Podcast" : "Long video"}>
                               {isPodcast ? <Mic size={13} /> : <Film size={13} />}
                             </div>
-                          </div>
+                          </Link>
                         );
                       })}
                     </div>
@@ -752,15 +752,15 @@ export default function PublicProfilePage() {
                           );
                         }
                         return (
-                          <div key={video.id} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 cursor-pointer hover:bg-white/[0.08] transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                          <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}&muted=0&playing=1`} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 hover:bg-white/[0.08] rounded-2xl p-3 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                             <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                               <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                             </div>
                             <span className="text-sm font-bold text-white truncate flex-1 min-w-0">{video.title}</span>
-                            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white/75">
+                            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white">
                               {isPodcast ? <Mic size={14} /> : <Film size={14} />}
                             </div>
-                          </div>
+                          </Link>
                         );
                       })}
                     </div>
@@ -784,7 +784,7 @@ export default function PublicProfilePage() {
         <div className="fixed inset-0 z-[500] bg-black/80 flex items-center justify-center p-4" onClick={() => setShowSubscribeModal(false)}>
           <div className="bg-[#0f0f12] border border-white/10 rounded-3xl w-full max-w-sm p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
             <h2 className="text-xl font-black text-center mb-2">Subscribe to {displayName}</h2>
-            <p className="text-white/70 text-sm text-center mb-6">Pay with TrooCoins</p>
+            <p className="text-white text-sm text-center mb-6">Pay with TrooCoins</p>
 
             <div className="space-y-3">
               
@@ -796,13 +796,13 @@ export default function PublicProfilePage() {
                   </div>
                   <div>
                     <p className="font-bold text-white group-hover:text-[#D4AF37] transition">Pay with TrooCoins</p>
-                    <p className="text-xs text-white/70">${subscriptionPrice} TC</p>
+                    <p className="text-xs text-white">${subscriptionPrice} TC</p>
                   </div>
                 </div>
               </button>
             </div>
             
-            <button onClick={() => setShowSubscribeModal(false)} className="w-full mt-4 py-3 text-white/70 hover:text-white text-sm font-semibold transition">Cancel</button>
+            <button onClick={() => setShowSubscribeModal(false)} className="w-full mt-4 py-3 text-white hover:text-white text-sm font-semibold transition">Cancel</button>
           </div>
         </div>
       )}
