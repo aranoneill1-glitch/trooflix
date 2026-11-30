@@ -19,12 +19,6 @@
   <rect width="600" height="600" fill="#07070A"/>
   <rect width="600" height="600" fill="url(#glow)"/>
   <circle cx="470" cy="480" r="190" fill="#F59E0B" opacity="0.10"/>
-  <circle cx="120" cy="140" r="110" fill="#FFFFFF" opacity="0.04"/>
-  <g stroke="#F59E0B" stroke-width="10" fill="none" opacity="0.30" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M210 240h180l-14 150a28 28 0 0 1-28 24H252a28 28 0 0 1-28-24z"/>
-    <path d="M240 240v-24a60 60 0 0 1 120 0v24"/>
-    <path d="M250 292v16M350 292v16"/>
-  </g>
   <rect width="600" height="600" fill="url(#sheen)"/>
   <rect width="600" height="600" fill="url(#vignette)"/>
 </svg>

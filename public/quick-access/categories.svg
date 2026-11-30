@@ -19,13 +19,6 @@
   <rect width="600" height="600" fill="#07070A"/>
   <rect width="600" height="600" fill="url(#glow)"/>
   <circle cx="470" cy="480" r="190" fill="#8B5CF6" opacity="0.10"/>
-  <circle cx="120" cy="140" r="110" fill="#FFFFFF" opacity="0.04"/>
-  <g stroke="#8B5CF6" stroke-width="10" fill="none" opacity="0.28">
-    <rect x="190" y="190" width="74" height="74" rx="14"/>
-    <rect x="284" y="190" width="74" height="74" rx="14"/>
-    <rect x="190" y="284" width="74" height="74" rx="14"/>
-    <rect x="284" y="284" width="74" height="74" rx="14" stroke="#FFFFFF" stroke-opacity="0.25"/>
-  </g>
   <rect width="600" height="600" fill="url(#sheen)"/>
   <rect width="600" height="600" fill="url(#vignette)"/>
 </svg>

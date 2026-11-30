@@ -1,9 +1,7 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { LayoutGrid, ShoppingBag, Coins, Sparkles } from "lucide-react";
 
 function haptic() { try { (navigator as any).vibrate?.(10); } catch {} }
 
@@ -16,7 +14,6 @@ export const QUICK_TILES: Array<{
   image: string;
   fallbackImage: string;
   href?: string;
-  icon: React.ReactNode;
 }> = [
   {
     key: "categories",
@@ -24,7 +21,6 @@ export const QUICK_TILES: Array<{
     accent: "#8B5CF6",
     image: "/quick-access/categories.svg",
     fallbackImage: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=600&auto=format&fit=crop",
-    icon: <LayoutGrid size={12} strokeWidth={2.4} />,
   },
   {
     key: "market",
@@ -33,7 +29,6 @@ export const QUICK_TILES: Array<{
     image: "/quick-access/market.svg",
     fallbackImage: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=600&auto=format&fit=crop",
     href: "/merchandise",
-    icon: <ShoppingBag size={12} strokeWidth={2.4} />,
   },
   {
     key: "troocoins",
@@ -42,7 +37,6 @@ export const QUICK_TILES: Array<{
     image: "/quick-access/troocoins.svg",
     fallbackImage: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=600&auto=format&fit=crop",
     href: "/troocoins",
-    icon: <Coins size={12} strokeWidth={2.4} />,
   },
   {
     key: "trooflix",
@@ -51,7 +45,6 @@ export const QUICK_TILES: Array<{
     image: "/quick-access/trooflix.svg",
     fallbackImage: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=600&auto=format&fit=crop",
     href: "/guide?tab=about",
-    icon: <Sparkles size={12} strokeWidth={2.4} />,
   },
 ];
 
@@ -104,15 +97,6 @@ export default function QuickAccessTiles({
 
             {/* Glass edge highlight */}
             <span className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/[0.07]" aria-hidden="true" />
-
-            {/* Icon chip */}
-            <span
-              className="absolute top-2 left-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white"
-              style={{ color: item.accent }}
-              aria-hidden="true"
-            >
-              {item.icon}
-            </span>
 
             {/* Label pill */}
             <span className="absolute bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center whitespace-nowrap rounded-full bg-black/50 backdrop-blur-md px-2.5 py-1 text-[10px] font-extrabold tracking-[0.04em] text-white border border-white/12 shadow-[0_2px_8px_rgba(0,0,0,0.5)]">

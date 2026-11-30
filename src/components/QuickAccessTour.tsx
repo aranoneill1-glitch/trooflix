@@ -142,11 +142,10 @@ export default function QuickAccessTour({ open, onClose }: { open: boolean; onCl
             >
               <div className="flex items-center gap-2.5 mb-1.5">
                 <span
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/40 border border-white/15"
-                  style={{ color: current.accent }}
-                >
-                  {current.icon}
-                </span>
+                  className="inline-block h-2.5 w-2.5 rounded-full"
+                  style={{ backgroundColor: current.accent }}
+                  aria-hidden="true"
+                />
                 <p className="text-[15px] font-extrabold text-white tracking-tight">{copy.title}</p>
                 <span className="ml-auto text-[11px] font-semibold text-white/45 tabular-nums">{step + 1}/{total}</span>
               </div>
