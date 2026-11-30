@@ -408,13 +408,13 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                           setActiveType(null);
                         }
                       }}
-                      className="shrink-0 flex flex-col items-center gap-2 w-[76px]"
+                      className="shrink-0"
                     >
-                      <div className={`relative w-[72px] h-[72px] rounded-2xl overflow-hidden border-2 transition-all duration-200 ${active ? "border-[#E53945] shadow-[0_8px_24px_rgba(229,57,69,0.35)] scale-[1.03]" : "border-white/10 hover:border-white/25"}`}>
+                      <div className={`relative h-11 rounded-full overflow-hidden border-2 transition-all duration-200 flex items-center justify-center px-4 ${active ? "border-[#E53945] shadow-[0_8px_24px_rgba(229,57,69,0.35)] scale-[1.02]" : "border-white/10 hover:border-white/25"}`}>
                         <img src={c.image} alt={c.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                        <div className={`absolute inset-0 ${active ? "bg-black/20" : "bg-black/25"}`} />
+                        <div className={`absolute inset-0 ${active ? "bg-black/35" : "bg-black/45"}`} />
+                        <span className={`relative z-10 text-[12px] font-bold whitespace-nowrap ${active ? "text-white" : "text-white/85"}`}>{c.label}</span>
                       </div>
-                      <span className={`text-[10px] leading-tight text-center font-medium line-clamp-2 ${active ? "text-white" : "text-white/70"}`}>{c.label}</span>
                     </button>
                   );
                 })}
