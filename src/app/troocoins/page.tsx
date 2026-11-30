@@ -64,37 +64,56 @@ export default function TrooCoinsPage() {
     <main className="min-h-screen bg-[#09090B] text-white pb-28 font-sans selection:bg-[#E53945]/30 overflow-x-hidden">
       <TopBar />
 
-      <div className="relative max-w-6xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+6.5rem)] pb-10">
-        <div className="absolute inset-x-0 top-10 h-[28rem] bg-[radial-gradient(circle_at_top,rgba(229,57,69,0.22),transparent_55%)] pointer-events-none" />
-        <div className="absolute top-20 right-0 w-80 h-80 bg-amber-500/10 blur-3xl rounded-full pointer-events-none" />
-        <div className="absolute top-[30rem] left-[-8rem] w-80 h-80 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
+      <div className="relative max-w-6xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-10">
+        <div className="absolute inset-x-0 top-0 h-[42rem] bg-[radial-gradient(ellipse_at_top,rgba(245,196,81,0.18),transparent_45%),radial-gradient(ellipse_at_top_right,rgba(229,57,69,0.16),transparent_35%),radial-gradient(ellipse_at_left,rgba(255,255,255,0.04),transparent_30%)] pointer-events-none" />
+        <div className="absolute top-24 right-[-4rem] w-96 h-96 bg-amber-400/10 blur-3xl rounded-full pointer-events-none" />
+        <div className="absolute top-[26rem] left-[-8rem] w-96 h-96 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
 
         {/* Hero */}
-        <section className="relative text-center max-w-4xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 mb-6">
-            <Coins size={14} className="text-[#F5C451]" /> TrooCoins
+        <section className="relative mb-16 overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.03]">
+          <div className="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-25" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/30 via-[#09090B]/65 to-[#09090B]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/80 via-transparent to-[#09090B]/50" />
           </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
-            The currency that
-            <br />
-            <span className="bg-gradient-to-r from-[#F5C451] via-[#FFD977] to-white bg-clip-text text-transparent">powers creators.</span>
-          </h1>
-          <p className="text-base md:text-xl leading-relaxed text-white/72 font-medium max-w-3xl mx-auto mb-8">
-            TrooCoins are Trooflix’s built-in digital coins — made to reward creators directly, instantly, and fairly. No other major platform does it like this. Your support doesn’t get lost in the algorithm. It goes to the people making the content you love.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href="/wallet?topup=true"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#E53945] hover:bg-[#d12e39] text-white font-bold text-sm transition shadow-[0_12px_35px_rgba(229,57,69,0.35)]"
-            >
-              <Wallet size={18} /> Get TrooCoins
-            </Link>
-            <Link
-              href="/creator-dashboard"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white/[0.08] border border-white/15 text-white font-bold text-sm hover:bg-white/[0.12] transition"
-            >
-              Start creating <ArrowRight size={16} />
-            </Link>
+          <div className="relative px-6 md:px-12 py-14 md:py-20 text-center max-w-4xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 border border-amber-400/20 text-[11px] font-bold uppercase tracking-[0.22em] text-amber-200/90 mb-7 backdrop-blur-sm shadow-[0_0_30px_rgba(245,196,81,0.08)]">
+              <Coins size={14} className="text-[#F5C451]" /> TrooCoins
+            </div>
+            <h1 className="text-5xl md:text-7xl lg:text-[5.5rem] font-black tracking-tight leading-[0.92] mb-6">
+              The currency that
+              <br />
+              <span className="bg-gradient-to-r from-[#F5C451] via-[#FFE7A3] to-white bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(245,196,81,0.15)]">powers creators.</span>
+            </h1>
+            <p className="text-base md:text-xl leading-relaxed text-white/75 font-medium max-w-3xl mx-auto mb-9">
+              TrooCoins are Trooflix’s built-in digital coins — made to reward creators directly, instantly, and fairly. No other major platform does it like this. Your support doesn’t get lost in the algorithm. It goes to the people making the content you love.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                href="/wallet?topup=true"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#E53945] hover:bg-[#d12e39] text-white font-bold text-sm transition shadow-[0_12px_35px_rgba(229,57,69,0.35)]"
+              >
+                <Wallet size={18} /> Get TrooCoins
+              </Link>
+              <Link
+                href="/creator-dashboard"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white/[0.08] border border-white/15 text-white font-bold text-sm hover:bg-white/[0.12] transition backdrop-blur-sm"
+              >
+                Start creating <ArrowRight size={16} />
+              </Link>
+            </div>
+            <div className="mt-10 grid grid-cols-3 gap-3 max-w-2xl mx-auto">
+              {[
+                { label: "Direct tips", value: "Instant" },
+                { label: "Creator-first", value: "100%" },
+                { label: "Platform economy", value: "Built-in" },
+              ].map((s) => (
+                <div key={s.label} className="rounded-2xl border border-white/10 bg-black/20 backdrop-blur-sm px-4 py-4">
+                  <div className="text-lg md:text-2xl font-black text-[#F5C451]">{s.value}</div>
+                  <div className="text-[11px] md:text-xs text-white/55 font-medium mt-1">{s.label}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

@@ -434,15 +434,25 @@ function FeatureCard({ item }: { item: GuideItem }) {
 function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
   return (
     <>
-      <section className="relative text-center max-w-3xl mx-auto mb-14">
-        <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[0.95] mb-6">
-          Built for creators.
-          <br />
-          <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">Built for you.</span>
-        </h1>
-        <p className="text-lg md:text-xl leading-relaxed text-white/68 font-medium">
-          We built Trooflix for total freedom of speech, and for creators to be rewarded for the hard work they put into their content.
-        </p>
+      <section className="relative mb-14 overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.03]">
+        <div className="absolute inset-0">
+          <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-20" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/20 via-[#09090B]/60 to-[#09090B]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/70 via-transparent to-[#09090B]/70" />
+        </div>
+        <div className="relative text-center max-w-3xl mx-auto px-6 md:px-10 py-14 md:py-20">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 border border-red-500/20 text-[11px] font-bold uppercase tracking-[0.22em] text-red-300/90 mb-7 backdrop-blur-sm">
+            <Sparkles size={14} className="text-[#E53945]" /> About Trooflix
+          </div>
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
+            Built for creators.
+            <br />
+            <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">Built for you.</span>
+          </h1>
+          <p className="text-lg md:text-xl leading-relaxed text-white/72 font-medium max-w-2xl mx-auto">
+            We built Trooflix for total freedom of speech, and for creators to be rewarded for the hard work they put into their content.
+          </p>
+        </div>
       </section>
 
       <section className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
@@ -493,26 +503,36 @@ function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
 function GuideContent() {
   return (
     <>
-      <section className="relative text-center max-w-4xl mx-auto mb-12">
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
-          Everything Trooflix can do.
-          <br />
-          <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">All in one simple guide.</span>
-        </h1>
-        <p className="text-base md:text-xl leading-relaxed text-white/68 font-medium max-w-3xl mx-auto">
-          New here? This guide walks you through every major feature — watching, creating, going live, messaging, themes, TrooCoins, subscriptions, marketplace, and more — so you can get the most out of Trooflix.
-        </p>
+      <section className="relative mb-12 overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.03]">
+        <div className="absolute inset-0">
+          <img src="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-18" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/20 via-[#09090B]/60 to-[#09090B]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/70 via-transparent to-[#09090B]/70" />
+        </div>
+        <div className="relative text-center max-w-4xl mx-auto px-6 md:px-10 py-14 md:py-20">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 border border-red-500/20 text-[11px] font-bold uppercase tracking-[0.22em] text-red-300/90 mb-7 backdrop-blur-sm">
+            <BookOpen size={14} className="text-[#E53945]" /> User Guide
+          </div>
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
+            Everything Trooflix can do.
+            <br />
+            <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">All in one simple guide.</span>
+          </h1>
+          <p className="text-base md:text-xl leading-relaxed text-white/72 font-medium max-w-3xl mx-auto">
+            New here? This guide walks you through every major feature — watching, creating, going live, messaging, themes, TrooCoins, subscriptions, marketplace, and more — so you can get the most out of Trooflix.
+          </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-2.5 mt-8">
-          {SECTIONS.map((section) => (
-            <a
-              key={section.id}
-              href={`#${section.id}`}
-              className="px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-sm font-semibold text-white/75 hover:text-white hover:bg-white/[0.09] transition"
-            >
-              {section.eyebrow}
-            </a>
-          ))}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-8">
+            {SECTIONS.map((section) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className="px-4 py-2 rounded-full bg-black/25 border border-white/10 text-sm font-semibold text-white/75 hover:text-white hover:bg-white/[0.09] backdrop-blur-sm transition"
+              >
+                {section.eyebrow}
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -596,24 +616,24 @@ function GuidePageInner() {
     <main className="min-h-screen bg-[#09090B] text-white pb-28 font-sans selection:bg-[#E53945]/30 overflow-x-hidden">
       <TopBar />
 
-      <div className="relative max-w-6xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+6.5rem)] pb-10">
-        <div className="absolute inset-x-0 top-12 h-96 bg-[radial-gradient(circle_at_top,rgba(229,57,69,0.22),transparent_55%)] pointer-events-none" />
-        <div className="absolute top-10 right-0 w-72 h-72 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
-        <div className="absolute top-[28rem] left-[-6rem] w-72 h-72 bg-orange-500/10 blur-3xl rounded-full pointer-events-none" />
+      <div className="relative max-w-6xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-10">
+        <div className="absolute inset-x-0 top-0 h-[36rem] bg-[radial-gradient(ellipse_at_top,rgba(229,57,69,0.2),transparent_48%),radial-gradient(ellipse_at_right,rgba(255,255,255,0.05),transparent_30%)] pointer-events-none" />
+        <div className="absolute top-16 right-[-4rem] w-96 h-96 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
+        <div className="absolute top-[24rem] left-[-8rem] w-96 h-96 bg-orange-500/8 blur-3xl rounded-full pointer-events-none" />
 
         <div className="relative flex justify-center mb-10">
-          <div className="inline-flex items-center p-1 rounded-full bg-white/[0.05] border border-white/10 backdrop-blur-xl">
+          <div className="inline-flex items-center p-1.5 rounded-full bg-black/30 border border-white/10 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)]">
             <button
               type="button"
               onClick={() => setTab("about")}
-              className={`px-5 py-2.5 rounded-full text-sm font-bold transition ${tab === "about" ? "bg-[#E53945] text-white shadow-[0_8px_24px_rgba(229,57,69,0.35)]" : "text-white/65 hover:text-white"}`}
+              className={`px-6 py-2.5 rounded-full text-sm font-bold transition ${tab === "about" ? "bg-[#E53945] text-white shadow-[0_8px_24px_rgba(229,57,69,0.35)]" : "text-white/65 hover:text-white hover:bg-white/[0.04]"}`}
             >
               About
             </button>
             <button
               type="button"
               onClick={() => setTab("guide")}
-              className={`px-5 py-2.5 rounded-full text-sm font-bold transition ${tab === "guide" ? "bg-[#E53945] text-white shadow-[0_8px_24px_rgba(229,57,69,0.35)]" : "text-white/65 hover:text-white"}`}
+              className={`px-6 py-2.5 rounded-full text-sm font-bold transition ${tab === "guide" ? "bg-[#E53945] text-white shadow-[0_8px_24px_rgba(229,57,69,0.35)]" : "text-white/65 hover:text-white hover:bg-white/[0.04]"}`}
             >
               User Guide
             </button>
