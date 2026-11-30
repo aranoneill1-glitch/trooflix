@@ -11,7 +11,6 @@ import {
   Star,
   Wallet,
   Zap,
-  Gift,
 } from "lucide-react";
 
 const USES = [
@@ -58,21 +57,10 @@ const STEPS = [
 export default function TrooCoinsContent({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className={`relative max-w-6xl mx-auto px-4 pb-10 ${embedded ? "pt-2" : "pt-[calc(env(safe-area-inset-top)+5.5rem)]"}`}>
-        <div className="absolute inset-x-0 top-0 h-[42rem] bg-[radial-gradient(ellipse_at_top,rgba(245,196,81,0.18),transparent_45%),radial-gradient(ellipse_at_top_right,rgba(229,57,69,0.16),transparent_35%),radial-gradient(ellipse_at_left,rgba(255,255,255,0.04),transparent_30%)] pointer-events-none" />
-        <div className="absolute top-24 right-[-4rem] w-96 h-96 bg-amber-400/10 blur-3xl rounded-full pointer-events-none" />
-        <div className="absolute top-[26rem] left-[-8rem] w-96 h-96 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
 
         {/* Hero */}
         <section className="relative mb-16 overflow-hidden">
-          <div className="absolute inset-0">
-            <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-25" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/30 via-[#09090B]/65 to-[#09090B]" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/80 via-transparent to-[#09090B]/50" />
-          </div>
           <div className="relative px-6 md:px-12 py-14 md:py-20 text-center max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 border border-amber-400/20 text-[11px] font-bold uppercase tracking-[0.22em] text-amber-200/90 mb-7 backdrop-blur-sm shadow-[0_0_30px_rgba(245,196,81,0.08)]">
-              <Coins size={14} className="text-[#F5C451]" /> TrooCoins
-            </div>
             <h1 className="text-5xl md:text-7xl lg:text-[5.5rem] font-black tracking-tight leading-[0.92] mb-6">
               The currency that
               <br />
@@ -95,25 +83,12 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
                 Start creating <ArrowRight size={16} />
               </Link>
             </div>
-            <div className="mt-10 grid grid-cols-3 gap-3 max-w-2xl mx-auto">
-              {[
-                { label: "Direct tips", value: "Instant" },
-                { label: "Creator-first", value: "100%" },
-                { label: "Platform economy", value: "Built-in" },
-              ].map((s) => (
-                <div key={s.label} className="px-4 py-4">
-                  <div className="text-lg md:text-2xl font-black text-[#F5C451]">{s.value}</div>
-                  <div className="text-[11px] md:text-xs text-white/55 font-medium mt-1">{s.label}</div>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
         {/* Big statement */}
         <section className="relative mb-14">
           <div className="overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,196,81,0.14),transparent_40%)] pointer-events-none" />
             <div className="relative grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-8 items-center">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F5C451] mb-3">Why TrooCoins matter</p>
@@ -169,7 +144,6 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
               const Icon = item.icon;
               return (
                 <div key={item.title} className="group relative overflow-hidden p-6">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.10),transparent_42%)] pointer-events-none" />
                   <div className="relative">
                     <div className="w-12 h-12 flex items-center justify-center text-[#ff6b75] mb-5">
                       <Icon size={22} />
@@ -203,11 +177,7 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
         {/* Incentive */}
         <section className="relative mb-14">
           <div className="overflow-hidden">
-            <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#F5C451]/10 blur-3xl rounded-full pointer-events-none" />
             <div className="relative max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F5C451]/12 border border-[#F5C451]/20 text-[#F5C451] text-[11px] font-bold uppercase tracking-[0.18em] mb-5">
-                <Gift size={13} /> Community mindset
-              </div>
               <h2 className="text-3xl md:text-5xl font-black tracking-tight mb-4">
                 Don’t be shy to tip.
               </h2>
@@ -224,7 +194,6 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
         {/* Creator CTA */}
         <section className="relative">
           <div className="overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.14),transparent_40%)] pointer-events-none" />
             <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               <div className="max-w-2xl">
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/45 mb-3">Ready to earn?</p>
