@@ -59,9 +59,9 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
     <div className={`relative max-w-6xl mx-auto px-4 pb-10 ${embedded ? "pt-2" : "pt-[calc(env(safe-area-inset-top)+5.5rem)]"}`}>
 
         {/* Hero */}
-        <section className="relative mb-16 overflow-hidden">
-          <div className="relative px-6 md:px-12 py-14 md:py-20 text-center max-w-4xl mx-auto">
-            <h1 className="text-5xl md:text-7xl lg:text-[5.5rem] font-black tracking-tight leading-[0.92] mb-6">
+        <section className="relative mb-14 overflow-hidden">
+          <div className="relative px-6 md:px-12 py-6 md:py-10 text-center max-w-4xl mx-auto">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight leading-[0.95] mb-5">
               The currency that
               <br />
               <span className="bg-gradient-to-r from-[#F5C451] via-[#FFE7A3] to-white bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(245,196,81,0.15)]">powers creators.</span>
