@@ -1261,20 +1261,20 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {isActive && !hasError && (
+      {isActive && !hasError && immersive && (
         <button
           onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
-          className={`absolute right-4 z-[270] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-all ${immersive ? "bottom-[calc(env(safe-area-inset-bottom)+22px)]" : "bottom-[calc(env(safe-area-inset-bottom)+112px)] lg:bottom-[122px]"}`}
-          aria-label={immersive ? "Exit full view" : "Full view"}
-          title={immersive ? "Exit full view" : "Full view"}
+          className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+22px)] z-[270] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform"
+          aria-label="Exit full view"
+          title="Exit full view"
         >
-          {immersive ? <Minimize2 size={24} strokeWidth={2} /> : <Maximize2 size={24} strokeWidth={2} />}
+          <Minimize2 size={24} strokeWidth={2} />
         </button>
       )}
 
-      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
-        <div 
-          className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer pointer-events-auto max-w-[92%]"
+      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex items-end justify-between gap-3 pointer-events-none transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
+        <div
+          className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer pointer-events-auto max-w-[85%] min-w-0"
           onClick={toggleExpand}
         >
           <span className={isExpanded ? "" : "line-clamp-2"}>
@@ -1284,7 +1284,16 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             <span className="text-white/60 font-bold ml-1.5 hover:text-white">... more</span>
           )}
         </div>
-
+        {isActive && !hasError && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
+            className="shrink-0 pointer-events-auto text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform mb-0.5"
+            aria-label="Full view"
+            title="Full view"
+          >
+            <Maximize2 size={22} strokeWidth={2} />
+          </button>
+        )}
       </div>
 
       <div className={`absolute left-0 right-0 bottom-[74px] lg:bottom-[85px] z-[255] pointer-events-none px-0 lg:px-4 transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
