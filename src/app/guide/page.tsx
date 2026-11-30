@@ -431,30 +431,9 @@ function FeatureCard({ item }: { item: GuideItem }) {
   );
 }
 
-function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
+function AboutContent() {
   return (
     <>
-      <section className="relative mb-16 overflow-hidden">
-        <div className="absolute inset-0">
-          <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-20" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/20 via-[#09090B]/60 to-[#09090B]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/70 via-transparent to-[#09090B]/70" />
-        </div>
-        <div className="relative text-center max-w-3xl mx-auto px-6 md:px-10 py-14 md:py-20">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 border border-red-500/20 text-[11px] font-bold uppercase tracking-[0.22em] text-red-300/90 mb-7 backdrop-blur-sm">
-            <Sparkles size={14} className="text-[#E53945]" /> About Trooflix
-          </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
-            Built for creators.
-            <br />
-            <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">Built for you.</span>
-          </h1>
-          <p className="text-lg md:text-xl leading-relaxed text-white/72 font-medium max-w-2xl mx-auto">
-            We built Trooflix for total freedom of speech, and for creators to be rewarded for the hard work they put into their content.
-          </p>
-        </div>
-      </section>
-
       <section className="relative mb-20 grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-14 items-center">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#E53945] mb-4">Our mission</p>
@@ -538,21 +517,9 @@ function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
 
       <div className="relative mt-14 text-center">
         <p className="text-white/45 text-sm mb-5">Everything you need. All in one spot.</p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={onOpenGuide}
-            className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/90 transition shadow-[0_10px_30px_rgba(255,255,255,0.12)]"
-          >
-            User Guide
-          </button>
-          <Link href="/" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white/[0.08] border border-white/15 text-white font-bold text-sm hover:bg-white/[0.12] transition">
-            Explore Trooflix
-          </Link>
-          <Link href="/signup" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#E53945]/90 hover:bg-[#E53945] border border-red-400/20 text-white font-bold text-sm transition shadow-[0_10px_30px_rgba(229,57,69,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]">
-            Create Account
-          </Link>
-        </div>
+        <Link href="/" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white/[0.08] border border-white/15 text-white font-bold text-sm hover:bg-white/[0.12] transition">
+          Explore Trooflix
+        </Link>
       </div>
     </>
   );
@@ -698,7 +665,7 @@ function GuidePageInner() {
           </div>
         </div>
 
-        {tab === "about" ? <AboutContent onOpenGuide={() => setTab("guide")} /> : <GuideContent />}
+        {tab === "about" ? <AboutContent /> : <GuideContent />}
       </div>
 
       <MobileBottomNav />
