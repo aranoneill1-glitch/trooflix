@@ -434,7 +434,7 @@ function FeatureCard({ item }: { item: GuideItem }) {
 function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
   return (
     <>
-      <section className="relative mb-14 overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.03]">
+      <section className="relative mb-16 overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.03]">
         <div className="absolute inset-0">
           <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-20" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/20 via-[#09090B]/60 to-[#09090B]" />
@@ -455,27 +455,85 @@ function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
         </div>
       </section>
 
-      <section className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
-        {ABOUT_FEATURES.map((f) => {
-          const Icon = f.icon;
-          return (
-            <div
-              key={f.title}
-              className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] transition hover:bg-white/[0.07] hover:border-white/15"
-            >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.10),transparent_40%)] opacity-70 pointer-events-none" />
-              <div className="relative flex items-start gap-4">
-                <div className="w-12 h-12 shrink-0 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-red-600">
-                  <Icon size={22} />
+      <section className="relative mb-20 grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-14 items-center">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#E53945] mb-4">Our mission</p>
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight leading-[1.02] mb-6">
+            A platform where your voice matters and your work gets rewarded.
+          </h2>
+          <div className="space-y-4 text-white/68 text-base md:text-lg leading-relaxed">
+            <p>
+              Trooflix was created to give creators and viewers a home that feels open, fair, and genuinely useful. We believe people should be able to speak freely, share what they care about, and build real communities without being buried by systems that don’t value them.
+            </p>
+            <p>
+              At the same time, creators deserve more than views and likes. They deserve real support. That’s why Trooflix is built around a creator-first economy — where tips, subscriptions, marketplace sales, and community support can flow directly to the people making the content.
+            </p>
+            <p>
+              Whether you’re here to watch, create, learn, debate, laugh, or build a business around your craft, Trooflix is designed to give you the tools to do it all in one place.
+            </p>
+          </div>
+        </div>
+        <div className="relative">
+          <div className="absolute -inset-4 bg-[radial-gradient(circle_at_center,rgba(229,57,69,0.18),transparent_65%)] blur-2xl pointer-events-none" />
+          <div className="relative overflow-hidden rounded-[32px] border border-white/10 shadow-2xl shadow-black/40">
+            <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop" alt="Creators collaborating" className="w-full h-[420px] object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <p className="text-white font-bold text-lg">Create. Connect. Earn.</p>
+              <p className="text-white/65 text-sm">One platform for the whole creator journey.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative mb-20">
+        <div className="max-w-3xl mb-12">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#E53945] mb-4">What makes Trooflix different</p>
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight leading-[1.02] mb-4">Everything you need, built around people.</h2>
+          <p className="text-white/62 text-base md:text-lg leading-relaxed">
+            Trooflix brings together the best parts of video platforms, social apps, creator tools, and digital commerce — but with a stronger focus on freedom, ownership, and direct support.
+          </p>
+        </div>
+
+        <div className="space-y-0">
+          {ABOUT_FEATURES.map((f, i) => {
+            const Icon = f.icon;
+            return (
+              <div key={f.title} className="group relative grid md:grid-cols-[72px_1fr] gap-5 md:gap-8 py-8 border-t border-white/10">
+                <div className="flex md:flex-col items-center md:items-start gap-4 md:gap-3">
+                  <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#E53945] group-hover:bg-[#E53945]/10 group-hover:border-[#E53945]/20 transition">
+                    <Icon size={24} />
+                  </div>
+                  <span className="text-xs font-bold tracking-[0.2em] text-white/25 md:mt-1">0{i + 1}</span>
                 </div>
-                <div className="min-w-0">
-                  <h3 className="text-lg font-bold text-white mb-1.5 tracking-tight">{f.title}</h3>
-                  <p className="text-sm leading-relaxed text-white/58">{f.desc}</p>
+                <div className="max-w-3xl">
+                  <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-3">{f.title}</h3>
+                  <p className="text-base md:text-lg leading-relaxed text-white/62">{f.desc}</p>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+          <div className="border-t border-white/10" />
+        </div>
+      </section>
+
+      <section className="relative mb-20 overflow-hidden rounded-[36px] border border-white/10">
+        <div className="absolute inset-0">
+          <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-25" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#09090B] via-[#09090B]/80 to-[#09090B]/50" />
+        </div>
+        <div className="relative px-7 md:px-12 py-12 md:py-16 max-w-4xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#E53945] mb-4">Why we exist</p>
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight leading-[1.05] mb-5">
+            More freedom for creators. More value for communities.
+          </h2>
+          <p className="text-white/70 text-base md:text-lg leading-relaxed max-w-2xl mb-6">
+            The internet should be a place where creators can build without fear of being invisible, and where audiences can directly support the work they care about. Trooflix is our answer to that — a platform designed to feel powerful, fair, and human.
+          </p>
+          <p className="text-white/55 text-sm md:text-base leading-relaxed max-w-2xl">
+            From videos and live streams to TrooCoins, messages, marketplace, and creator tools, everything is being built to work together as one unique ecosystem.
+          </p>
+        </div>
       </section>
 
       <div className="relative mt-14 text-center">
