@@ -1,80 +1,270 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Bell, Heart, MessageCircle, UserPlus } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Bell, Heart, MessageCircle, UserPlus, Repeat2, Coins, Crown,
+  ShoppingBag, Package, Truck, CheckCircle2, Trash2, ArrowLeft,
+  BadgeDollarSign, Sparkles
+} from "lucide-react";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import { getCachedUser } from "@/lib/cache";
-import { createClient } from "@/utils/supabase/client";
+
+type TabKey = "activity" | "money" | "market";
+
+type Notification = {
+  id: string | number;
+  type: string;
+  title?: string;
+  message?: string;
+  is_read?: boolean;
+  created_at: string;
+  sender_avatar?: string | null;
+  actor_id?: string | null;
+  actor_name?: string | null;
+  post_id?: number | null;
+};
+
+const TABS: { key: TabKey; label: string; icon: any; desc: string }[] = [
+  { key: "activity", label: "Activity", icon: Heart, desc: "Likes, comments, reposts & followers" },
+  { key: "money", label: "Tips & Subs", icon: Coins, desc: "Tips and subscriptions" },
+  { key: "market", label: "Marketplace", icon: ShoppingBag, desc: "Orders and marketplace updates" },
+];
+
+function getTabForNotification(n: Notification): TabKey {
+  const t = (n.type || "").toLowerCase();
+  const title = (n.title || "").toLowerCase();
+  const msg = (n.message || "").toLowerCase();
+  if (["like", "comment", "repost", "follow"].includes(t)) return "activity";
+  if (["tip", "tip_received", "tip_sent", "subscription", "subscription_received", "subscription_started"].includes(t)) return "money";
+  if (["order_placed", "order_received", "order_shipped"].includes(t)) return "market";
+  // Legacy/fallbacks
+  if (t === "purchase") {
+    if (title.includes("subscriber") || msg.includes("subscribed")) return "money";
+    if (title.includes("order") || msg.includes("bought") || msg.includes("order")) return "market";
+    return "market";
+  }
+  if (t === "report_update" || t === "system") {
+    if (msg.includes("order") || msg.includes("shipped") || msg.includes("tracking")) return "market";
+    return "activity";
+  }
+  return "activity";
+}
+
+function getIcon(n: Notification) {
+  const t = (n.type || "").toLowerCase();
+  const tab = getTabForNotification(n);
+  if (t === "like") return <Heart size={18} className="text-[#E53945]" fill="currentColor" />;
+  if (t === "comment") return <MessageCircle size={18} className="text-sky-400" />;
+  if (t === "repost") return <Repeat2 size={18} className="text-emerald-400" />;
+  if (t === "follow") return <UserPlus size={18} className="text-violet-400" />;
+  if (t === "tip_received" || t === "tip") return <Coins size={18} className="text-yellow-400" />;
+  if (t === "tip_sent") return <BadgeDollarSign size={18} className="text-amber-300" />;
+  if (t === "subscription_received" || t === "subscription") return <Crown size={18} className="text-fuchsia-400" />;
+  if (t === "subscription_started") return <Sparkles size={18} className="text-fuchsia-300" />;
+  if (t === "order_placed") return <ShoppingBag size={18} className="text-cyan-400" />;
+  if (t === "order_received") return <Package size={18} className="text-orange-400" />;
+  if (t === "order_shipped") return <Truck size={18} className="text-green-400" />;
+  if (tab === "money") return <Coins size={18} className="text-yellow-400" />;
+  if (tab === "market") return <ShoppingBag size={18} className="text-cyan-400" />;
+  return <Bell size={18} className="text-white/60" />;
+}
+
+function getHref(n: Notification) {
+  const t = (n.type || "").toLowerCase();
+  if (t === "order_placed") return "/orders";
+  if (t === "order_received" || t === "purchase" && (n.title || "").toLowerCase().includes("order received")) return "/orders?tab=sold";
+  if (t === "order_shipped") return "/orders";
+  if (t === "subscription_received" || t === "subscription") return "/creator-dashboard/subscriptions";
+  if (t === "subscription_started") return "/subscriptions";
+  if ((t === "like" || t === "comment" || t === "repost") && n.post_id) return `/feed?reel=${n.post_id}`;
+  if (t === "follow" && n.actor_id) return `/profile/${n.actor_id}`;
+  if (t === "tip_received" || t === "tip_sent" || t === "tip") return "/wallet";
+  return "/notifications";
+}
+
+function timeAgo(dateString: string) {
+  const d = new Date(dateString);
+  const now = Date.now();
+  const diff = Math.max(0, Math.floor((now - d.getTime()) / 1000));
+  if (diff < 60) return "just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+  return d.toLocaleDateString();
+}
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const router = useRouter();
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<TabKey>("activity");
+  const [userId, setUserId] = useState<string | null>(null);
 
-  useEffect(() => {
-    getCachedUser().then(async (user) => {
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-      const supabase = createClient();
-      const { data } = await supabase
-        .from("notifications")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(50);
-      
-      setNotifications(data || []);
+  const load = async () => {
+    const user = await getCachedUser();
+    if (!user) { setLoading(false); return; }
+    setUserId(user.id);
+    try {
+      const res = await fetch(`/api/notifications?userId=${encodeURIComponent(user.id)}`, { cache: "no-store" });
+      const data = await res.json();
+      setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
+    } catch {
+      setNotifications([]);
+    } finally {
       setLoading(false);
-    });
-  }, []);
-
-  const getIcon = (type: string) => {
-    switch(type) {
-      case "like": return <Heart size={20} className="text-[#E53945]" />;
-      case "comment": return <MessageCircle size={20} className="text-blue-400" />;
-      case "follow": return <UserPlus size={20} className="text-green-400" />;
-      default: return <Bell size={20} className="text-white/50" />;
     }
   };
 
+  useEffect(() => { load(); }, []);
+
+  const counts = useMemo(() => {
+    const c: Record<TabKey, { total: number; unread: number }> = {
+      activity: { total: 0, unread: 0 },
+      money: { total: 0, unread: 0 },
+      market: { total: 0, unread: 0 },
+    };
+    for (const n of notifications) {
+      const tab = getTabForNotification(n);
+      c[tab].total += 1;
+      if (!n.is_read) c[tab].unread += 1;
+    }
+    return c;
+  }, [notifications]);
+
+  const filtered = useMemo(() => notifications.filter((n) => getTabForNotification(n) === activeTab), [notifications, activeTab]);
+
+  const markAllRead = async () => {
+    if (!userId) return;
+    setNotifications((prev) => prev.map((n) => getTabForNotification(n) === activeTab ? { ...n, is_read: true } : n));
+    await fetch("/api/notifications", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId }),
+    }).catch(() => {});
+  };
+
+  const markOneRead = async (id: string | number) => {
+    if (!userId) return;
+    setNotifications((prev) => prev.map((n) => String(n.id) === String(id) ? { ...n, is_read: true } : n));
+    fetch("/api/notifications", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, id }),
+    }).catch(() => {});
+  };
+
+  const deleteOne = async (id: string | number) => {
+    if (!userId) return;
+    const prev = notifications;
+    setNotifications((p) => p.filter((n) => String(n.id) !== String(id)));
+    const res = await fetch(`/api/notifications?id=${encodeURIComponent(String(id))}&userId=${encodeURIComponent(userId)}`, { method: "DELETE" }).catch(() => null);
+    if (!res || !res.ok) setNotifications(prev);
+  };
+
+  const openNotification = async (n: Notification) => {
+    if (!n.is_read) markOneRead(n.id);
+    router.push(getHref(n) as any);
+  };
+
   return (
-    <main className="min-h-screen bg-[#0a0303] text-white pb-20">
+    <main className="min-h-screen bg-[#09090B] text-white pb-24">
       <TopBar />
-      
-      <div className="max-w-2xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+6rem)]">
-        <div className="flex items-center gap-4 mb-6 sticky top-20 z-30 bg-[#0a0303]/90 py-2">
+
+      <div className="max-w-3xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+5.5rem)]">
+        <div className="flex items-center gap-3 mb-5">
           <button onClick={() => window.history.back()} className="p-2 bg-white/5 border border-white/10 rounded-full hover:bg-white/10 transition">
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
           </button>
-          <h1 className="text-xl font-bold">Notifications</h1>
+          <div className="flex-1">
+            <h1 className="text-2xl font-black tracking-tight">Alerts</h1>
+            <p className="text-xs text-white/45">Everything important, in one place</p>
+          </div>
+          {counts[activeTab].unread > 0 && (
+            <button onClick={markAllRead} className="text-xs font-bold text-[#E53945] hover:text-[#ff5a64] transition px-3 py-2 rounded-full bg-[#E53945]/10 border border-[#E53945]/20">
+              Mark all read
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 mb-5">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.key;
+            const unread = counts[tab.key].unread;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`relative rounded-2xl px-3 py-3 border text-left transition ${active ? "bg-white text-black border-white" : "bg-white/[0.04] border-white/10 text-white hover:bg-white/[0.07]"}`}
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <Icon size={16} className={active ? "text-black" : "text-white/70"} />
+                  <span className="text-sm font-bold leading-none">{tab.label}</span>
+                </div>
+                <p className={`text-[11px] leading-tight ${active ? "text-black/60" : "text-white/40"}`}>{tab.desc}</p>
+                {unread > 0 && (
+                  <span className={`absolute top-2 right-2 min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center ${active ? "bg-[#E53945] text-white" : "bg-[#E53945] text-white"}`}>
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" />
+          <div className="space-y-2">
+            {[...Array(6)].map((_, i) => <div key={i} className="h-[76px] rounded-2xl bg-white/[0.04] border border-white/5 animate-pulse" />)}
           </div>
-        ) : notifications.length === 0 ? (
-          <div className="text-center py-20 bg-white/5 border border-white/10 rounded-3xl">
-            <Bell size={40} className="mx-auto text-white/20 mb-4" />
-            <h2 className="text-lg font-bold mb-1">No notifications yet</h2>
-            <p className="text-sm text-white/50">When someone likes, comments, or follows you, it will show up here.</p>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-20 bg-white/[0.03] border border-white/10 rounded-3xl">
+            <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center mx-auto mb-4">
+              {activeTab === "activity" ? <Heart size={28} className="text-white/25" /> : activeTab === "money" ? <Coins size={28} className="text-white/25" /> : <ShoppingBag size={28} className="text-white/25" />}
+            </div>
+            <h2 className="text-lg font-bold mb-1">No {TABS.find(t => t.key === activeTab)?.label.toLowerCase()} yet</h2>
+            <p className="text-sm text-white/45 max-w-sm mx-auto">
+              {activeTab === "activity" && "Likes, comments, reposts and new followers will show up here."}
+              {activeTab === "money" && "Tips you send/receive and subscription activity will show up here."}
+              {activeTab === "market" && "Order confirmations, sales, shipping updates and marketplace activity will show up here."}
+            </p>
           </div>
         ) : (
           <div className="space-y-2">
-            {notifications.map((n) => (
-              <div key={n.id} className="flex items-center gap-4 p-4 bg-white/5 hover:bg-white/10 transition border border-white/5 rounded-2xl cursor-pointer">
-                <div className="w-10 h-10 rounded-full bg-black/40 flex items-center justify-center shrink-0">
-                  {getIcon(n.type)}
+            {filtered.map((n) => {
+              const unread = !n.is_read;
+              return (
+                <div key={String(n.id)} className={`group relative flex items-start gap-3 p-4 rounded-2xl border transition ${unread ? "bg-white/[0.06] border-white/15" : "bg-white/[0.03] border-white/8 hover:bg-white/[0.05]"}`}>
+                  <button onClick={() => openNotification(n)} className="flex items-start gap-3 flex-1 min-w-0 text-left">
+                    <div className="relative w-11 h-11 rounded-full bg-black/40 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                      {n.sender_avatar ? <img src={n.sender_avatar} alt="" className="w-full h-full object-cover" /> : getIcon(n)}
+                      {n.sender_avatar && <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#111114] border border-white/10 flex items-center justify-center">{getIcon(n)}</span>}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className={`text-sm font-bold leading-snug ${unread ? "text-white" : "text-white/80"}`}>
+                          {n.title || "Notification"}
+                        </p>
+                        <span className="text-[11px] text-white/35 shrink-0 mt-0.5">{timeAgo(n.created_at)}</span>
+                      </div>
+                      <p className={`text-sm mt-0.5 leading-snug ${unread ? "text-white/70" : "text-white/50"}`}>
+                        {n.message || ""}
+                      </p>
+                    </div>
+                    {unread && <span className="w-2 h-2 rounded-full bg-[#E53945] mt-2 shrink-0" />}
+                  </button>
+                  <button
+                    onClick={() => deleteOne(n.id)}
+                    className="p-2 rounded-full text-white/20 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
+                    aria-label="Delete notification"
+                    title="Delete"
+                  >
+                    <Trash2 size={15} />
+                  </button>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold truncate">{n.type === "like" ? "New Like" : n.type === "comment" ? "New Comment" : "New Follower"}</p>
-                  <p className="text-xs text-white/50 truncate">{n.message || "Someone interacted with your content."}</p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

@@ -14,6 +14,7 @@ export default function MobileBottomNav() {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [profileHref, setProfileHref] = useState("/login");
   const [hidden, setHidden] = useState(false);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
   const lastScrollY = useRef(0);
 
   useEffect(() => {
@@ -63,6 +64,28 @@ export default function MobileBottomNav() {
     })();
     return () => { mounted = false; };
   }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadUnread = async () => {
+      try {
+        const user = await getCachedUser();
+        if (!user?.id) { if (mounted) setUnreadAlerts(0); return; }
+        const res = await fetch(`/api/notifications?userId=${encodeURIComponent(user.id)}`, { cache: "no-store" });
+        const data = await res.json().catch(() => null);
+        if (!mounted) return;
+        const items = Array.isArray(data?.notifications) ? data.notifications : [];
+        setUnreadAlerts(items.filter((n: any) => !n?.is_read).length);
+      } catch {}
+    };
+    loadUnread();
+    const onFocus = () => loadUnread();
+    const onVis = () => { if (document.visibilityState === "visible") loadUnread(); };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVis);
+    const t = setInterval(loadUnread, 45000);
+    return () => { mounted = false; window.removeEventListener("focus", onFocus); document.removeEventListener("visibilitychange", onVis); clearInterval(t); };
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -126,7 +149,14 @@ export default function MobileBottomNav() {
         </button>
 
         <Link href="/notifications" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
-          <Bell size={22} className={isActive("/notifications") ? "text-white" : "text-white/45"} />
+          <div className="relative">
+            <Bell size={22} className={isActive("/notifications") ? "text-white" : "text-white/45"} />
+            {unreadAlerts > 0 && (
+              <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 bg-[#E53945] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none border border-[#09090B]">
+                {unreadAlerts > 99 ? "99+" : unreadAlerts}
+              </span>
+            )}
+          </div>
           <span className={`text-[11px] font-medium ${isActive("/notifications") ? "text-white" : "text-white/45"}`}>Alerts</span>
         </Link>
 

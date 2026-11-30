@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { requireUser, assertSelf } from "@/lib/api-auth";
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,15 +10,20 @@ const supabaseAdmin = createClient(
 
 export async function GET(req: Request) {
   try {
+    const auth = await requireUser();
+    if (auth instanceof Response) return auth;
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get("userId");
     if (!userId) return NextResponse.json({ notifications: [] });
+    const mismatch = assertSelf(auth.user, userId);
+    if (mismatch) return mismatch;
 
     const { data: notifications, error } = await supabaseAdmin
       .from("notifications")
       .select("*")
       .eq("user_id", userId)
-      .order("id", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(120);
 
     if (error) throw error;
     if (!notifications || notifications.length === 0) return NextResponse.json({ notifications: [] });
@@ -51,10 +57,14 @@ export async function GET(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    const auth = await requireUser();
+    if (auth instanceof Response) return auth;
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     const userId = searchParams.get("userId");
     if (!id || !userId) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+    const mismatch = assertSelf(auth.user, userId);
+    if (mismatch) return mismatch;
 
     // Safety: only delete notifications that belong to this user
     const { error } = await supabaseAdmin
@@ -72,13 +82,18 @@ export async function DELETE(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const { userId } = await req.json();
+    const auth = await requireUser();
+    if (auth instanceof Response) return auth;
+    const body = await req.json();
+    const userId = body?.userId;
+    const id = body?.id;
     if (!userId) return NextResponse.json({ error: "Missing userId" }, { status: 400 });
+    const mismatch = assertSelf(auth.user, userId);
+    if (mismatch) return mismatch;
 
-    const { error } = await supabaseAdmin
-      .from("notifications")
-      .update({ is_read: true })
-      .eq("user_id", userId);
+    let query = supabaseAdmin.from("notifications").update({ is_read: true }).eq("user_id", userId);
+    if (id) query = query.eq("id", id);
+    const { error } = await query;
 
     if (error) throw error;
     return NextResponse.json({ ok: true });

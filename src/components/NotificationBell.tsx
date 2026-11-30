@@ -10,7 +10,7 @@ import { getCachedUser } from "@/lib/cache";
 
 type Notification = {
   id: string;
-  type: "like" | "comment" | "follow" | "system" | "purchase" | "subscription" | "repost" | "report_update";
+  type: string;
   title: string;
   message: string;
   is_read: boolean;
@@ -284,9 +284,13 @@ export default function NotificationBell({ hideTrigger = false }: { hideTrigger?
                       <Link
                         key={n.id}
                         href={(() => {
+                          if (n.type === "order_received" || (n.type === "purchase" && (n.title || "").toLowerCase().includes("order received"))) return "/orders?tab=sold";
+                          if (n.type === "order_placed" || n.type === "order_shipped") return "/orders";
                           if (n.type === "purchase") return "/orders?tab=sold";
-                          if (n.type === "subscription") return "/creator-dashboard/subscriptions";
-                          if ((n.type === "like" || n.type === "comment") && n.post_id) return "/feed?reel=" + n.post_id;
+                          if (n.type === "subscription_received" || n.type === "subscription") return "/creator-dashboard/subscriptions";
+                          if (n.type === "subscription_started") return "/subscriptions";
+                          if (n.type === "tip_received" || n.type === "tip_sent" || n.type === "tip") return "/wallet";
+                          if ((n.type === "like" || n.type === "comment" || n.type === "repost") && n.post_id) return "/feed?reel=" + n.post_id;
                           if (n.type === "follow" && n.actor_id) return "/profile/" + n.actor_id;
                           if (n.type === "system" && n.title === "Live invite") {
                             const livePath = n.message?.match(/\/live\/[A-Za-z0-9_.-]+(?:\?invite=1)?/)?.[0];

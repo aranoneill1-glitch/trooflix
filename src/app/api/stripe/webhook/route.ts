@@ -203,7 +203,7 @@ export async function POST(req: Request) {
             const { error } = await supabaseAdmin.from("wallets").insert({ user_id: creatorOwnerUserId, balance: amount });
             if (error) throw error;
           }
-          const { error: notificationError } = await supabaseAdmin.from("notifications").insert({ user_id: creatorOwnerUserId, actor_id: userId, type: "subscription", title: "New Premium Subscriber!", message: "Someone subscribed to your premium content for $" + amount.toFixed(2) + "!" });
+          const { error: notificationError } = await supabaseAdmin.from("notifications").insert({ user_id: creatorOwnerUserId, actor_id: userId, type: "subscription_received", title: "New subscriber", message: "Someone subscribed to your premium content for $" + amount.toFixed(2) + "." });
           if (notificationError) console.error("Creator subscription notification failed", notificationError);
         }
         await markWebhookWorkDone(invoiceWorkKey);

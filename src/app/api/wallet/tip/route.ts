@@ -68,7 +68,7 @@ export async function POST(req: Request) {
       console.warn("Tip count tracking failed:", e);
     }
 
-    // Notify the receiver
+    // Notify receiver + sender
     try {
       const { data: senderProfile } = await supabaseAdmin
         .from("profiles")
@@ -76,14 +76,29 @@ export async function POST(req: Request) {
         .eq("user_id", senderId)
         .maybeSingle();
       const senderName = senderProfile?.display_name || senderProfile?.username || "Someone";
+      const { data: receiverProfile } = await supabaseAdmin
+        .from("profiles")
+        .select("display_name, username")
+        .eq("user_id", validReceiverId)
+        .maybeSingle();
+      const receiverName = receiverProfile?.display_name || receiverProfile?.username || "Someone";
 
-      await supabaseAdmin.from("notifications").insert({
-        user_id: validReceiverId,
-        actor_id: senderId,
-        type: "tip",
-        title: "New tip received",
-        message: `${senderName} tipped you ${amount} TrooCoin${amount === 1 ? "" : "s"}!`,
-      });
+      await supabaseAdmin.from("notifications").insert([
+        {
+          user_id: validReceiverId,
+          actor_id: senderId,
+          type: "tip_received",
+          title: "Tip received",
+          message: `${senderName} tipped you ${amount} TrooCoin${amount === 1 ? "" : "s"}.`,
+        },
+        {
+          user_id: senderId,
+          actor_id: validReceiverId,
+          type: "tip_sent",
+          title: "Tip sent",
+          message: `You tipped ${receiverName} ${amount} TrooCoin${amount === 1 ? "" : "s"}.`,
+        },
+      ]);
     } catch (notifErr) {
       console.warn("Tip notification failed:", notifErr);
     }

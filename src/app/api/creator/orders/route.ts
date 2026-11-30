@@ -70,7 +70,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "A valid order and tracking number are required" }, { status: 400 });
     }
 
-    const { data: order, error: orderLookupError } = await supabaseAdmin.from("merch_orders").select("id, creator_id, status").eq("id", numericOrderId).maybeSingle();
+    const { data: order, error: orderLookupError } = await supabaseAdmin.from("merch_orders").select("id, creator_id, status, buyer_user_id, order_code, product_id").eq("id", numericOrderId).maybeSingle();
     if (orderLookupError) throw orderLookupError;
     if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
     if (!(await ownsCreatorId(Number(order.creator_id), auth.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -129,6 +129,23 @@ export async function PATCH(req: Request) {
         const { error: finishError } = await supabaseAdmin.from("transactions").update({ status: "completed" }).eq("id", escrowTx.id).eq("status", "processing");
         if (finishError) throw finishError;
       }
+    }
+
+    // Notify buyer that order shipped
+    try {
+      if (order?.buyer_user_id) {
+        const { data: product } = await supabaseAdmin.from("products").select("name").eq("id", order.product_id).maybeSingle();
+        const productName = product?.name || "your order";
+        await supabaseAdmin.from("notifications").insert({
+          user_id: order.buyer_user_id,
+          actor_id: auth.user.id,
+          type: "order_shipped",
+          title: "Order shipped",
+          message: `${productName} (${order.order_code || `#${order.id}`}) has been shipped. Tracking: ${cleanTrackingNumber}.`,
+        });
+      }
+    } catch (e) {
+      console.warn("Ship notification failed:", e);
     }
 
     return NextResponse.json({ success: true });

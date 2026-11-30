@@ -100,13 +100,22 @@ export async function POST(req: Request) {
       .maybeSingle();
     const subscriberName = subscriberProfile?.display_name || subscriberProfile?.username || "Someone";
 
-    await supabaseAdmin.from("notifications").insert({
-      user_id: receiverId,
-      actor_id: userId,
-      type: "purchase",
-      title: "New Premium Subscriber!",
-      message: `${subscriberName} subscribed to your premium content for ${amount} TrooCoins!`,
-    });
+    await supabaseAdmin.from("notifications").insert([
+      {
+        user_id: receiverId,
+        actor_id: userId,
+        type: "subscription_received",
+        title: "New subscriber",
+        message: `${subscriberName} subscribed to your premium content for ${amount} TrooCoins.`,
+      },
+      {
+        user_id: userId,
+        actor_id: receiverId,
+        type: "subscription_started",
+        title: "Subscription active",
+        message: `You subscribed to @${creator.username || creator.display_name || "creator"} for ${amount} TrooCoins.`,
+      },
+    ]);
 
     const { error: transactionError } = await supabaseAdmin.from("transactions").insert({
       sender_id: userId,

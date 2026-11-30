@@ -61,17 +61,26 @@ export async function POST(req: Request) {
 
     await supabaseAdmin.from("products").update({ inventory_count: product.inventory_count - 1 }).eq("id", productId);
 
-    // Notify creator
+    // Notify creator + buyer
     try {
       const { data: buyerProfile } = await supabaseAdmin.from("profiles").select("display_name, username").eq("user_id", userId).maybeSingle();
       const buyerName = buyerProfile?.display_name || buyerProfile?.username || "Someone";
-      await supabaseAdmin.from("notifications").insert({
-        user_id: creatorUserId,
-        actor_id: userId,
-        type: "purchase",
-        title: "New order received",
-        message: `${buyerName} bought ${product.name} — Order ${orderCode}. Add tracking to release funds.`,
-      });
+      await supabaseAdmin.from("notifications").insert([
+        {
+          user_id: creatorUserId,
+          actor_id: userId,
+          type: "order_received",
+          title: "New order received",
+          message: `${buyerName} bought ${product.name} — Order ${orderCode}. Add tracking to release funds.`,
+        },
+        {
+          user_id: userId,
+          actor_id: creatorUserId,
+          type: "order_placed",
+          title: "Order confirmed",
+          message: `You bought ${product.name} — Order ${orderCode}. We'll notify you when it ships.`,
+        },
+      ]);
     } catch (e) { /* notification is best-effort */ }
 
     return NextResponse.json({ success: true, orderCode });
