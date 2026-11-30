@@ -70,7 +70,7 @@ export default function TrooCoinsPage() {
         <div className="absolute top-[26rem] left-[-8rem] w-96 h-96 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
 
         {/* Hero */}
-        <section className="relative mb-16 overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.03]">
+        <section className="relative mb-16 overflow-hidden">
           <div className="absolute inset-0">
             <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-25" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/30 via-[#09090B]/65 to-[#09090B]" />
@@ -108,7 +108,7 @@ export default function TrooCoinsPage() {
                 { label: "Creator-first", value: "100%" },
                 { label: "Platform economy", value: "Built-in" },
               ].map((s) => (
-                <div key={s.label} className="rounded-2xl border border-white/10 bg-black/20 backdrop-blur-sm px-4 py-4">
+                <div key={s.label} className="px-4 py-4">
                   <div className="text-lg md:text-2xl font-black text-[#F5C451]">{s.value}</div>
                   <div className="text-[11px] md:text-xs text-white/55 font-medium mt-1">{s.label}</div>
                 </div>
@@ -119,7 +119,7 @@ export default function TrooCoinsPage() {
 
         {/* Big statement */}
         <section className="relative mb-14">
-          <div className="rounded-[32px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-7 md:p-10 overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+          <div className="overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,196,81,0.14),transparent_40%)] pointer-events-none" />
             <div className="relative grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-8 items-center">
               <div>
@@ -134,9 +134,9 @@ export default function TrooCoinsPage() {
                   That means more freedom, more motivation, and a real reason to keep creating. When people love what you make, they can tip you right there — even from comments.
                 </p>
               </div>
-              <div className="rounded-[28px] border border-[#F5C451]/20 bg-[#F5C451]/[0.06] p-6 md:p-7">
+              <div className="">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[#F5C451]/15 border border-[#F5C451]/25 flex items-center justify-center text-[#F5C451]">
+                  <div className="w-12 h-12 flex items-center justify-center text-[#F5C451]">
                     <Sparkles size={22} />
                   </div>
                   <div>
@@ -175,10 +175,10 @@ export default function TrooCoinsPage() {
             {USES.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-6 hover:bg-white/[0.07] hover:border-white/15 transition">
+                <div key={item.title} className="group relative overflow-hidden p-6">
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.10),transparent_42%)] pointer-events-none" />
                   <div className="relative">
-                    <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-[#ff6b75] mb-5">
+                    <div className="w-12 h-12 flex items-center justify-center text-[#ff6b75] mb-5">
                       <Icon size={22} />
                     </div>
                     <h3 className="text-xl font-bold tracking-tight text-white mb-2">{item.title}</h3>
@@ -198,7 +198,7 @@ export default function TrooCoinsPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {STEPS.map((s) => (
-              <div key={s.step} className="rounded-[28px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-6">
+              <div key={s.step} className="p-6">
                 <div className="text-3xl font-black text-white/20 mb-4">{s.step}</div>
                 <h3 className="text-lg font-bold text-white mb-2">{s.title}</h3>
                 <p className="text-sm text-white/64 leading-relaxed">{s.desc}</p>
@@ -209,7 +209,7 @@ export default function TrooCoinsPage() {
 
         {/* Incentive */}
         <section className="relative mb-14">
-          <div className="rounded-[32px] border border-[#F5C451]/20 bg-gradient-to-br from-[#F5C451]/[0.10] via-white/[0.03] to-transparent backdrop-blur-xl p-7 md:p-10 overflow-hidden">
+          <div className="overflow-hidden">
             <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#F5C451]/10 blur-3xl rounded-full pointer-events-none" />
             <div className="relative max-w-3xl">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F5C451]/12 border border-[#F5C451]/20 text-[#F5C451] text-[11px] font-bold uppercase tracking-[0.18em] mb-5">
@@ -230,7 +230,7 @@ export default function TrooCoinsPage() {
 
         {/* Creator CTA */}
         <section className="relative">
-          <div className="rounded-[32px] border border-white/10 bg-white/[0.04] backdrop-blur-xl p-7 md:p-10 overflow-hidden">
+          <div className="overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,57,69,0.14),transparent_40%)] pointer-events-none" />
             <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               <div className="max-w-2xl">

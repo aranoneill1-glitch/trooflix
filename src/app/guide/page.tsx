@@ -434,7 +434,7 @@ function FeatureCard({ item }: { item: GuideItem }) {
 function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
   return (
     <>
-      <section className="relative mb-16 overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.03]">
+      <section className="relative mb-16 overflow-hidden">
         <div className="absolute inset-0">
           <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-20" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/20 via-[#09090B]/60 to-[#09090B]" />
@@ -475,7 +475,7 @@ function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
         </div>
         <div className="relative">
           <div className="absolute -inset-4 bg-[radial-gradient(circle_at_center,rgba(229,57,69,0.18),transparent_65%)] blur-2xl pointer-events-none" />
-          <div className="relative overflow-hidden rounded-[32px] border border-white/10 shadow-2xl shadow-black/40">
+          <div className="relative overflow-hidden rounded-[32px]">
             <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop" alt="Creators collaborating" className="w-full h-[420px] object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-6">
@@ -501,7 +501,7 @@ function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
             return (
               <div key={f.title} className="group relative grid md:grid-cols-[72px_1fr] gap-5 md:gap-8 py-8 border-t border-white/10">
                 <div className="flex md:flex-col items-center md:items-start gap-4 md:gap-3">
-                  <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#E53945] group-hover:bg-[#E53945]/10 group-hover:border-[#E53945]/20 transition">
+                  <div className="w-14 h-14 flex items-center justify-center text-[#E53945]">
                     <Icon size={24} />
                   </div>
                   <span className="text-xs font-bold tracking-[0.2em] text-white/25 md:mt-1">0{i + 1}</span>
@@ -517,7 +517,7 @@ function AboutContent({ onOpenGuide }: { onOpenGuide: () => void }) {
         </div>
       </section>
 
-      <section className="relative mb-20 overflow-hidden rounded-[36px] border border-white/10">
+      <section className="relative mb-20 overflow-hidden">
         <div className="absolute inset-0">
           <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-25" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#09090B] via-[#09090B]/80 to-[#09090B]/50" />
