@@ -68,20 +68,24 @@ export default function QuickAccessTiles({
           <motion.div
             data-qa-tile={item.key}
             aria-label={item.label}
-            className={`relative h-14 w-full rounded-full overflow-hidden border bg-[#0b0b0f] shadow-[0_4px_16px_rgba(0,0,0,0.35)] transition-colors duration-200 flex items-center justify-center ${active ? "border-white/35" : "border-white/12"}`}
-            style={active ? { boxShadow: `0 4px 16px rgba(0,0,0,0.35), 0 0 0 1.5px ${item.accent}` } : undefined}
+            className="flex flex-col items-center gap-1.5 w-full"
             initial={{ opacity: 0, y: 10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: "spring", stiffness: 420, damping: 30, delay: 0.06 * index }}
             whileTap={{ scale: 0.96 }}
           >
-            <span className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/[0.07]" aria-hidden="true" />
             <span
               className="troo-letter relative z-10"
-              style={{ backgroundImage: `url("${item.image}")` }}
+              style={{
+                backgroundImage: `url("${item.image}")`,
+                WebkitTextStrokeColor: active ? item.accent : "rgba(255,255,255,0.95)",
+              }}
               aria-hidden="true"
             >
               {item.letter}
+            </span>
+            <span className={`text-[11px] font-extrabold tracking-[0.02em] text-center leading-tight ${active ? "text-white" : "text-white/85"}`}>
+              {item.label}
             </span>
           </motion.div>
         );
