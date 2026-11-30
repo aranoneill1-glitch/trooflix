@@ -3,7 +3,7 @@ import { getCachedUser, getCachedVideos, getCachedCreators } from "@/lib/cache";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw, X } from "lucide-react";
+import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw, X, Maximize2, Minimize2 } from "lucide-react";
 import LikeButton, { externalLike } from "@/components/LikeButton";
 import { motion, AnimatePresence } from "framer-motion";
 import CommentSheet from "@/components/CommentSheet";
@@ -38,6 +38,7 @@ export default function ShortsFeedPage() {
   const [creators, setCreators] = useState<Creator[]>([]);
   const [loading, setLoading] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+  const [immersive, setImmersive] = useState(false);
   const [initialSeek, setInitialSeek] = useState<{ id: number; t: number; playing: boolean } | null>(null);
   const [commentSheetVideoId, setCommentSheetVideoId] = useState<number | null>(null);
   const [activeVideo, setActiveVideo] = useState<Video | null>(null);
@@ -309,7 +310,7 @@ export default function ShortsFeedPage() {
       </Link>
       
       {/* MOBILE VIEW */}
-      <div className="lg:hidden w-full h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide relative bg-black pb-[62px]">
+      <div className={`lg:hidden w-full h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide relative bg-black ${immersive ? "pb-0" : "pb-[62px]"}`}>
         {videos.map((video, index) => {
           const creator = creators.find((c) => String(c.id) === String(video.creatorId)) || null;
           return (
@@ -322,6 +323,8 @@ export default function ShortsFeedPage() {
               isMuted={isMuted}
               onToggleMute={toggleMute}
               onSetActive={() => { setActiveVideo(video); setActiveIndex(index); }}
+              immersive={immersive}
+              onToggleImmersive={() => setImmersive((v) => !v)}
               initialSeek={initialSeek?.id === Number(video.id) ? initialSeek : null}
               onInitialSeekApplied={() => setInitialSeek((prev) => (prev?.id === Number(video.id) ? null : prev))}
             />
@@ -341,7 +344,7 @@ export default function ShortsFeedPage() {
       </div>
 
       {/* Shared mobile bottom action bar (always visible) */}
-      {activeVideo && (
+      {activeVideo && !immersive && (
         <div className="lg:hidden fixed inset-x-0 bottom-0 z-[260] pointer-events-auto bg-black px-4 pb-[18px] pt-3">
           <div className="mx-auto flex w-full max-w-[420px] items-center justify-around px-2 py-1">
             <button
@@ -656,7 +659,7 @@ function DesktopVideoShort({ video, isMuted, onSetActive, shouldLoad = true, ini
   );
 }
 
-function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void }) {
+function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isActive, setIsActive] = useState(false);
@@ -998,6 +1001,10 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   };
 
   const handleScreenClick = () => {
+    if (immersive) {
+      onToggleImmersive?.();
+      return;
+    }
     if (controlsVisible) {
       setControlsVisible(false);
       if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
@@ -1086,7 +1093,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
 
   return (
     <div className="relative w-full h-[100dvh] snap-start snap-always bg-black flex items-center justify-center overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 z-[200] pt-[calc(env(safe-area-inset-top)+24px)] pb-4 px-4 flex items-center justify-between pointer-events-none opacity-100">
+      <div className={`absolute top-0 left-0 right-0 z-[200] pt-[calc(env(safe-area-inset-top)+24px)] pb-4 px-4 flex items-center justify-between pointer-events-none transition-opacity duration-150 ${immersive ? "opacity-0" : "opacity-100"}`}>
         <div className="flex items-center gap-2.5 min-w-0 pointer-events-auto">
           <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="shrink-0">
             <div className="w-11 h-11 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e] shadow-lg">
@@ -1220,7 +1227,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {controlsVisible && isActive && !isBuffering && !hasError && (
+      {controlsVisible && isActive && !isBuffering && !hasError && !immersive && (
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
           <div className="flex items-center gap-8 pointer-events-auto">
             <button
@@ -1250,7 +1257,18 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
+      {isActive && !isBuffering && !hasError && (!isPlaying || immersive) && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
+          className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+118px)] lg:bottom-[128px] z-[270] w-11 h-11 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 text-white flex items-center justify-center active:scale-95 transition"
+          aria-label={immersive ? "Exit full view" : "Full view"}
+          title={immersive ? "Exit full view" : "Full view"}
+        >
+          {immersive ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+        </button>
+      )}
+
+      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
         <div 
           className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer pointer-events-auto max-w-[92%]"
           onClick={toggleExpand}
@@ -1265,7 +1283,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
 
       </div>
 
-      <div className={`absolute left-0 right-0 bottom-[74px] lg:bottom-[85px] z-[255] pointer-events-none px-0 lg:px-4 transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
+      <div className={`absolute left-0 right-0 bottom-[74px] lg:bottom-[85px] z-[255] pointer-events-none px-0 lg:px-4 transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
         <div 
           ref={progressBarRef}
           className="relative w-full h-[3px] bg-transparent cursor-pointer touch-none py-3 -my-3 pointer-events-auto"
