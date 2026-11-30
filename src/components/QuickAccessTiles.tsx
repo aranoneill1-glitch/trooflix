@@ -60,49 +60,51 @@ export default function QuickAccessTiles({
       {QUICK_TILES.map((item, index) => {
         const active = item.key === "categories" && categoriesOpen;
         const inner = (
-          <motion.div
-            data-qa-tile={item.key}
-            className={`relative h-[84px] rounded-3xl overflow-hidden border bg-[#0b0b0f] shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.10)] transition-colors duration-200 ${active ? "border-white/35" : "border-white/10"}`}
-            style={active ? { boxShadow: `0 8px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1.5px ${item.accent}` } : undefined}
-            initial={{ opacity: 0, y: 14, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 420, damping: 30, delay: 0.06 * index }}
-            whileTap={{ scale: 0.96 }}
-          >
-            {/* Artwork with slow Ken Burns drift */}
-            <img
-              src={item.image}
-              alt=""
-              loading="lazy"
-              className="qa-kenburns absolute inset-0 h-full w-full object-cover"
-              onError={(e) => {
-                const el = e.currentTarget;
-                if (el.src !== item.fallbackImage) el.src = item.fallbackImage;
-              }}
-            />
+          <div className="flex flex-col items-center gap-1.5 w-full">
+            <motion.div
+              data-qa-tile={item.key}
+              className={`relative w-full aspect-square rounded-full overflow-hidden border bg-[#0b0b0f] shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.10)] transition-colors duration-200 ${active ? "border-white/35" : "border-white/10"}`}
+              style={active ? { boxShadow: `0 8px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1.5px ${item.accent}` } : undefined}
+              initial={{ opacity: 0, y: 14, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: "spring", stiffness: 420, damping: 30, delay: 0.06 * index }}
+              whileTap={{ scale: 0.96 }}
+            >
+              {/* Artwork with slow Ken Burns drift */}
+              <img
+                src={item.image}
+                alt=""
+                loading="lazy"
+                className="qa-kenburns absolute inset-0 h-full w-full object-cover"
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  if (el.src !== item.fallbackImage) el.src = item.fallbackImage;
+                }}
+              />
 
-            {/* Depth: base darken + bottom fade + per-tile accent tint */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
-            <div
-              className="absolute inset-0"
-              style={{ background: `radial-gradient(130% 100% at 50% -10%, ${item.accent}2e, transparent 62%)` }}
-            />
-            <div
-              className="absolute inset-0 mix-blend-overlay opacity-40"
-              style={{ background: `linear-gradient(160deg, ${item.accent}55, transparent 55%)` }}
-            />
+              {/* Depth: base darken + bottom fade + per-tile accent tint */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
+              <div
+                className="absolute inset-0"
+                style={{ background: `radial-gradient(130% 100% at 50% -10%, ${item.accent}2e, transparent 62%)` }}
+              />
+              <div
+                className="absolute inset-0 mix-blend-overlay opacity-40"
+                style={{ background: `linear-gradient(160deg, ${item.accent}55, transparent 55%)` }}
+              />
 
-            {/* One-time shimmer sweep */}
-            <span className="qa-shimmer pointer-events-none absolute inset-y-0 -left-1/2 w-1/2" aria-hidden="true" />
+              {/* One-time shimmer sweep */}
+              <span className="qa-shimmer pointer-events-none absolute inset-y-0 -left-1/2 w-1/2" aria-hidden="true" />
 
-            {/* Glass edge highlight */}
-            <span className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/[0.07]" aria-hidden="true" />
+              {/* Glass edge highlight */}
+              <span className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/[0.07]" aria-hidden="true" />
+            </motion.div>
 
-            {/* Label pill */}
-            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center whitespace-nowrap rounded-full bg-black/50 backdrop-blur-md px-2.5 py-1 text-[10px] font-extrabold tracking-[0.04em] text-white border border-white/12 shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+            {/* Label under the circle */}
+            <span className="text-[10.5px] font-extrabold tracking-[0.03em] text-white/90 text-center leading-tight">
               {item.label}
             </span>
-          </motion.div>
+          </div>
         );
 
         const wrapperClass = "block active:scale-[0.98] transition-transform";

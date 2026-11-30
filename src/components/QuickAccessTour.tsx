@@ -118,7 +118,7 @@ export default function QuickAccessTour({ open, onClose }: { open: boolean; onCl
           <AnimatePresence>
             <motion.div
               key={current.key}
-              className="absolute rounded-3xl pointer-events-none"
+              className="absolute rounded-full pointer-events-none"
               initial={false}
               animate={{ top: spotTop, left: spotLeft, width: spotW, height: spotH }}
               transition={{ type: "spring", stiffness: 380, damping: 34 }}
