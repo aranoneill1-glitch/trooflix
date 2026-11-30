@@ -308,9 +308,15 @@ export default function NotificationsPage() {
               return (
                 <div key={String(n.id)} className={`group flex items-start gap-3 px-4 py-3.5 border-b border-white/10 transition ${unread ? "bg-white/[0.03]" : "bg-transparent hover:bg-white/[0.02]"}`}>
                   <button onClick={() => openNotification(n)} className="flex items-start gap-3 flex-1 min-w-0 text-left">
-                    <div className="relative w-11 h-11 rounded-full bg-white/[0.06] overflow-hidden shrink-0 flex items-center justify-center mt-0.5">
-                      {n.sender_avatar ? <img src={n.sender_avatar} alt="" className="w-full h-full object-cover" /> : getIcon(n)}
-                      {n.sender_avatar && <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#09090B] border border-white/10 flex items-center justify-center">{getIcon(n)}</span>}
+                    <div className="relative w-11 h-11 shrink-0 mt-0.5">
+                      <div className="w-full h-full rounded-full bg-white/[0.06] overflow-hidden flex items-center justify-center">
+                        {n.sender_avatar ? <img src={n.sender_avatar} alt="" className="w-full h-full object-cover" /> : getIcon(n)}
+                      </div>
+                      {n.sender_avatar && (
+                        <span className="absolute -bottom-1 -right-1 z-10 w-[22px] h-[22px] rounded-full bg-[#09090B] border border-white/15 flex items-center justify-center shadow-[0_2px_6px_rgba(0,0,0,0.5)] [&_svg]:w-[12px] [&_svg]:h-[12px]">
+                          {getIcon(n)}
+                        </span>
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className={`text-[15px] leading-snug ${unread ? "text-white" : "text-white/75"}`}>
