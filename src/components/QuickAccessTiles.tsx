@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { LayoutGrid, ShoppingBag, Coins, Sparkles } from "lucide-react";
 
 function haptic() { try { (navigator as any).vibrate?.(10); } catch {} }
 
@@ -10,47 +11,14 @@ export type QuickTileKey = "categories" | "market" | "troocoins" | "trooflix";
 export const QUICK_TILES: Array<{
   key: QuickTileKey;
   label: string;
-  letter: string;
   accent: string;
-  image: string;
-  fallbackImage: string;
+  icon: React.ReactNode;
   href?: string;
 }> = [
-  {
-    key: "categories",
-    label: "Categories",
-    letter: "T",
-    accent: "#8B5CF6",
-    image: "/quick-access/categories.svg",
-    fallbackImage: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=600&auto=format&fit=crop",
-  },
-  {
-    key: "market",
-    label: "Market",
-    letter: "R",
-    accent: "#F59E0B",
-    image: "/quick-access/market.svg",
-    fallbackImage: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=600&auto=format&fit=crop",
-    href: "/merchandise",
-  },
-  {
-    key: "troocoins",
-    label: "TrooCoins",
-    letter: "O",
-    accent: "#F5C518",
-    image: "/quick-access/troocoins.svg",
-    fallbackImage: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=600&auto=format&fit=crop",
-    href: "/troocoins",
-  },
-  {
-    key: "trooflix",
-    label: "Trooflix",
-    letter: "O",
-    accent: "#E53945",
-    image: "/quick-access/trooflix.svg",
-    fallbackImage: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=600&auto=format&fit=crop",
-    href: "/guide?tab=about",
-  },
+  { key: "categories", label: "Categories", accent: "#8B5CF6", icon: <LayoutGrid size={17} strokeWidth={2} /> },
+  { key: "market", label: "Market", accent: "#F59E0B", icon: <ShoppingBag size={17} strokeWidth={2} />, href: "/merchandise" },
+  { key: "troocoins", label: "TrooCoins", accent: "#F5C518", icon: <Coins size={17} strokeWidth={2} />, href: "/troocoins" },
+  { key: "trooflix", label: "Trooflix", accent: "#E53945", icon: <Sparkles size={17} strokeWidth={2} />, href: "/guide?tab=about" },
 ];
 
 export default function QuickAccessTiles({
@@ -61,36 +29,34 @@ export default function QuickAccessTiles({
   onToggleCategories: () => void;
 }) {
   return (
-    <div className="grid grid-cols-4 gap-2 px-3">
+    <div className="grid grid-cols-4 gap-1 px-3">
       {QUICK_TILES.map((item, index) => {
         const active = item.key === "categories" && categoriesOpen;
         const inner = (
           <motion.div
             data-qa-tile={item.key}
             aria-label={item.label}
-            className="flex flex-col items-center gap-1.5 w-full"
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 420, damping: 30, delay: 0.06 * index }}
-            whileTap={{ scale: 0.96 }}
+            className="flex flex-col items-center gap-1.5 py-2 w-full"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 30, delay: 0.05 * index }}
+            whileTap={{ scale: 0.94 }}
           >
             <span
-              className="troo-letter relative z-10"
-              style={{
-                backgroundImage: `url("${item.image}")`,
-                WebkitTextStrokeColor: active ? item.accent : "rgba(255,255,255,0.95)",
-              }}
-              aria-hidden="true"
+              className="transition-colors duration-200"
+              style={{ color: active ? item.accent : "rgba(255,255,255,0.72)" }}
             >
-              {item.letter}
+              {item.icon}
             </span>
-            <span className={`text-[11px] font-extrabold tracking-[0.02em] text-center leading-tight ${active ? "text-white" : "text-white/85"}`}>
+            <span className={`text-[11px] font-semibold tracking-[0.01em] text-center leading-tight ${active ? "text-white" : "text-white/65"}`}>
               {item.label}
             </span>
+            {/* Sliding accent indicator */}
+            <span className="h-0.5 w-5 rounded-full transition-all duration-300" style={{ backgroundColor: active ? item.accent : "transparent" }} />
           </motion.div>
         );
 
-        const wrapperClass = "block active:scale-[0.98] transition-transform";
+        const wrapperClass = "block active:opacity-70 transition-opacity";
 
         return item.href ? (
           <Link key={item.key} href={item.href} className={wrapperClass} onClick={() => haptic()} aria-label={item.label}>
