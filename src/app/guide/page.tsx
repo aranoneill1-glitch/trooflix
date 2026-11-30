@@ -530,6 +530,30 @@ function GuideContent() {
     <>
 
 
+      {/* Hero: Everything Trooflix can do — not inside a card */}
+      <div className="relative text-center max-w-4xl mx-auto px-6 md:px-10 py-10 md:py-14 mb-12">
+        <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
+          Everything Trooflix can do.
+          <br />
+          <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">All in one simple guide.</span>
+        </h1>
+        <p className="text-base md:text-xl leading-relaxed text-white/72 font-medium max-w-3xl mx-auto">
+          New here? This guide walks you through every major feature — watching, creating, going live, messaging, themes, TrooCoins, subscriptions, marketplace, and more — so you can get the most out of Trooflix.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mt-8">
+          {SECTIONS.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              className="px-4 py-2 rounded-full bg-black/25 border border-white/10 text-sm font-semibold text-white/75 hover:text-white hover:bg-white/[0.09] backdrop-blur-sm transition"
+            >
+              {section.eyebrow}
+            </a>
+          ))}
+        </div>
+      </div>
+
       <section className="relative grid grid-cols-1 md:grid-cols-3 gap-4 mb-14">
         {[
           { icon: Play, title: "For viewers", desc: "Discover videos, follow creators, join live streams, comment, reshare, and save favorites." },
