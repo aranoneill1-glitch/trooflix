@@ -500,7 +500,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 />
               </div>
 
-              <div className="flex items-center gap-4 px-5 pt-2.5">
+              <div className="flex items-center gap-4 px-3 pt-2.5">
                 <LikeButton videoId={video.id} size={24} showCount={true} />
                 <button onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex items-center gap-1.5 text-white active:opacity-60">
                   <MessageCircle size={24} strokeWidth={1.7} />
@@ -526,7 +526,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 <button onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="text-white active:opacity-60"><Send size={23} strokeWidth={1.7} /></button>
               </div>
 
-              <div className="px-5 pt-1.5">
+              <div className="px-3 pt-1.5">
                 <ViewCount videoId={video.id} />
                 <p className="mt-1 text-[15px] leading-[1.35] text-white">
                   <span className="font-semibold">{name}</span> {video.description || video.title}

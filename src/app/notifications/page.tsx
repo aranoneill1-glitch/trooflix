@@ -278,52 +278,56 @@ export default function NotificationsPage() {
         </div>
 
         {loading ? (
-          <div className="space-y-2">
-            {[...Array(6)].map((_, i) => <div key={i} className="h-[76px] rounded-2xl bg-white/[0.04] border border-white/5 animate-pulse" />)}
+          <div className="-mx-4 border-t border-white/10">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="flex items-center gap-3 px-4 py-4 border-b border-white/10 animate-pulse">
+                <div className="w-11 h-11 rounded-full bg-white/[0.06]" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-40 rounded bg-white/[0.06]" />
+                  <div className="h-3 w-56 max-w-full rounded bg-white/[0.04]" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 bg-white/[0.03] border border-white/10 rounded-3xl">
-            <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center mx-auto mb-4">
+          <div className="text-center py-20 -mx-4 border-y border-white/10 bg-white/[0.02]">
+            <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
               {activeTab === "activity" ? <Heart size={28} className="text-white/25" /> : activeTab === "money" ? <Coins size={28} className="text-white/25" /> : <ShoppingBag size={28} className="text-white/25" />}
             </div>
             <h2 className="text-lg font-bold mb-1">No {TABS.find(t => t.key === activeTab)?.label.toLowerCase()} yet</h2>
-            <p className="text-sm text-white/45 max-w-sm mx-auto">
+            <p className="text-sm text-white/45 max-w-sm mx-auto px-4">
               {activeTab === "activity" && "Likes, comments, reposts and new followers will show up here."}
               {activeTab === "money" && "Tips you send/receive and subscription activity will show up here."}
               {activeTab === "market" && "Order confirmations, sales, shipping updates and marketplace activity will show up here."}
             </p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="-mx-4 border-t border-white/10">
             {filtered.map((n) => {
               const unread = !n.is_read;
               return (
-                <div key={String(n.id)} className={`group relative flex items-start gap-3 p-4 rounded-2xl border transition ${unread ? "bg-white/[0.06] border-white/15" : "bg-white/[0.03] border-white/8 hover:bg-white/[0.05]"}`}>
+                <div key={String(n.id)} className={`group flex items-start gap-3 px-4 py-3.5 border-b border-white/10 transition ${unread ? "bg-white/[0.03]" : "bg-transparent hover:bg-white/[0.02]"}`}>
                   <button onClick={() => openNotification(n)} className="flex items-start gap-3 flex-1 min-w-0 text-left">
-                    <div className="relative w-11 h-11 rounded-full bg-black/40 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="relative w-11 h-11 rounded-full bg-white/[0.06] overflow-hidden shrink-0 flex items-center justify-center mt-0.5">
                       {n.sender_avatar ? <img src={n.sender_avatar} alt="" className="w-full h-full object-cover" /> : getIcon(n)}
-                      {n.sender_avatar && <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#111114] border border-white/10 flex items-center justify-center">{getIcon(n)}</span>}
+                      {n.sender_avatar && <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#09090B] border border-white/10 flex items-center justify-center">{getIcon(n)}</span>}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className={`text-sm font-bold leading-snug ${unread ? "text-white" : "text-white/80"}`}>
-                          {n.title || "Notification"}
-                        </p>
-                        <span className="text-[11px] text-white/35 shrink-0 mt-0.5">{timeAgo(n.created_at)}</span>
-                      </div>
-                      <p className={`text-sm mt-0.5 leading-snug ${unread ? "text-white/70" : "text-white/50"}`}>
-                        {n.message || ""}
+                      <p className={`text-[15px] leading-snug ${unread ? "text-white" : "text-white/75"}`}>
+                        <span className="font-semibold">{n.title || "Notification"}</span>
+                        {n.message ? <span className={`${unread ? "text-white/75" : "text-white/55"}`}> — {n.message}</span> : null}
                       </p>
+                      <p className="text-xs text-white/40 mt-1">{timeAgo(n.created_at)}</p>
                     </div>
-                    {unread && <span className="w-2 h-2 rounded-full bg-[#E53945] mt-2 shrink-0" />}
+                    {unread && <span className="w-2 h-2 rounded-full bg-[#E53945] mt-2.5 shrink-0" />}
                   </button>
                   <button
                     onClick={() => deleteOne(n.id)}
-                    className="p-2 rounded-full text-white/20 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
+                    className="p-2 -mr-1 rounded-full text-white/20 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
                     aria-label="Delete notification"
                     title="Delete"
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={16} />
                   </button>
                 </div>
               );
