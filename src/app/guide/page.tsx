@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import TrooCoinsContent from "@/components/TrooCoinsContent";
 
 type GuideItem = {
   icon: any;
@@ -627,12 +628,13 @@ function GuideContent() {
 function GuidePageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const tab = searchParams.get("tab") === "about" ? "about" : "guide";
+  const tabParam = searchParams.get("tab");
+  const tab: "about" | "guide" | "troocoins" = tabParam === "about" ? "about" : tabParam === "troocoins" ? "troocoins" : "guide";
 
-  const setTab = (next: "about" | "guide") => {
+  const setTab = (next: "about" | "guide" | "troocoins") => {
     const params = new URLSearchParams(searchParams.toString());
     if (next === "guide") params.delete("tab");
-    else params.set("tab", "about");
+    else params.set("tab", next);
     const qs = params.toString();
     router.replace(qs ? `/guide?${qs}` : "/guide", { scroll: false });
   };
@@ -662,10 +664,17 @@ function GuidePageInner() {
             >
               User Guide
             </button>
+            <button
+              type="button"
+              onClick={() => setTab("troocoins")}
+              className={`px-6 py-2.5 rounded-full text-sm font-bold transition ${tab === "troocoins" ? "bg-[#E53945] text-white shadow-[0_8px_24px_rgba(229,57,69,0.35)]" : "text-white/65 hover:text-white hover:bg-white/[0.04]"}`}
+            >
+              TrooCoins
+            </button>
           </div>
         </div>
 
-        {tab === "about" ? <AboutContent /> : <GuideContent />}
+        {tab === "about" ? <AboutContent /> : tab === "troocoins" ? <TrooCoinsContent embedded /> : <GuideContent />}
       </div>
 
       <MobileBottomNav />

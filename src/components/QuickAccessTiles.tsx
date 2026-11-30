@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { LayoutGrid, ShoppingBag, Coins, Sparkles } from "lucide-react";
+import { LayoutGrid, ShoppingBag, Coins } from "lucide-react";
 
 function haptic() { try { (navigator as any).vibrate?.(10); } catch {} }
 
@@ -17,8 +17,7 @@ export const QUICK_TILES: Array<{
 }> = [
   { key: "categories", label: "Categories", accent: "#8B5CF6", icon: <LayoutGrid size={17} strokeWidth={2} /> },
   { key: "market", label: "Market", accent: "#F59E0B", icon: <ShoppingBag size={17} strokeWidth={2} />, href: "/merchandise" },
-  { key: "troocoins", label: "TrooCoins", accent: "#F5C518", icon: <Coins size={17} strokeWidth={2} />, href: "/troocoins" },
-  { key: "trooflix", label: "Trooflix", accent: "#E53945", icon: <Sparkles size={17} strokeWidth={2} />, href: "/guide?tab=about" },
+  { key: "troocoins", label: "TrooCoins", accent: "#F5C518", icon: <Coins size={17} strokeWidth={2} />, href: "/guide?tab=troocoins" },
 ];
 
 export default function QuickAccessTiles({
@@ -29,7 +28,7 @@ export default function QuickAccessTiles({
   onToggleCategories: () => void;
 }) {
   return (
-    <div className="grid grid-cols-4 gap-1 px-3">
+    <div className="grid grid-cols-3 gap-1 px-3">
       {QUICK_TILES.map((item, index) => {
         const active = item.key === "categories" && categoriesOpen;
         const inner = (
