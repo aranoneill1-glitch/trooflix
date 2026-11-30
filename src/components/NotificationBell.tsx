@@ -21,6 +21,16 @@ type Notification = {
   post_id?: number | null;
 };
 
+async function resolveProfileUsername(actorId: string): Promise<string | null> {
+  try {
+    const supabase = createClient();
+    const { data } = await supabase.from("profiles").select("username").eq("user_id", actorId).maybeSingle();
+    return (data as any)?.username || null;
+  } catch {
+    return null;
+  }
+}
+
 export default function NotificationBell({ hideTrigger = false }: { hideTrigger?: boolean }) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -299,7 +309,13 @@ export default function NotificationBell({ hideTrigger = false }: { hideTrigger?
                           }
                           return "/notifications";
                         })() as any}
-                        onClick={() => setIsOpen(false)}
+                        onClick={(e) => {
+                          setIsOpen(false);
+                          if (n.type === "follow" && n.actor_id) {
+                            e.preventDefault();
+                            resolveProfileUsername(n.actor_id).then((u) => router.push((u ? `/profile/${encodeURIComponent(u)}` : "/notifications") as any));
+                          }
+                        }}
                         className="flex items-start gap-4 px-4 py-4 border-b border-white/10 hover:bg-white/[0.03] transition-colors relative overflow-hidden cursor-pointer"
                       >
                         <div className="w-10 h-10 rounded-full bg-[#0a0303] flex items-center justify-center shrink-0 border border-white/10 overflow-hidden">

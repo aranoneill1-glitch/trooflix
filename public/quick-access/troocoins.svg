@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
   <defs>
     <radialGradient id="glow" cx="50%" cy="28%" r="85%">
-      <stop offset="0%" stop-color="#F5C518" stop-opacity="0.60"/>
-      <stop offset="45%" stop-color="#F5C518" stop-opacity="0.16"/>
+      <stop offset="0%" stop-color="#F5C518" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#F5C518" stop-opacity="0.14"/>
       <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
       <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.62"/>
     </radialGradient>
     <linearGradient id="sheen" x1="0%" y1="100%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
@@ -15,10 +15,22 @@
       <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.07"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
+    <radialGradient id="coin" cx="38%" cy="32%" r="75%">
+      <stop offset="0%" stop-color="#FFF0B8"/>
+      <stop offset="55%" stop-color="#F5C518"/>
+      <stop offset="100%" stop-color="#A87B06"/>
+    </radialGradient>
   </defs>
   <rect width="600" height="600" fill="#07070A"/>
   <rect width="600" height="600" fill="url(#glow)"/>
   <circle cx="470" cy="480" r="190" fill="#F5C518" opacity="0.10"/>
+  <g transform="translate(300 300)">
+    <circle cx="0" cy="58" r="120" fill="url(#coin)" opacity="0.85"/>
+    <circle cx="0" cy="0" r="120" fill="url(#coin)"/>
+    <circle cx="0" cy="0" r="120" fill="none" stroke="#FFF3C4" stroke-width="8" opacity="0.55"/>
+    <circle cx="0" cy="0" r="94" fill="none" stroke="#8A6508" stroke-width="5" opacity="0.5"/>
+    <text x="0" y="34" text-anchor="middle" font-size="120" font-weight="800" fill="#7A5A06" opacity="0.6" font-family="system-ui, -apple-system, sans-serif">$</text>
+  </g>
   <rect width="600" height="600" fill="url(#sheen)"/>
   <rect width="600" height="600" fill="url(#vignette)"/>
 </svg>

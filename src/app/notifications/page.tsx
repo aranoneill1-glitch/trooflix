@@ -10,6 +10,7 @@ import {
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import { getCachedUser } from "@/lib/cache";
+import { createClient } from "@/utils/supabase/client";
 
 type TabKey = "activity" | "money" | "market";
 
@@ -84,6 +85,16 @@ function getHref(n: Notification) {
   return "/notifications";
 }
 
+async function resolveProfileUsername(actorId: string): Promise<string | null> {
+  try {
+    const supabase = createClient();
+    const { data } = await supabase.from("profiles").select("username").eq("user_id", actorId).maybeSingle();
+    return (data as any)?.username || null;
+  } catch {
+    return null;
+  }
+}
+
 function timeAgo(dateString: string) {
   const d = new Date(dateString);
   const now = Date.now();
@@ -150,6 +161,33 @@ export default function NotificationsPage() {
     }
   };
 
+  const pushOn = pushStatus === "subscribed" || pushStatus === "granted";
+
+  const disablePush = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    try {
+      const user = await getCachedUser();
+      if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) await sub.unsubscribe().catch(() => {});
+      }
+      if (user) {
+        await fetch("/api/push/unsubscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: user.id }),
+        }).catch(() => {});
+      }
+    } finally {
+      setPushStatus("default");
+      setPushBusy(false);
+    }
+  };
+
+  const togglePush = () => { if (pushOn) disablePush(); else enablePush(); };
+
   const load = async () => {
     const user = await getCachedUser();
     if (!user) { setLoading(false); return; }
@@ -213,6 +251,12 @@ export default function NotificationsPage() {
 
   const openNotification = async (n: Notification) => {
     if (!n.is_read) markOneRead(n.id);
+    const t = (n.type || "").toLowerCase();
+    if (t === "follow" && n.actor_id) {
+      const username = await resolveProfileUsername(n.actor_id);
+      router.push((username ? `/profile/${encodeURIComponent(username)}` : "/notifications") as any);
+      return;
+    }
     router.push(getHref(n) as any);
   };
 
@@ -230,19 +274,14 @@ export default function NotificationsPage() {
             <p className="text-xs text-white/45">Everything important, in one place</p>
           </div>
           {pushStatus !== "checking" && pushStatus !== "unsupported" && (
-            pushStatus === "subscribed" || pushStatus === "granted" ? (
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 rounded-full shrink-0">
-                <BellRing size={14} /> On
-              </div>
-            ) : pushStatus === "denied" ? (
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-white/45 bg-white/5 border border-white/10 px-3 py-2 rounded-full shrink-0" title="Notifications blocked in browser settings">
-                <BellOff size={14} /> Blocked
-              </div>
-            ) : (
-              <button onClick={enablePush} disabled={pushBusy} className="flex items-center gap-1.5 text-[11px] font-bold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3 py-2 rounded-full shrink-0 transition disabled:opacity-60">
-                <BellRing size={14} /> {pushBusy ? "Enabling..." : "Turn on"}
-              </button>
-            )
+            <button
+              onClick={togglePush}
+              disabled={pushBusy}
+              aria-pressed={pushOn}
+              className={`flex items-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-full shrink-0 transition disabled:opacity-60 border ${pushOn ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/25 hover:bg-emerald-500/15" : "text-white bg-white/10 hover:bg-white/15 border-white/15"}`}
+            >
+              {pushOn ? <BellRing size={14} /> : <BellOff size={14} />} {pushBusy ? "…" : pushOn ? "On" : "Off"}
+            </button>
           )}
           {counts[activeTab].unread > 0 && (
             <button onClick={markAllRead} className="text-xs font-bold text-[#E53945] hover:text-[#ff5a64] transition px-3 py-2 rounded-full bg-[#E53945]/10 border border-[#E53945]/20">
@@ -313,7 +352,7 @@ export default function NotificationsPage() {
                         {n.sender_avatar ? <img src={n.sender_avatar} alt="" className="w-full h-full object-cover" /> : getIcon(n)}
                       </div>
                       {n.sender_avatar && (
-                        <span className="absolute -bottom-1 -right-1 z-10 w-[22px] h-[22px] rounded-full bg-[#09090B] border border-white/15 flex items-center justify-center shadow-[0_2px_6px_rgba(0,0,0,0.5)] [&_svg]:w-[12px] [&_svg]:h-[12px]">
+                        <span className="absolute -bottom-0.5 -right-0.5 z-10 flex items-center justify-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] [&_svg]:w-[15px] [&_svg]:h-[15px]">
                           {getIcon(n)}
                         </span>
                       )}
