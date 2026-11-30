@@ -3,7 +3,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShoppingBag, Trash2, User, Volume2, VolumeX } from "lucide-react";
+import { Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Trash2, User, Volume2, VolumeX } from "lucide-react";
+import QuickAccessTiles from "@/components/QuickAccessTiles";
+import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@/components/QuickAccessTour";
 import LikeButton from "@/components/LikeButton";
 import CommentSheet from "@/components/CommentSheet";
 import ReportModal from "@/components/ReportModal";
@@ -189,6 +191,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   const [activeType, setActiveType] = useState<MainType | null>(null);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const mediaRefs = useRef<Map<number, HTMLVideoElement | null>>(new Map());
   const registerMedia = React.useCallback((id: number, el: HTMLVideoElement | null) => {
     if (el) mediaRefs.current.set(id, el);
@@ -262,6 +265,20 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
     nodes.forEach(n => observer.observe(n));
     return () => observer.disconnect();
   }, [posts]);
+
+  // First-run intro: spotlight tour over the 4 quick-access tiles.
+  useEffect(() => {
+    let seen = false;
+    try { seen = localStorage.getItem(QUICK_TOUR_SEEN_KEY) === "1"; } catch {}
+    let t: ReturnType<typeof setTimeout> | null = null;
+    if (!seen) t = setTimeout(() => setTourOpen(true), 950);
+    const onReplay = () => setTourOpen(true);
+    window.addEventListener(QUICK_TOUR_REPLAY_EVENT, onReplay);
+    return () => {
+      if (t) clearTimeout(t);
+      window.removeEventListener(QUICK_TOUR_REPLAY_EVENT, onReplay);
+    };
+  }, []);
 
   useEffect(() => {
     fetch("/api/comment-counts", { cache: "no-store" })
@@ -368,54 +385,10 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
       {/* Quick access — below the fixed top bar */}
       <div className="pb-3 border-b border-white/[0.06]">
-        <div className="grid grid-cols-4 gap-2 px-3">
-          {[
-            {
-              key: "categories",
-              label: "Categories",
-              image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=600&auto=format&fit=crop",
-              onClick: () => { haptic(); setShowCategoryDropdown((v) => !v); },
-            },
-            {
-              key: "market",
-              label: "Market",
-              image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=600&auto=format&fit=crop",
-              href: "/merchandise",
-            },
-            {
-              key: "troocoins",
-              label: "TrooCoins",
-              image: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=600&auto=format&fit=crop",
-              href: "/troocoins",
-            },
-            {
-              key: "guide",
-              label: "Trooflix",
-              image: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=600&auto=format&fit=crop",
-              href: "/guide?tab=about",
-            },
-          ].map((item) => {
-            const inner = (
-              <div className="relative h-14 rounded-2xl overflow-hidden border border-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.35)]">
-                <img src={item.image} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                <div className="absolute inset-0 bg-black/55" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
-                <div className="relative h-full flex items-center justify-center px-2">
-                  <span className="block text-[11px] font-extrabold text-white leading-tight text-center drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] tracking-wide">{item.label}</span>
-                </div>
-              </div>
-            );
-            return item.href ? (
-              <Link key={item.key} href={item.href} className="block active:scale-[0.98] transition-transform">
-                {inner}
-              </Link>
-            ) : (
-              <button key={item.key} onClick={item.onClick} className="block w-full text-left active:scale-[0.98] transition-transform">
-                {inner}
-              </button>
-            );
-          })}
-        </div>
+        <QuickAccessTiles
+          categoriesOpen={showCategoryDropdown}
+          onToggleCategories={() => setShowCategoryDropdown((v) => !v)}
+        />
 
         {showCategoryDropdown && (
           <div className="mt-3 px-3">
@@ -580,6 +553,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
         </div>
       )}
       <ReportModal open={reportVideoId !== null} onClose={() => setReportVideoId(null)} contentType="post" contentId={reportVideoId ?? 0} />
+      <QuickAccessTour open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   );
 }

@@ -111,3 +111,31 @@ button {
 [data-app-theme="custom"] .border-white\/5 {
   border-color: var(--app-border) !important;
 }
+
+/* --- Quick access tiles (mobile home) --- */
+@keyframes qa-shimmer {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(320%); }
+}
+
+.qa-shimmer {
+  background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.14) 45%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.14) 55%, transparent 100%);
+  animation: qa-shimmer 1.5s ease-out 0.45s 1 both;
+}
+
+@keyframes qa-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+
+.qa-kenburns {
+  animation: qa-kenburns 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-shimmer,
+  .qa-kenburns {
+    animation: none !important;
+  }
+}

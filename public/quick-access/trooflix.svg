@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="28%" r="85%">
+      <stop offset="0%" stop-color="#E53945" stop-opacity="0.60"/>
+      <stop offset="45%" stop-color="#E53945" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#E53945" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
+      <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.65"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="#07070A"/>
+  <rect width="600" height="600" fill="url(#glow)"/>
+  <circle cx="470" cy="480" r="190" fill="#E53945" opacity="0.10"/>
+  <circle cx="300" cy="300" r="120" fill="url(#spot)"/>
+  <g fill="none" stroke="#E53945" stroke-width="10" opacity="0.35">
+    <path d="M300 180v240" stroke-linecap="round"/>
+    <path d="M180 300h240" stroke-linecap="round"/>
+  </g>
+  <circle cx="300" cy="300" r="46" fill="#E53945" opacity="0.30"/>
+  <rect width="600" height="600" fill="url(#sheen)"/>
+  <rect width="600" height="600" fill="url(#vignette)"/>
+</svg>
