@@ -139,3 +139,24 @@ button {
     animation: none !important;
   }
 }
+
+/* --- TROO hollow letters: outline glyph, image knocked through the middle --- */
+.troo-letter {
+  display: block;
+  font-size: 1.85rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.95);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .troo-letter { /* no-op, kept for clarity */ }
+}
