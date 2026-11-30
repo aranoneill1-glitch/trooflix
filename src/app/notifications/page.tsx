@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Bell, Heart, MessageCircle, UserPlus, Repeat2, Coins, Crown,
   ShoppingBag, Package, Truck, CheckCircle2, Trash2, ArrowLeft,
-  BadgeDollarSign, Sparkles, BellRing, BellOff
+  BadgeDollarSign, Sparkles
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
