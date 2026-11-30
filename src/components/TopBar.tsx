@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Mic, Plus, RefreshCw, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft } from "lucide-react";
+import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import UserMenu from "@/components/UserMenu";
 import { getCachedUser, getCachedVideos, getSyncCachedVideos, onVideosChange } from "@/lib/cache";
@@ -25,7 +25,6 @@ export default function TopBar({ onMenu }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isCreator, setIsCreator] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
@@ -51,11 +50,6 @@ export default function TopBar({ onMenu }: Props) {
 
   // Check if we are on the search page
   const isSearchPage = pathname === "/search";
-
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    window.location.reload();
-  };
 
   useEffect(() => {
     const openCreateMenu = async () => {
@@ -226,22 +220,13 @@ export default function TopBar({ onMenu }: Props) {
               <UserMenu />
             </div>
 
-            {/* CENTER: Trooflix logo */}
-            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[20px] md:text-[22px] font-[750] tracking-[-0.04em] leading-none text-white shrink-0" style={{ fontFamily: "inherit" }}>
-              Trooflix
+            {/* CENTER: logo (admin style) */}
+            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[20px] md:text-[22px] font-black tracking-tight leading-none shrink-0" style={{ fontFamily: "inherit" }}>
+              <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
             </Link>
 
             {/* RIGHT */}
             <div className="ml-auto flex items-center gap-0.5 md:gap-1 shrink-0">
-
-              <button
-                onClick={handleRefresh}
-                disabled={isRefreshing}
-                className={`w-9 h-9 rounded-full items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition disabled:opacity-50 ${!isSignedIn ? "hidden md:flex" : "flex"}`}
-                aria-label="Refresh App"
-              >
-                <RefreshCw size={18} className={isRefreshing ? "animate-spin" : ""} />
-              </button>
 
               <Link href="/merchandise" className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition" aria-label="Shop">
                 <ShoppingBag size={18} />

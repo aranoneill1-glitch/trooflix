@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, LogOut, Settings, CreditCard, LayoutDashboard, MessageCircle, ShoppingBag, Wallet, Palette } from "lucide-react";
+import { User, LogOut, Settings, CreditCard, LayoutDashboard, MessageCircle, ShoppingBag, Wallet, Palette, RefreshCw } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { motion, AnimatePresence } from "framer-motion";
@@ -100,7 +100,7 @@ export default function UserMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-3 w-56 bg-[#141419] border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden z-[300]"
+            className="absolute left-0 mt-3 w-56 bg-[#141419] border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden z-[300]"
           >
             <div className="p-4 border-b border-white/10">
               <p className="text-sm font-bold text-white truncate">{profile?.display_name || profile?.username}</p>
@@ -113,6 +113,16 @@ export default function UserMenu() {
             </div>
 
             <div className="p-2">
+              <button
+                onClick={() => { setIsOpen(false); window.location.reload(); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 transition text-sm text-white/80 hover:text-white"
+              >
+                <RefreshCw size={16} />
+                Refresh site
+              </button>
+
+              <div className="h-px bg-white/5 my-1" />
+
               <Link
                 href="/creator-dashboard/theme"
                 onClick={() => setIsOpen(false)}
