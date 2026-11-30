@@ -1231,7 +1231,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {controlsVisible && isActive && !isBuffering && !hasError && !immersive && (
+      {controlsVisible && isActive && !isBuffering && !hasError && (
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
           <div className="flex items-center gap-8 pointer-events-auto">
             <button
