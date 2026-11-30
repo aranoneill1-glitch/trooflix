@@ -697,6 +697,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   const [scrubTime, setScrubTime] = useState(0);
   const [scrubX, setScrubX] = useState(0);
   const wasPlayingRef = useRef(false);
+  const userPausedRef = useRef(false);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
   const [showPlayIcon, setShowPlayIcon] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
@@ -914,6 +915,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             try { current.currentTime = 0; } catch {}
           }
           autoplayFallbackMutedRef.current = false;
+          userPausedRef.current = false;
           current.muted = isMutedRef.current;
           setIsActive(true);
           if (shouldApplyInitial) applyInitialSeekIfNeeded();
@@ -1017,10 +1019,12 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
+      userPausedRef.current = false;
       v.play();
       setIsPlaying(true);
       showControlsTemporarily();
     } else {
+      userPausedRef.current = true;
       v.pause();
       setIsPlaying(false);
       setControlsVisible(true);
@@ -1156,7 +1160,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
           setIsBuffering(false);
           if (pendingInitialSeekRef.current) applyInitialSeekIfNeeded();
           const v = videoRef.current;
-          if (v && isActive && v.paused) v.play().catch(() => {});
+          if (v && isActive && v.paused && !userPausedRef.current) v.play().catch(() => {});
         }}
         onPlaying={() => {
           if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
@@ -1257,14 +1261,14 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {isActive && !isBuffering && !hasError && (!isPlaying || immersive) && (
+      {isActive && !hasError && (!isPlaying || immersive) && (
         <button
           onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
-          className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+118px)] lg:bottom-[128px] z-[270] w-11 h-11 rounded-full bg-black/45 backdrop-blur-sm border border-white/15 text-white flex items-center justify-center active:scale-95 transition"
+          className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+112px)] lg:bottom-[122px] z-[270] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform"
           aria-label={immersive ? "Exit full view" : "Full view"}
           title={immersive ? "Exit full view" : "Full view"}
         >
-          {immersive ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+          {immersive ? <Minimize2 size={24} strokeWidth={2} /> : <Maximize2 size={24} strokeWidth={2} />}
         </button>
       )}
 
