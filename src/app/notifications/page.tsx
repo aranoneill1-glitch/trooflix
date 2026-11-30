@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Bell, Heart, MessageCircle, UserPlus, Repeat2, Coins, Crown,
   ShoppingBag, Package, Truck, CheckCircle2, Trash2, ArrowLeft,
-  BadgeDollarSign, Sparkles
+  BadgeDollarSign, Sparkles, BellRing, BellOff
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -101,6 +101,54 @@ export default function NotificationsPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabKey>("activity");
   const [userId, setUserId] = useState<string | null>(null);
+  const [pushStatus, setPushStatus] = useState<"checking"|"unsupported"|"default"|"granted"|"denied"|"subscribed">("checking");
+  const [pushBusy, setPushBusy] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      if (typeof window === "undefined") return;
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) { setPushStatus("unsupported"); return; }
+      const perm = Notification.permission;
+      if (perm === "denied") { setPushStatus("denied"); return; }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub && perm === "granted") setPushStatus("subscribed");
+        else if (perm === "granted") setPushStatus("granted");
+        else setPushStatus("default");
+      } catch { setPushStatus("default"); }
+    })();
+  }, []);
+
+  const urlBase64ToUint8Array = (base64String: string) => {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  };
+
+  const enablePush = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    try {
+      const user = await getCachedUser();
+      if (!user) { setPushBusy(false); return; }
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") { setPushStatus(permission === "denied" ? "denied" : "default"); setPushBusy(false); return; }
+      const vapid = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      if (!vapid) { setPushStatus("granted"); setPushBusy(false); return; }
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapid) });
+      await fetch("/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription, userId: user.id }) });
+      setPushStatus("subscribed");
+    } catch (e) {
+      console.error("Push enable failed", e);
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   const load = async () => {
     const user = await getCachedUser();
@@ -181,6 +229,21 @@ export default function NotificationsPage() {
             <h1 className="text-2xl font-black tracking-tight">Alerts</h1>
             <p className="text-xs text-white/45">Everything important, in one place</p>
           </div>
+          {pushStatus !== "checking" && pushStatus !== "unsupported" && (
+            pushStatus === "subscribed" || pushStatus === "granted" ? (
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 rounded-full shrink-0">
+                <BellRing size={14} /> On
+              </div>
+            ) : pushStatus === "denied" ? (
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-white/45 bg-white/5 border border-white/10 px-3 py-2 rounded-full shrink-0" title="Notifications blocked in browser settings">
+                <BellOff size={14} /> Blocked
+              </div>
+            ) : (
+              <button onClick={enablePush} disabled={pushBusy} className="flex items-center gap-1.5 text-[11px] font-bold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3 py-2 rounded-full shrink-0 transition disabled:opacity-60">
+                <BellRing size={14} /> {pushBusy ? "Enabling..." : "Turn on"}
+              </button>
+            )
+          )}
           {counts[activeTab].unread > 0 && (
             <button onClick={markAllRead} className="text-xs font-bold text-[#E53945] hover:text-[#ff5a64] transition px-3 py-2 rounded-full bg-[#E53945]/10 border border-[#E53945]/20">
               Mark all read
