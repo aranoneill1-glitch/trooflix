@@ -23,17 +23,17 @@ import {
 } from "lucide-react";
 
 const ITEMS = [
-  { label: "Overview", path: "/admin", icon: LayoutDashboard, exact: true },
-  { label: "Videos", path: "/admin/videos", icon: Video },
-  { label: "Users", path: "/admin/users", icon: Users },
-  { label: "Sales", path: "/admin/sales", icon: ShoppingBag },
-  { label: "Reports", path: "/admin/reports", icon: Flag },
-  { label: "Podcasters", path: "/admin/podcasters", icon: Mic },
-  { label: "Coin Payouts", path: "/admin/coin-payouts", icon: Banknote },
-  { label: "Watch Time Payouts", path: "/admin/payouts", icon: Banknote },
-  { label: "Watch Time", path: "/admin/watch-time", icon: PlayCircle },
-  { label: "Applications", path: "/admin/applications", icon: Inbox },
-  { label: "Settings", path: "/admin/settings", icon: Settings },
+  { label: "Overview", path: "/admin", icon: LayoutDashboard, exact: true, color: "from-zinc-500 to-zinc-700" },
+  { label: "Videos", path: "/admin/videos", icon: Video, color: "from-red-500 to-rose-700" },
+  { label: "Users", path: "/admin/users", icon: Users, color: "from-blue-500 to-indigo-700" },
+  { label: "Sales", path: "/admin/sales", icon: ShoppingBag, color: "from-emerald-500 to-green-700" },
+  { label: "Reports", path: "/admin/reports", icon: Flag, color: "from-orange-500 to-amber-700" },
+  { label: "Podcasters", path: "/admin/podcasters", icon: Mic, color: "from-purple-500 to-fuchsia-700" },
+  { label: "Coin Payouts", path: "/admin/coin-payouts", icon: Banknote, color: "from-yellow-500 to-yellow-700" },
+  { label: "WT Payouts", path: "/admin/payouts", icon: Banknote, color: "from-lime-500 to-green-700" },
+  { label: "Watch Time", path: "/admin/watch-time", icon: PlayCircle, color: "from-cyan-500 to-sky-700" },
+  { label: "Applications", path: "/admin/applications", icon: Inbox, color: "from-pink-500 to-rose-700" },
+  { label: "Settings", path: "/admin/settings", icon: Settings, color: "from-slate-500 to-slate-700" },
 ];
 
 export default function AdminSidebar() {
@@ -88,10 +88,13 @@ export default function AdminSidebar() {
 
   const sidebarContent = (
     <>
-      <div className="px-6 py-6 border-b border-white/5 flex items-center justify-between">
-        <Link href="/admin" className="text-2xl font-black tracking-tight block">
-          <span className="text-white">TROO</span>
-          <span className="text-red-600">FLIX</span>
+      <div className="px-5 py-5 border-b border-white/5 flex items-center justify-between">
+        <Link href="/admin" className="block" onClick={() => setMobileOpen(false)}>
+          <div className="text-2xl font-black tracking-tight leading-none">
+            <span className="text-white">TROO</span>
+            <span className="text-red-600">FLIX</span>
+          </div>
+          <p className="text-[10px] tracking-[0.28em] text-white/35 font-semibold mt-1">ADMIN HOME</p>
         </Link>
         <button
           onClick={() => setMobileOpen(false)}
@@ -100,62 +103,70 @@ export default function AdminSidebar() {
         >
           <X size={22} />
         </button>
-        <p className="hidden md:block absolute text-[10px] tracking-[0.3em] text-white/40 font-semibold mt-8">
-          ADMIN
-        </p>
       </div>
 
-      <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
-        {ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = isActive(item);
-          return (
-            <Link
-              key={item.path}
-              href={item.path}
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                active
-                  ? "bg-white/5 text-white"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
+      <nav className="flex-1 px-4 py-5 overflow-y-auto">
+        <div className="grid grid-cols-3 gap-x-3 gap-y-5">
+          {ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item);
+            return (
+              <Link
+                key={item.path}
+                href={item.path}
+                onClick={() => setMobileOpen(false)}
+                className="flex flex-col items-center gap-1.5 group"
+              >
+                <div
+                  className={`relative w-[62px] h-[62px] rounded-[18px] bg-gradient-to-br ${item.color} flex items-center justify-center shadow-lg shadow-black/30 transition-transform duration-150 group-hover:scale-[1.04] group-active:scale-95 ${
+                    active ? "ring-2 ring-white/80 ring-offset-2 ring-offset-[#0a0a0c]" : ""
+                  }`}
+                >
+                  <Icon size={28} className="text-white drop-shadow-sm" strokeWidth={2.1} />
+                  {active && <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-white rounded-full border-2 border-[#0a0a0c]" />}
+                </div>
+                <span className={`text-[11px] leading-tight text-center font-medium max-w-[72px] ${active ? "text-white" : "text-white/75"}`}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 pt-5 border-t border-white/10">
+          <p className="text-[10px] tracking-[0.22em] text-white/30 font-bold mb-4 px-1">QUICK ACTIONS</p>
+          <div className="grid grid-cols-3 gap-x-3 gap-y-5">
+            <button
+              onClick={() => {
+                setWipeOpen(true);
+                setWipeResult("");
+                setWipeConfirm("");
+                setMobileOpen(false);
+              }}
+              className="flex flex-col items-center gap-1.5 group"
             >
-              <Icon size={18} className={active ? "text-red-500" : ""} />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
+              <div className="w-[62px] h-[62px] rounded-[18px] bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center shadow-lg shadow-black/30 transition-transform duration-150 group-hover:scale-[1.04] group-active:scale-95">
+                <Trash2 size={28} className="text-white" strokeWidth={2.1} />
+              </div>
+              <span className="text-[11px] leading-tight text-center font-medium text-red-300/90">Wipe Feed</span>
+            </button>
 
-      <div className="px-3 py-4 border-t border-white/5 space-y-1">
-        <button
-          onClick={() => {
-            setWipeOpen(true);
-            setWipeResult("");
-            setWipeConfirm("");
-            setMobileOpen(false);
-          }}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-500 hover:text-red-400 hover:bg-red-500/10 transition font-medium mb-2"
-        >
-          <Trash2 size={18} />
-          Wipe Feed
-        </button>
-        
-        <Link
-          href="/"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/60 hover:text-white hover:bg-white/5 transition"
-        >
-          <Home size={18} />
-          View Site
-        </Link>
-        <button
-          onClick={logout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/60 hover:text-white hover:bg-white/5 transition"
-        >
-          <LogOut size={18} />
-          Log Out
-        </button>
-      </div>
+            <Link href="/" onClick={() => setMobileOpen(false)} className="flex flex-col items-center gap-1.5 group">
+              <div className="w-[62px] h-[62px] rounded-[18px] bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-black/30 transition-transform duration-150 group-hover:scale-[1.04] group-active:scale-95">
+                <Home size={28} className="text-white" strokeWidth={2.1} />
+              </div>
+              <span className="text-[11px] leading-tight text-center font-medium text-white/75">View Site</span>
+            </Link>
+
+            <button onClick={logout} className="flex flex-col items-center gap-1.5 group">
+              <div className="w-[62px] h-[62px] rounded-[18px] bg-gradient-to-br from-zinc-600 to-zinc-800 flex items-center justify-center shadow-lg shadow-black/30 transition-transform duration-150 group-hover:scale-[1.04] group-active:scale-95">
+                <LogOut size={28} className="text-white" strokeWidth={2.1} />
+              </div>
+              <span className="text-[11px] leading-tight text-center font-medium text-white/75">Log Out</span>
+            </button>
+          </div>
+        </div>
+      </nav>
     </>
   );
 
@@ -181,7 +192,7 @@ export default function AdminSidebar() {
           onClick={() => setMobileOpen(false)}
         >
           <div
-            className="absolute top-0 left-0 h-full w-72 bg-[#0a0a0c] border-r border-white/5 flex flex-col"
+            className="absolute top-0 left-0 h-full w-[320px] max-w-[88vw] bg-[#0a0a0c] border-r border-white/5 flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent}
@@ -189,7 +200,7 @@ export default function AdminSidebar() {
         </div>
       )}
 
-      <aside className="hidden md:flex flex-col w-64 shrink-0 h-screen sticky top-0 bg-[#0a0a0c] border-r border-white/5 relative">
+      <aside className="hidden md:flex flex-col w-[300px] shrink-0 h-screen sticky top-0 bg-[#0a0a0c] border-r border-white/5 relative">
         {sidebarContent}
       </aside>
 
