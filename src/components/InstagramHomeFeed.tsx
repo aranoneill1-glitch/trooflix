@@ -373,27 +373,36 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
             {
               key: "categories",
               label: "Categories",
+              image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=600&auto=format&fit=crop",
               onClick: () => { haptic(); setShowCategoryDropdown((v) => !v); },
             },
             {
-              key: "marketplace",
-              label: "Marketplace",
+              key: "market",
+              label: "Market",
+              image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=600&auto=format&fit=crop",
               href: "/merchandise",
             },
             {
               key: "troocoins",
               label: "TrooCoins",
+              image: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=600&auto=format&fit=crop",
               href: "/troocoins",
             },
             {
               key: "guide",
               label: "Trooflix",
+              image: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=600&auto=format&fit=crop",
               href: "/guide?tab=about",
             },
           ].map((item) => {
             const inner = (
-              <div className="relative h-14 rounded-2xl overflow-hidden border border-white/10 bg-white/[0.05] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-center justify-center px-2">
-                <span className="block text-[11px] font-semibold text-white leading-tight text-center">{item.label}</span>
+              <div className="relative h-14 rounded-2xl overflow-hidden border border-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.35)]">
+                <img src={item.image} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                <div className="absolute inset-0 bg-black/55" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
+                <div className="relative h-full flex items-center justify-center px-2">
+                  <span className="block text-[11px] font-extrabold text-white leading-tight text-center drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] tracking-wide">{item.label}</span>
+                </div>
               </div>
             );
             return item.href ? (
