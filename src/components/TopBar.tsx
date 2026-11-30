@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft } from "lucide-react";
+import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Heart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import UserMenu from "@/components/UserMenu";
 import { getCachedUser, getCachedVideos, getSyncCachedVideos, onVideosChange } from "@/lib/cache";
@@ -206,7 +206,7 @@ export default function TopBar({ onMenu }: Props) {
           </>
         ) : (
           <>
-            {/* LEFT: menu + avatar */}
+            {/* LEFT: menu + add content */}
             <div className="flex items-center gap-2 shrink-0">
               {onMenu && (
                 <button
@@ -217,7 +217,14 @@ export default function TopBar({ onMenu }: Props) {
                   <Menu size={22} />
                 </button>
               )}
-              <UserMenu />
+              <button
+                type="button"
+                onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+                aria-label="Add content"
+              >
+                <Plus size={22} />
+              </button>
             </div>
 
             {/* CENTER: logo (admin style) */}
@@ -231,6 +238,12 @@ export default function TopBar({ onMenu }: Props) {
               <Link href="/merchandise" className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition" aria-label="Shop">
                 <ShoppingBag size={18} />
               </Link>
+
+              <Link href="/notifications" className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition" aria-label="Notifications">
+                <Heart size={19} />
+              </Link>
+
+              <UserMenu />
             </div>
           </>
         )}

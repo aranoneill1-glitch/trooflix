@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, LogOut, Settings, CreditCard, LayoutDashboard, MessageCircle, ShoppingBag, Wallet, Palette, RefreshCw, Sparkles } from "lucide-react";
+import { User, LogOut, Settings, CreditCard, LayoutDashboard, MessageCircle, ShoppingBag, Wallet, Palette, RefreshCw, Sparkles, ChevronDown } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { motion, AnimatePresence } from "framer-motion";
@@ -76,21 +76,13 @@ export default function UserMenu() {
 
   return (
     <div className="relative" ref={menuRef}>
-      <button 
+      <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 focus:outline-none"
+        className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition focus:outline-none"
+        aria-label="Open account menu"
+        aria-expanded={isOpen}
       >
-        {profile?.avatar_url ? (
-          <img 
-            src={profile.avatar_url} 
-            alt="Avatar" 
-            className="w-9 h-9 rounded-full object-cover border-2 border-transparent hover:border-white/30 transition-all"
-          />
-        ) : (
-          <div className="w-9 h-9 rounded-full overflow-hidden bg-white/10 flex items-center justify-center text-white/70 border-2 border-white/10 hover:border-white/30 transition-all">
-            <User size={18} />
-          </div>
-        )}
+        <ChevronDown size={20} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       <AnimatePresence>
@@ -102,7 +94,15 @@ export default function UserMenu() {
             transition={{ duration: 0.15 }}
             className="absolute left-0 mt-3 w-56 bg-[#141419] border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden z-[300]"
           >
-            <div className="p-4 border-b border-white/10">
+            <div className="p-4 border-b border-white/10 flex items-center gap-3">
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="Avatar" className="w-10 h-10 rounded-full object-cover shrink-0" />
+              ) : (
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-white/10 flex items-center justify-center text-white/70 shrink-0">
+                  <User size={18} />
+                </div>
+              )}
+              <div className="min-w-0">
               <p className="text-sm font-bold text-white truncate">{profile?.display_name || profile?.username}</p>
               <p className="text-xs text-white/50 truncate">@{profile?.username}</p>
               {isCreator && (
@@ -110,6 +110,7 @@ export default function UserMenu() {
                   Creator
                 </span>
               )}
+              </div>
             </div>
 
             <div className="p-2">
