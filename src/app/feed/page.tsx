@@ -1261,7 +1261,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {isActive && !hasError && (!isPlaying || immersive) && (
+      {isActive && !hasError && (
         <button
           onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
           className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+112px)] lg:bottom-[122px] z-[270] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform"
