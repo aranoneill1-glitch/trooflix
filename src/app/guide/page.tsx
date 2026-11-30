@@ -24,7 +24,6 @@ import {
   Mic,
   Palette,
   Play,
-  PlusCircle,
   Radio,
   Repeat2,
   Search,
@@ -529,43 +528,12 @@ function AboutContent() {
 function GuideContent() {
   return (
     <>
-      <section className="relative mb-12 overflow-hidden rounded-[36px] border border-white/10 bg-white/[0.03]">
-        <div className="absolute inset-0">
-          <img src="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?q=80&w=1600&auto=format&fit=crop" alt="" className="w-full h-full object-cover opacity-18" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/20 via-[#09090B]/60 to-[#09090B]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/70 via-transparent to-[#09090B]/70" />
-        </div>
-        <div className="relative text-center max-w-4xl mx-auto px-6 md:px-10 py-14 md:py-20">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 border border-red-500/20 text-[11px] font-bold uppercase tracking-[0.22em] text-red-300/90 mb-7 backdrop-blur-sm">
-            <BookOpen size={14} className="text-[#E53945]" /> User Guide
-          </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] mb-6">
-            Everything Trooflix can do.
-            <br />
-            <span className="bg-gradient-to-r from-white via-white to-red-300 bg-clip-text text-transparent">All in one simple guide.</span>
-          </h1>
-          <p className="text-base md:text-xl leading-relaxed text-white/72 font-medium max-w-3xl mx-auto">
-            New here? This guide walks you through every major feature — watching, creating, going live, messaging, themes, TrooCoins, subscriptions, marketplace, and more — so you can get the most out of Trooflix.
-          </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-8">
-            {SECTIONS.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="px-4 py-2 rounded-full bg-black/25 border border-white/10 text-sm font-semibold text-white/75 hover:text-white hover:bg-white/[0.09] backdrop-blur-sm transition"
-              >
-                {section.eyebrow}
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="relative grid grid-cols-1 md:grid-cols-3 gap-4 mb-14">
         {[
           { icon: Play, title: "For viewers", desc: "Discover videos, follow creators, join live streams, comment, reshare, and save favorites." },
-          { icon: PlusCircle, title: "For creators", desc: "Upload content, go live, sell products, build subscribers, and track performance." },
+          { icon: Camera, title: "For creators", desc: "Upload content, go live, sell products, build subscribers, and track performance." },
           { icon: Wallet, title: "For everyone", desc: "Use TrooBank and TrooCoins to tip, subscribe, buy, and support the creator economy." },
         ].map((card) => {
           const Icon = card.icon;
