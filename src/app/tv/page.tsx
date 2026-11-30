@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Play, Info, ChevronRight, X, Menu } from "lucide-react";
-import VideoPlayer from "@/components/VideoPlayer";
 
 type Video = {
   id: number;
@@ -36,7 +35,7 @@ const CATEGORIES: string[] = [
 export default function TVPage() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [selected, setSelected] = useState<Video | null>(null);
-  const [playing, setPlaying] = useState<Video | null>(null);
+  const playVideo = (v: Video) => { window.location.href = `/feed?reel=${v.id}&muted=0&playing=1`; };
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -78,7 +77,6 @@ export default function TVPage() {
   // D-pad navigation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (playing) return;
 
       // If detail modal is open, handle back
       if (selected) {
@@ -171,7 +169,7 @@ export default function TVPage() {
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playing, selected, menuOpen]);
+  }, [selected, menuOpen]);
 
   // Auto-focus first item
   useEffect(() => {
@@ -332,7 +330,7 @@ export default function TVPage() {
             <div className="flex gap-4">
               <button
                 data-tv-item
-                onClick={() => setPlaying(hero)}
+                onClick={() => playVideo(hero)}
                 className="flex items-center gap-3 bg-white text-black font-bold px-8 py-3 rounded text-lg"
               >
                 <Play size={22} fill="black" /> Play
@@ -357,7 +355,7 @@ export default function TVPage() {
             title={row.title}
             items={row.items}
             onSelect={setSelected}
-            onPlay={setPlaying}
+            onPlay={playVideo}
           />
         ))}
         {debugInfo && (
@@ -394,7 +392,7 @@ export default function TVPage() {
                   <button
                     data-tv-item
                     onClick={() => {
-                      setPlaying(selected);
+                      playVideo(selected);
                       setSelected(null);
                     }}
                     className="flex items-center gap-3 bg-white text-black font-bold px-8 py-3 rounded text-lg"
@@ -424,15 +422,7 @@ export default function TVPage() {
       )}
 
       {/* Players */}
-      {playing && (
-        <VideoPlayer
-          src={playing.videoUrl ?? playing.bitchuteUrl ?? ""}
-          title={playing.title}
-          videoId={playing.id}
-            textOverlays={playing?.textOverlays}
-          onClose={() => setPlaying(null)}
-        />
-      )}
+
     </main>
   );
 }

@@ -370,7 +370,7 @@ function SearchContent() {
                         {filteredVideos.map((video, i) => {
                           const short = isShortVideo(video);
                           const live = isLiveVideo(video);
-                          const href = short ? `/feed?reel=${video.id}` : `/podcast/${video.id}`;
+                          const href = `/feed?reel=${video.id}&muted=0&playing=1`;
                           const row = Math.floor(i / 3);
                           const col = i % 3;
                           const isPreview = (row % 2 === 0 ? col === 2 : col === 0) && Boolean(video.videoUrl);
@@ -439,7 +439,7 @@ function SearchContent() {
                       })
                       .map((video, i) => {
                         const short = isShortVideo(video);
-                        const href = short ? `/feed?reel=${video.id}` : `/podcast/${video.id}`;
+                        const href = `/feed?reel=${video.id}&muted=0&playing=1`;
                         const row = Math.floor(i / 3);
                         const col = i % 3;
                         const isPreview = (row % 2 === 0 ? col === 2 : col === 0) && Boolean(video.videoUrl);

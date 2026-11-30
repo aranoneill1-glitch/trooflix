@@ -6,7 +6,6 @@ import { Play, X } from "lucide-react";
 import SaveButton from "@/components/SaveButton";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import VideoPlayer from "@/components/VideoPlayer";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser } from "@/lib/cache";
 import { getCachedVideos, getCachedCreators } from "@/lib/cache";
@@ -32,7 +31,7 @@ export default function MyListPage() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [savedIds, setSavedIds] = useState<number[]>([]);
   const [selected, setSelected] = useState<Video | null>(null);
-  const [playing, setPlaying] = useState<Video | null>(null);
+  const playVideo = (v: Video) => { window.location.href = `/feed?reel=${v.id}&muted=0&playing=1`; };
   const [loading, setLoading] = useState(true);
   const [signedIn, setSignedIn] = useState(false);
 
@@ -184,7 +183,7 @@ export default function MyListPage() {
                 <div className="flex gap-3">
                   <button
                     onClick={() => {
-                      setPlaying(selected);
+                      playVideo(selected);
                       setSelected(null);
                     }}
                     className="flex items-center gap-2 bg-white text-black font-bold px-8 py-3 rounded hover:bg-white/80 transition"
@@ -210,15 +209,7 @@ export default function MyListPage() {
       )}
 
       {/* Players */}
-      {playing && (
-        <VideoPlayer
-          src={playing.videoUrl ?? playing.bitchuteUrl ?? ""}
-          title={playing.title}
-          videoId={playing.id}
-            textOverlays={playing?.textOverlays}
-          onClose={() => setPlaying(null)}
-        />
-      )}
+
     </main>
   );
 }

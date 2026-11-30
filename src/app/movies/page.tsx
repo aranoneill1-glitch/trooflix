@@ -6,7 +6,6 @@ import { Play, Info, ChevronLeft, ChevronRight, Plus, ThumbsUp, X } from "lucide
 import TopBar from "@/components/TopBar";
 import { useSearch } from "@/context/SearchContext";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import VideoPlayer from "@/components/VideoPlayer";
 import { getCachedVideos, getCachedCreators, getSyncCachedVideos } from "@/lib/cache";
 
 type Video = {
@@ -36,8 +35,8 @@ export default function MoviesPage() {
   });
   const { search } = useSearch();
   const [selected, setSelected] = useState<Video | null>(null);
-  const [playing, setPlaying] = useState<Video | null>(null);
   const [loaded, setLoaded] = useState(() => (typeof window !== "undefined" && Boolean(getSyncCachedVideos()?.length)));
+  const playVideo = (v: Video) => { window.location.href = `/feed?reel=${v.id}&muted=0&playing=1`; };
 
   useEffect(() => {
     getCachedVideos()
@@ -65,7 +64,7 @@ export default function MoviesPage() {
     <main className="min-h-screen bg-black text-white overflow-x-hidden pb-20 lg:pb-0">
       <TopBar />
 
-      {hero && <Hero video={hero} onPlay={() => setPlaying(hero)} onMore={() => setSelected(hero)} />}
+      {hero && <Hero video={hero} onPlay={() => playVideo(hero)} onMore={() => setSelected(hero)} />}
 
       <div className={`relative z-10 ${hero ? "-mt-24 md:-mt-32" : "pt-[calc(env(safe-area-inset-top)+5rem)]"} pb-24 space-y-8 md:space-y-12`}>
         {loaded && videos.length === 0 && (
@@ -74,23 +73,15 @@ export default function MoviesPage() {
           </div>
         )}
         {newReleases.length > 0 && (
-          <Row title="New Movies" items={newReleases} onSelect={setSelected} onPlay={setPlaying} />
+          <Row title="New Movies" items={newReleases} onSelect={setSelected} onPlay={playVideo} />
         )}
         {byCategory.map((row) => (
-          <Row key={row.title} title={row.title} items={row.items} onSelect={setSelected} onPlay={setPlaying} />
+          <Row key={row.title} title={row.title} items={row.items} onSelect={setSelected} onPlay={playVideo} />
         ))}
       </div>
 
-      {selected && <DetailModal item={selected} onClose={() => setSelected(null)} onPlay={(v) => { setSelected(null); setPlaying(v); }} />}
-      {playing && (
-        <VideoPlayer
-          src={playing.videoUrl ?? playing.bitchuteUrl ?? ""}
-          title={playing.title}
-          videoId={playing.id}
-            textOverlays={playing?.textOverlays}
-          onClose={() => setPlaying(null)}
-        />
-      )}
+      {selected && <DetailModal item={selected} onClose={() => setSelected(null)} onPlay={(v) => { setSelected(null); playVideo(v); }} />}
+
           <MobileBottomNav />
     </main>
   );
