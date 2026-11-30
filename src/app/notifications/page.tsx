@@ -270,18 +270,24 @@ export default function NotificationsPage() {
             <ArrowLeft size={18} />
           </button>
           <div className="flex-1">
-            <h1 className="text-2xl font-black tracking-tight">Alerts</h1>
+            <h1 className="text-2xl font-black tracking-tight">Notifications</h1>
             <p className="text-xs text-white/45">Everything important, in one place</p>
           </div>
           {pushStatus !== "checking" && pushStatus !== "unsupported" && (
-            <button
-              onClick={togglePush}
-              disabled={pushBusy}
-              aria-pressed={pushOn}
-              className={`flex items-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-full shrink-0 transition disabled:opacity-60 border ${pushOn ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/25 hover:bg-emerald-500/15" : "text-white bg-white/10 hover:bg-white/15 border-white/15"}`}
-            >
-              {pushOn ? <BellRing size={14} /> : <BellOff size={14} />} {pushBusy ? "…" : pushOn ? "On" : "Off"}
-            </button>
+            <label className="flex items-center gap-2 shrink-0 cursor-pointer select-none">
+              <span className="text-[11px] font-semibold text-white/55">Notifications</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={pushOn}
+                aria-label="Notifications"
+                onClick={togglePush}
+                disabled={pushBusy}
+                className={`relative w-11 h-6 rounded-full transition-colors duration-200 disabled:opacity-60 shrink-0 ${pushOn ? "bg-emerald-500" : "bg-white/15"}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-transform duration-200 ${pushOn ? "translate-x-5" : "translate-x-0"}`} />
+              </button>
+            </label>
           )}
           {counts[activeTab].unread > 0 && (
             <button onClick={markAllRead} className="text-xs font-bold text-[#E53945] hover:text-[#ff5a64] transition px-3 py-2 rounded-full bg-[#E53945]/10 border border-[#E53945]/20">
