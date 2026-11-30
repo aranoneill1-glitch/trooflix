@@ -220,17 +220,20 @@ export default function TopBar({ onMenu }: Props) {
               <button
                 type="button"
                 onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
                 aria-label="Add content"
               >
-                <Plus size={22} />
+                <Plus size={26} />
               </button>
             </div>
 
-            {/* CENTER: logo (admin style) */}
-            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[20px] md:text-[22px] font-black tracking-tight leading-none shrink-0" style={{ fontFamily: "inherit" }}>
-              <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
-            </Link>
+            {/* CENTER: logo (admin style) + account arrow right next to it */}
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 shrink-0">
+              <Link href="/" className="text-[20px] md:text-[22px] font-black tracking-tight leading-none shrink-0" style={{ fontFamily: "inherit" }}>
+                <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
+              </Link>
+              <UserMenu />
+            </div>
 
             {/* RIGHT */}
             <div className="ml-auto flex items-center gap-0.5 md:gap-1 shrink-0">
@@ -239,11 +242,9 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              <Link href="/notifications" className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition" aria-label="Notifications">
-                <Heart size={19} />
+              <Link href="/notifications" className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition" aria-label="Notifications">
+                <Heart size={23} />
               </Link>
-
-              <UserMenu />
             </div>
           </>
         )}

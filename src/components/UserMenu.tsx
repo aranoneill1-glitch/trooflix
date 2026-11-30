@@ -78,21 +78,22 @@ export default function UserMenu() {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition focus:outline-none"
+        className="inline-flex items-center justify-center text-white/70 hover:text-white transition focus:outline-none p-0.5"
         aria-label="Open account menu"
         aria-expanded={isOpen}
       >
-        <ChevronDown size={20} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown size={22} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       <AnimatePresence>
         {isOpen && (
+          <div className="absolute left-1/2 top-full mt-3 -translate-x-1/2 z-[300] w-56">
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-3 w-56 bg-[#1c1c1e]/90 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden z-[300]"
+            className="w-full bg-[#1c1c1e]/90 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden"
           >
             <div className="p-4 border-b border-white/10 flex items-center gap-3">
               {profile?.avatar_url ? (
@@ -155,6 +156,7 @@ export default function UserMenu() {
               </button>
             </div>
           </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
