@@ -1004,7 +1004,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
 
   const handleScreenClick = () => {
     if (immersive) {
-      onToggleImmersive?.();
+      showControlsTemporarily();
       return;
     }
     if (controlsVisible) {
@@ -1242,13 +1242,23 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               <RotateCcw size={34} strokeWidth={1.8} />
               <span className="absolute text-[10px] font-bold mt-[1px]">10</span>
             </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}
-              className="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
-              aria-label={isPlaying ? "Pause" : "Play"}
-            >
-              {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-1" fill="currentColor" />}
-            </button>
+            <div className="flex flex-col items-center gap-3">
+              <button
+                onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}
+                className="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
+                aria-label={isPlaying ? "Pause" : "Play"}
+              >
+                {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-1" fill="currentColor" />}
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
+                className="w-11 h-11 rounded-full bg-black/50 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform"
+                aria-label={immersive ? "Exit full screen" : "Full screen"}
+                title={immersive ? "Exit full screen" : "Full screen"}
+              >
+                {immersive ? <Minimize2 size={22} strokeWidth={2} /> : <Maximize2 size={22} strokeWidth={2} />}
+              </button>
+            </div>
             <button
               onClick={(e) => { e.stopPropagation(); skipBy(10); }}
               className="relative w-14 h-14 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
@@ -1259,17 +1269,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             </button>
           </div>
         </div>
-      )}
-
-      {isActive && !hasError && immersive && (
-        <button
-          onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
-          className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+22px)] z-[270] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform"
-          aria-label="Exit full view"
-          title="Exit full view"
-        >
-          <Minimize2 size={24} strokeWidth={2} />
-        </button>
       )}
 
       <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex items-end justify-between gap-3 pointer-events-none transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
@@ -1284,16 +1283,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             <span className="text-white/60 font-bold ml-1.5 hover:text-white">... more</span>
           )}
         </div>
-        {isActive && !hasError && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
-            className="shrink-0 pointer-events-auto text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform mb-0.5"
-            aria-label="Full view"
-            title="Full view"
-          >
-            <Maximize2 size={22} strokeWidth={2} />
-          </button>
-        )}
       </div>
 
       <div className={`absolute left-0 right-0 bottom-[74px] lg:bottom-[85px] z-[255] pointer-events-none px-0 lg:px-4 transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
