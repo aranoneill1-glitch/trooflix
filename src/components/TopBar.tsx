@@ -220,7 +220,7 @@ export default function TopBar({ onMenu }: Props) {
               <button
                 type="button"
                 onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition shrink-0"
                 aria-label="Add content"
               >
                 <Plus size={26} />
@@ -242,7 +242,7 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              <Link href="/notifications" className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition" aria-label="Notifications">
+              <Link href="/notifications" className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition" aria-label="Notifications">
                 <Heart size={23} />
               </Link>
             </div>

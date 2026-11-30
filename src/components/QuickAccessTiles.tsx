@@ -43,11 +43,11 @@ export default function QuickAccessTiles({
           >
             <span
               className="transition-colors duration-200"
-              style={{ color: active ? item.accent : "rgba(255,255,255,0.72)" }}
+              style={{ color: "#fff" }}
             >
               {item.icon}
             </span>
-            <span className={`text-[11px] font-semibold tracking-[0.01em] text-center leading-tight ${active ? "text-white" : "text-white/65"}`}>
+            <span className="text-[11px] font-semibold tracking-[0.01em] text-center leading-tight text-white">
               {item.label}
             </span>
             {/* Sliding accent indicator */}
