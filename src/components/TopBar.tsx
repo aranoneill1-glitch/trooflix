@@ -227,13 +227,13 @@ export default function TopBar({ onMenu }: Props) {
               </button>
             </div>
 
-            {/* CENTER: logo (admin style) + account arrow right next to it */}
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 shrink-0">
-              <Link href="/" className="text-[20px] md:text-[22px] font-black tracking-tight leading-none shrink-0" style={{ fontFamily: "inherit" }}>
-                <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
-              </Link>
+            {/* CENTER: logo perfectly centered; account arrow right next to it */}
+            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[20px] md:text-[22px] font-black tracking-tight leading-none shrink-0" style={{ fontFamily: "inherit" }}>
+              <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
+            </Link>
+            <span className="absolute left-1/2 top-1/2 -translate-y-1/2 translate-x-[calc(50%+46px)] md:translate-x-[calc(50%+50px)] flex items-center shrink-0">
               <UserMenu />
-            </div>
+            </span>
 
             {/* RIGHT */}
             <div className="ml-auto flex items-center gap-0.5 md:gap-1 shrink-0">
