@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Home, Search, Plus, Wallet, User } from "lucide-react";
+import { Home, Search, Plus, Bell, User } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
 import { createClient } from "@/utils/supabase/client";
 
@@ -125,9 +125,9 @@ export default function MobileBottomNav() {
           <span className="text-[11px] font-medium text-white/70">Create</span>
         </button>
 
-        <Link href="/wallet" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
-          <Wallet size={22} className={isActive("/wallet") ? "text-white" : "text-white/45"} />
-          <span className={`text-[11px] font-medium ${isActive("/wallet") ? "text-white" : "text-white/45"}`}>Wallet</span>
+        <Link href="/notifications" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
+          <Bell size={22} className={isActive("/notifications") ? "text-white" : "text-white/45"} />
+          <span className={`text-[11px] font-medium ${isActive("/notifications") ? "text-white" : "text-white/45"}`}>Alerts</span>
         </Link>
 
         <Link href={profileHref} className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
