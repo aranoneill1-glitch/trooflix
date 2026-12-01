@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import UserMenu from "@/components/UserMenu";
+import NotificationBell from "@/components/NotificationBell";
 
 
 import { getCachedUser, getCachedVideos, getSyncCachedVideos, onVideosChange } from "@/lib/cache";
@@ -241,9 +242,7 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              <Link href="/notifications" className="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition" aria-label="Alerts">
-                <Bell size={22} />
-              </Link>
+              <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>
               <UserMenu />
             </div>
           </>
