@@ -44,20 +44,22 @@ export default function TrooCoinStack({ animated = true, shadow = true, ...props
       height={460}
       role="img"
       aria-label="Stack of TrooCoins"
+      style={{ overflow: "visible" }}
       {...props}
     >
       <title>TrooCoin stack</title>
       {animated && (
       <style>{`
-        /* Coins drop in one by one and settle with a small bounce */
-        .${p}drop { animation: ${p}drop 0.9s both; }
+        /* Coins fall in from the top with gravity; each lands and stacks, with a natural bounce */
+        .${p}drop { animation: ${p}drop 1.1s both; }
         @keyframes ${p}drop {
-          0%   { transform: translateY(-150px); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 1, 0.7); }
-          8%   { opacity: 1; }
-          60%  { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1); }
-          76%  { transform: translateY(-9px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.7); }
-          88%  { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1); }
-          94%  { transform: translateY(-2px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.7); }
+          0%   { transform: translateY(-100vh); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.45); }
+          5%   { opacity: 1; }
+          50%  { transform: translateY(0); animation-timing-function: cubic-bezier(0.05, 0.5, 0.45, 1); }
+          64%  { transform: translateY(-11px); animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.45); }
+          78%  { transform: translateY(0); animation-timing-function: cubic-bezier(0.05, 0.5, 0.45, 1); }
+          87%  { transform: translateY(-3px); animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.45); }
+          96%  { transform: translateY(0); }
           100% { transform: translateY(0); }
         }
         /* Ground shadows fade in underneath */
