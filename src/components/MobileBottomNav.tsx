@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Home, Search, User, MessageCircle, ChevronDown } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
@@ -9,6 +9,7 @@ import { createClient } from "@/utils/supabase/client";
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const [isTVApp, setIsTVApp] = useState(false);
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -16,6 +17,7 @@ export default function MobileBottomNav() {
   const [hidden, setHidden] = useState(false);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
   const lastScrollY = useRef(0);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const handleOpen = () => setIsPlayerOpen(true);
@@ -107,8 +109,6 @@ export default function MobileBottomNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  if (isTVApp || isPlayerOpen) return null;
-
   const isActive = (path: string) => {
     if (path === "/") return pathname === "/";
     if (path === "/login") return pathname === "/login";
@@ -118,6 +118,61 @@ export default function MobileBottomNav() {
   const profileActive = pathname === "/creator-dashboard" || pathname.startsWith("/creator-dashboard/") || pathname.startsWith("/profile/");
 
   const isFeed = pathname === "/feed" || pathname.startsWith("/feed/");
+
+  // Instagram-style horizontal swipe between bottom tabs
+  useEffect(() => {
+    if (isTVApp || isPlayerOpen || isFeed) return;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [data-no-tab-swipe], [contenteditable='true']")) return;
+      swipeStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      const start = swipeStart.current;
+      swipeStart.current = null;
+      if (!start || e.changedTouches.length !== 1) return;
+
+      const dx = e.changedTouches[0].clientX - start.x;
+      const dy = e.changedTouches[0].clientY - start.y;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      // horizontal swipe only; ignore scrolls / taps / diagonal drags
+      if (absX < 70 || absY > 60 || absX < absY * 1.5) return;
+
+      const tabs = ["/", "/search", "/dashboard", "/messages", profileHref];
+      const currentIndex = (() => {
+        if (pathname === "/") return 0;
+        if (isActive("/search")) return 1;
+        if (isActive("/dashboard")) return 2;
+        if (isActive("/messages")) return 3;
+        if (profileActive || isActive(profileHref)) return 4;
+        return 0;
+      })();
+
+      // swipe left = next tab (home -> search -> dashboard -> messages -> profile)
+      // swipe right = previous tab
+      const nextIndex = dx < 0 ? currentIndex + 1 : currentIndex - 1;
+      const bounded = Math.max(0, Math.min(tabs.length - 1, nextIndex));
+      if (bounded !== currentIndex && tabs[bounded]) router.push(tabs[bounded]);
+    };
+
+    const onTouchCancel = () => { swipeStart.current = null; };
+
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchCancel, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchCancel);
+    };
+  }, [pathname, profileHref, profileActive, isTVApp, isPlayerOpen, isFeed, router]);
+
+  if (isTVApp || isPlayerOpen) return null;
   if (isFeed) return null;
 
   return (
