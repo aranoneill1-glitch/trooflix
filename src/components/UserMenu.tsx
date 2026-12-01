@@ -88,71 +88,35 @@ export default function UserMenu() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-3 w-56 bg-[#1c1c1e]/90 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden z-[300]"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+            className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+56px)] z-[310] border-b border-white/15 bg-[#0a0a0c]/90 px-3 py-3 shadow-[0_28px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl backdrop-saturate-150 sm:px-5"
           >
-            <div className="p-4 border-b border-white/10 flex items-center gap-3">
-              {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt="Avatar" className="w-10 h-10 rounded-full object-cover shrink-0" />
-              ) : (
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-white/10 flex items-center justify-center text-white/70 shrink-0">
-                  <User size={18} />
-                </div>
-              )}
-              <div className="min-w-0">
-              <p className="text-sm font-bold text-white truncate">{profile?.display_name || profile?.username}</p>
-              <p className="text-xs text-white/50 truncate">@{profile?.username}</p>
-              {isCreator && (
-                <span className="inline-block mt-2 text-[9px] font-bold text-blue-400 bg-blue-400/10 px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
-                  Creator
-                </span>
-              )}
-              </div>
-            </div>
-
-            <div className="p-2">
-              <button
-                onClick={() => { setIsOpen(false); window.location.reload(); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 transition text-sm text-white/80 hover:text-white"
-              >
-                <RefreshCw size={16} />
-                Refresh site
-              </button>
-
-              <div className="h-px bg-white/5 my-1" />
-
-              <Link
-                href="/guide"
-                onClick={() => setIsOpen(false)}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 transition text-sm text-white/80 hover:text-white"
-              >
-                <Sparkles size={16} />
-                Trooflix
-              </Link>
-
-              <div className="h-px bg-white/5 my-1" />
-
-              <Link
-                href="/creator-dashboard/theme"
-                onClick={() => setIsOpen(false)}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 transition text-sm text-white/80 hover:text-white"
-              >
-                <Palette size={16} />
-                App Theme
-              </Link>
-
-              <div className="h-px bg-white/5 my-1" />
-
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-red-500/10 transition text-sm text-red-500"
-              >
-                <LogOut size={16} />
-                Log Out
-              </button>
+            <div className="mx-auto grid max-w-5xl grid-cols-4 gap-2 sm:gap-3">
+              {[
+                { id: "profile", label: "Profile", icon: User, href: profileLink },
+                { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/creator-dashboard?studioTab=dashboard" },
+                { id: "bank", label: "TrooBank", icon: Wallet, href: "/wallet" },
+                { id: "chat", label: "TrooChat", icon: MessageCircle, href: "/messages" },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => setIsOpen(false)}
+                    className="group relative flex min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] px-2 py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.09] active:scale-[0.97]"
+                  >
+                    <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                    <span className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.12] to-white/[0.03] text-white shadow-[0_10px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] transition duration-200 group-hover:scale-105 group-hover:border-[#E53945]/35 group-hover:text-[#E53945]">
+                      <Icon size={21} strokeWidth={2} />
+                    </span>
+                    <span className="max-w-full truncate text-[11px] font-bold tracking-tight text-white/80 sm:text-xs">{item.label}</span>
+                  </Link>
+                );
+              })}
             </div>
           </motion.div>
         )}
