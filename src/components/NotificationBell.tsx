@@ -31,9 +31,14 @@ async function resolveProfileUsername(actorId: string): Promise<string | null> {
   }
 }
 
-export default function NotificationBell({ hideTrigger = false }: { hideTrigger?: boolean }) {
+export default function NotificationBell({ hideTrigger = false, open, onOpenChange }: { hideTrigger?: boolean; open?: boolean; onOpenChange?: (o: boolean) => void }) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = open ?? internalOpen;
+  const setIsOpen = (v: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof v === "function" ? (v as (prev: boolean) => boolean)(isOpen) : v;
+    if (onOpenChange) onOpenChange(next); else setInternalOpen(next);
+  };
   const [activeTab, setActiveTab] = useState<"unread" | "all" | "basket">("all");
   const [basketItems, setBasketItems] = useState<any[]>([]);
   const [checkoutLoading, setCheckoutLoading] = useState(false);

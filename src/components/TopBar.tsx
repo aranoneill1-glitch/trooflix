@@ -29,6 +29,7 @@ export default function TopBar({ onMenu }: Props) {
   const [isCreator, setIsCreator] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -240,7 +241,16 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>
+              <button
+                type="button"
+                onClick={() => setNotifOpen((o) => !o)}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition shrink-0"
+                aria-label="Toggle notifications"
+                aria-expanded={notifOpen}
+              >
+                <Heart size={22} />
+              </button>
+              <NotificationBell hideTrigger open={notifOpen} onOpenChange={setNotifOpen} />
 
               <UserMenu />
             </div>
