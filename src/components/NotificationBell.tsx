@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Bell, X, Trash2, CheckCircle2, Heart, MessageCircle, UserPlus, ShoppingBag, Plus, Minus, Settings, Repeat, Star, Radio } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser } from "@/lib/cache";
 
@@ -202,8 +203,8 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
       )}
 
       <AnimatePresence>
-        {isOpen && (
-          <motion.div 
+        {isOpen && typeof document !== "undefined" && createPortal(
+          <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
             className="fixed top-[calc(env(safe-area-inset-top)+56px)] left-0 right-0 bottom-0 z-[210] bg-[#0a0303] text-white flex flex-col overflow-hidden"
           >
@@ -381,7 +382,8 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
                 </div>
               )}
             </div>
-          </motion.div>
+          </motion.div>,
+          document.body
         )}
       </AnimatePresence>
     </>
