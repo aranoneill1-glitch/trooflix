@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Home, Search, Plus, Bell, User } from "lucide-react";
+import { Home, Search, Plus, User } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
 import { createClient } from "@/utils/supabase/client";
 
@@ -147,18 +147,6 @@ export default function MobileBottomNav() {
           </div>
           <span className="text-[11px] font-medium text-white/70">Create</span>
         </button>
-
-        <Link href="/notifications" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
-          <div className="relative">
-            <Bell size={22} className={isActive("/notifications") ? "text-white" : "text-white/45"} />
-            {unreadAlerts > 0 && (
-              <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 bg-[#E53945] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none border border-[#09090B]">
-                {unreadAlerts > 99 ? "99+" : unreadAlerts}
-              </span>
-            )}
-          </div>
-          <span className={`text-[11px] font-medium ${isActive("/notifications") ? "text-white" : "text-white/45"}`}>Alerts</span>
-        </Link>
 
         <Link href={profileHref} className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
           <div className={`w-[22px] h-[22px] rounded-full overflow-hidden border ${profileActive ? "border-white" : "border-white/30"} bg-white/10 flex items-center justify-center`}>
