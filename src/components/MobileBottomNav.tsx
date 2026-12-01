@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Home, Search, Plus, Heart, User } from "lucide-react";
+import { Home, Search, Plus, Bell, User } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
 import { createClient } from "@/utils/supabase/client";
 
@@ -122,41 +122,45 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      className={`lg:hidden fixed inset-x-8 bottom-[calc(env(safe-area-inset-bottom)+22px)] z-[250] transition-transform duration-300 ease-out`}
-      style={{ transform: hidden ? "translateY(calc(100% + 28px))" : "translateY(0)", WebkitTransform: hidden ? "translateY(calc(100% + 28px))" : "translateY(0)" }}
+      className={`lg:hidden fixed inset-x-0 bottom-0 z-[250] bg-[#09090B]/35 backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 ease-out`}
+      style={{ transform: hidden ? "translateY(100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(100%)" : "translateY(0)" }}
     >
-      <div className="flex items-center justify-around rounded-full bg-[#0a0a0c]/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/12 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.10)] px-3 py-2.5">
-        <Link href="/" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1">
-          <Home size={24} className={isActive("/") ? "text-white" : "text-white/45"} />
+      <div className="flex items-center justify-around px-2 pt-1 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+        <Link href="/" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
+          <Home size={22} className={isActive("/") ? "text-white" : "text-white/45"} />
+          <span className={`text-[11px] font-medium ${isActive("/") ? "text-white" : "text-white/45"}`}>Home</span>
         </Link>
 
-        <Link href="/search" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1">
-          <Search size={24} strokeWidth={1.7} className={isActive("/search") ? "text-white" : "text-white/45"} />
+        <Link href="/search" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
+          <Search size={22} strokeWidth={1.7} className={isActive("/search") ? "text-white" : "text-white/45"} />
+          <span className={`text-[11px] font-medium ${isActive("/search") ? "text-white" : "text-white/45"}`}>Search</span>
         </Link>
 
         <button
           type="button"
           onClick={() => document.dispatchEvent(new CustomEvent("open-create-menu"))}
-          className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1"
+          className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0"
           aria-label="Create"
         >
           <div className="w-7 h-7 rounded-full bg-white/[0.08] border border-white/15 flex items-center justify-center">
-            <Plus size={20} className="text-white" />
+            <Plus size={18} className="text-white" />
           </div>
+          <span className="text-[11px] font-medium text-white/70">Create</span>
         </button>
 
-        <Link href="/notifications" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1">
+        <Link href="/notifications" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
           <div className="relative">
-            <Heart size={24} className={isActive("/notifications") ? "text-white" : "text-white/45"} />
+            <Bell size={22} className={isActive("/notifications") ? "text-white" : "text-white/45"} />
             {unreadAlerts > 0 && (
               <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 bg-[#E53945] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none border border-[#09090B]">
                 {unreadAlerts > 99 ? "99+" : unreadAlerts}
               </span>
             )}
           </div>
+          <span className={`text-[11px] font-medium ${isActive("/notifications") ? "text-white" : "text-white/45"}`}>Alerts</span>
         </Link>
 
-        <Link href={profileHref} className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1">
+        <Link href={profileHref} className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
           <div className={`w-[22px] h-[22px] rounded-full overflow-hidden border ${profileActive ? "border-white" : "border-white/30"} bg-white/10 flex items-center justify-center`}>
             {avatarUrl ? (
               <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
@@ -164,6 +168,7 @@ export default function MobileBottomNav() {
               <User size={13} className={profileActive ? "text-white" : "text-white/55"} />
             )}
           </div>
+          <span className={`text-[11px] font-medium ${profileActive ? "text-white" : "text-white/45"}`}>Profile</span>
         </Link>
       </div>
     </nav>
