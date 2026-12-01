@@ -203,28 +203,28 @@ export default function TrooCoinStack({ animated = true, shadow = true, ...props
 
 
       {/* Main stack: 9 coins (bottom to top) */}
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0s" }}><g transform="translate(317 424)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.07s" }}><g transform="translate(325 398)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.07s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.14s" }}><g transform="translate(315 372)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.14s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.21s" }}><g transform="translate(324 346)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.21s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.28s" }}><g transform="translate(314 320)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.28s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.35s" }}><g transform="translate(325 294)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.35s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.42s" }}><g transform="translate(316 268)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.42s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.49s" }}><g transform="translate(323 242)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.49s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.56s" }}><g transform="translate(320 216)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.56s" }}><use href={`#src/components/TrooCoinStack.tsxcoinTop`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0s" }}><g transform="translate(317 424)"><g className={`${p}squash`} style={{ animationDelay: "0s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.07s" }}><g transform="translate(325 398)"><g className={`${p}squash`} style={{ animationDelay: "0.07s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.14s" }}><g transform="translate(315 372)"><g className={`${p}squash`} style={{ animationDelay: "0.14s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.21s" }}><g transform="translate(324 346)"><g className={`${p}squash`} style={{ animationDelay: "0.21s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.28s" }}><g transform="translate(314 320)"><g className={`${p}squash`} style={{ animationDelay: "0.28s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.35s" }}><g transform="translate(325 294)"><g className={`${p}squash`} style={{ animationDelay: "0.35s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.42s" }}><g transform="translate(316 268)"><g className={`${p}squash`} style={{ animationDelay: "0.42s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.49s" }}><g transform="translate(323 242)"><g className={`${p}squash`} style={{ animationDelay: "0.49s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.56s" }}><g transform="translate(320 216)"><g className={`${p}squash`} style={{ animationDelay: "0.56s" }}><use href={`#${p}coinTop`}/></g></g></g>
       <g transform="translate(320 216)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.4s" }}/></g></g>
 
       {/* Left stack: 4 coins, in front */}
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.18s" }}><g transform="translate(137 464)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.18s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.25s" }}><g transform="translate(145 438)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.25s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.32s" }}><g transform="translate(136 412)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.32s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.39s" }}><g transform="translate(140 386)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.39s" }}><use href={`#src/components/TrooCoinStack.tsxcoinTop`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.18s" }}><g transform="translate(137 464)"><g className={`${p}squash`} style={{ animationDelay: "0.18s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.25s" }}><g transform="translate(145 438)"><g className={`${p}squash`} style={{ animationDelay: "0.25s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.32s" }}><g transform="translate(136 412)"><g className={`${p}squash`} style={{ animationDelay: "0.32s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.39s" }}><g transform="translate(140 386)"><g className={`${p}squash`} style={{ animationDelay: "0.39s" }}><use href={`#${p}coinTop`}/></g></g></g>
       <g transform="translate(140 386)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "3s" }}/></g></g>
 
       {/* Right stack: 3 coins, in front */}
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.3s" }}><g transform="translate(504 454)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.3s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.37s" }}><g transform="translate(495 428)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.37s" }}><use href={`#src/components/TrooCoinStack.tsxcoin`}/></g></g></g>
-      <g className={`src/components/TrooCoinStack.tsxdrop`} style={{ animationDelay: "0.44s" }}><g transform="translate(500 402)"><g className={`src/components/TrooCoinStack.tsxsquash`} style={{ animationDelay: "0.44s" }}><use href={`#src/components/TrooCoinStack.tsxcoinTop`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.3s" }}><g transform="translate(504 454)"><g className={`${p}squash`} style={{ animationDelay: "0.3s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.37s" }}><g transform="translate(495 428)"><g className={`${p}squash`} style={{ animationDelay: "0.37s" }}><use href={`#${p}coin`}/></g></g></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.44s" }}><g transform="translate(500 402)"><g className={`${p}squash`} style={{ animationDelay: "0.44s" }}><use href={`#${p}coinTop`}/></g></g></g>
       <g transform="translate(500 402)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "3.8s" }}/></g></g>
     </svg>
   );

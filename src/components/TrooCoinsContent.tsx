@@ -70,7 +70,7 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
               <br />
               <span className="bg-gradient-to-r from-[#F5C451] via-[#FFE7A3] to-white bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(245,196,81,0.15)]">powers creators.</span>
             </h1>
-            <p className="text-base md:text-xl leading-relaxed text-white/75 font-medium max-w-3xl mx-auto mb-9">
+            <p className="text-base md:text-xl leading-relaxed text-white/75 font-medium mb-9">
               TrooCoins are Trooflix’s built-in digital coins — made to reward creators directly, instantly, and fairly. No other major platform does it like this. Your support doesn’t get lost in the algorithm. It goes to the people making the content you love.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
