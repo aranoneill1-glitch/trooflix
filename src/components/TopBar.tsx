@@ -240,15 +240,7 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new Event("toggle-notifications"))}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition shrink-0"
-                aria-label="Toggle notifications"
-              >
-                <Heart size={22} />
-              </button>
-              <NotificationBell hideTrigger />
+              <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>
 
               <UserMenu />
             </div>
