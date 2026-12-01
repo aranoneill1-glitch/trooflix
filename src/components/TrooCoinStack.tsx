@@ -3,21 +3,37 @@
 import { useId, type SVGProps } from "react";
 
 /**
- * TrooCoinStack: three stacks of gold TrooCoins (9, 4 and 3 coins).
+ * TrooCoinStack: three animated stacks of gold TrooCoins (9, 4 and 3 coins).
  *
- * - Transparent background: nothing is drawn behind the coins.
- * - Scales to any size (vector). Size it with width/height or className,
- *   e.g. <TrooCoinStack className="w-80 h-auto" />.
- * - Pass shadow={false} to remove the soft ground shadows as well.
- * - Gradient/filter ids are unique per instance, so it can be rendered
- *   several times on the same page without conflicts.
+ * Animation (pure CSS, no libraries):
+ *   1. The coins drop in one by one and settle with a small bounce.
+ *   2. A soft light band then sweeps across the top coin of each stack, on a loop.
+ *   It plays when the component mounts. To replay it (for example when it scrolls
+ *   into view), change the component's `key`.
+ *   Users with "reduce motion" turned on in their OS get the static artwork.
+ *
+ * Every coin is embossed with "TC".
+ *
+ * Props:
+ *   animated  (default true)  Set false for a still image.
+ *   shadow    (default true)  Set false to remove the soft ground shadows.
+ *   ...any SVG props such as className, width, height, style.
+ *
+ * The background is transparent. Size it with className, e.g.
+ *   <TrooCoinStack className="w-80 h-auto" />
+ * The coins fall in from the top edge of the SVG box, which clips them. Add
+ * className="overflow-visible" if you want them to fall in from above it.
+ * Gradient, filter and animation names are unique per instance, so it can be
+ * rendered several times on one page without conflicts.
  */
 export type TrooCoinStackProps = SVGProps<SVGSVGElement> & {
+  /** Play the drop-in and shine animation. Default: true */
+  animated?: boolean;
   /** Soft ground shadow under each stack. Default: true */
   shadow?: boolean;
 };
 
-export default function TrooCoinStack({ shadow = true, ...props }: TrooCoinStackProps) {
+export default function TrooCoinStack({ animated = true, shadow = true, ...props }: TrooCoinStackProps) {
   const p = `tcs${useId().replace(/[^a-zA-Z0-9]/g, "")}-`;
 
   return (
@@ -31,6 +47,36 @@ export default function TrooCoinStack({ shadow = true, ...props }: TrooCoinStack
       {...props}
     >
       <title>TrooCoin stack</title>
+      {animated && (
+      <style>{`
+        /* Coins drop in one by one and settle with a small bounce */
+        .${p}drop { animation: ${p}drop 0.9s both; }
+        @keyframes ${p}drop {
+          0%   { transform: translateY(-150px); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 1, 0.7); }
+          8%   { opacity: 1; }
+          60%  { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1); }
+          76%  { transform: translateY(-9px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.7); }
+          88%  { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1); }
+          94%  { transform: translateY(-2px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.7); }
+          100% { transform: translateY(0); }
+        }
+        /* Ground shadows fade in underneath */
+        .${p}fade { animation: ${p}fade 0.8s ease-out both; }
+        @keyframes ${p}fade { from { opacity: 0; } }
+        /* A soft light band sweeps across each top coin, then pauses */
+        .${p}shine { animation: ${p}shine 5s linear infinite both; }
+        @keyframes ${p}shine {
+          0%   { transform: translateX(-190px) skewX(-25deg); opacity: 0; }
+          8%   { opacity: 1; }
+          26%  { transform: translateX(190px) skewX(-25deg); opacity: 1; }
+          30%  { opacity: 0; }
+          100% { transform: translateX(190px) skewX(-25deg); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .${p}drop, .${p}fade, .${p}shine { animation: none; }
+        }
+      `}</style>
+    )}
       <defs>
         {/* Cylinder edge: dark amber ends, bright specular band on the left third */}
         <linearGradient id={`${p}edge`} x1="0" y1="0" x2="1" y2="0">
@@ -62,7 +108,7 @@ export default function TrooCoinStack({ shadow = true, ...props }: TrooCoinStack
           <stop offset="1" stopColor="#C98300"/>
         </radialGradient>
 
-        {/* Lettering + gloss */}
+        {/* Lettering + gloss + moving shine */}
         <linearGradient id={`${p}letters`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFFCD6"/>
           <stop offset="0.4" stopColor="#FFE568"/>
@@ -71,6 +117,11 @@ export default function TrooCoinStack({ shadow = true, ...props }: TrooCoinStack
         </linearGradient>
         <linearGradient id={`${p}gloss`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.65"/>
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0"/>
+        </linearGradient>
+        <linearGradient id={`${p}shineGrad`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0"/>
+          <stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.6"/>
           <stop offset="1" stopColor="#FFFFFF" stopOpacity="0"/>
         </linearGradient>
 
@@ -84,7 +135,6 @@ export default function TrooCoinStack({ shadow = true, ...props }: TrooCoinStack
         <filter id={`${p}ao`} x="-10%" y="-40%" width="120%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
         <filter id={`${p}blur1`} x="-15%" y="-50%" width="130%" height="200%"><feGaussianBlur stdDeviation="1"/></filter>
         <filter id={`${p}blur2`} x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2"/></filter>
-        <filter id={`${p}blur3`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
         <filter id={`${p}shadow`} x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
 
         {/* "TC" letterforms, centred on the origin and squashed to the coin's viewing angle */}
@@ -93,7 +143,7 @@ export default function TrooCoinStack({ shadow = true, ...props }: TrooCoinStack
           <path d="M371.5 206.5 A70 70 0 1 0 371.5 305.5 L347.5 281.5 A36 36 0 1 1 347.5 230.5 Z"/>
         </g>
 
-        {/* One coin, origin = centre of its top face */}
+        {/* One coin, origin = centre of its top face. Embossed "TC". */}
         <g id={`${p}coin`}>
           {/* contact shadow cast onto whatever sits below */}
           <path d="M-130 26 A130 55 0 0 0 130 26" fill="none" stroke="#2E1700" strokeOpacity="0.5"
@@ -109,66 +159,60 @@ export default function TrooCoinStack({ shadow = true, ...props }: TrooCoinStack
           <ellipse rx="117" ry="49.5" fill={`url(#${p}face)`}/>
           <ellipse rx="110" ry="46.5" fill="none" stroke="#7A4A00" strokeOpacity="0.35" strokeWidth="1.2"/>
           <ellipse rx="108.5" ry="45.9" fill="none" stroke="#FFEFA0" strokeOpacity="0.55" strokeWidth="1"/>
-        </g>
-
-        {/* The coin on top of a stack: adds embossed TC, gloss and a rim highlight */}
-        <g id={`${p}coinTop`}>
-          <use href={`#${p}coin`}/>
+          {/* embossed TC on EVERY coin */}
           <use href={`#${p}tc`} fill="#3E2200" opacity="0.5" transform="translate(0 7)" filter={`url(#${p}blur2)`}/>
           <use href={`#${p}tc`} fill="#9A5A00" transform="translate(0 4)"/>
           <use href={`#${p}tc`} fill="#B66E00" transform="translate(0 3)"/>
           <use href={`#${p}tc`} fill="#D18700" transform="translate(0 2)"/>
           <use href={`#${p}tc`} fill="#FFF7C8" opacity="0.9" transform="translate(0 -0.8)"/>
           <use href={`#${p}tc`} fill={`url(#${p}letters)`}/>
+        </g>
+
+        {/* The coin on top of a stack: adds gloss and a rim highlight (TC comes from the coin itself) */}
+        <g id={`${p}coinTop`}>
+          <use href={`#${p}coin`}/>
           <g clipPath={`url(#${p}faceClip)`}>
             <ellipse cx="-34" cy="-36" rx="150" ry="36" transform="rotate(-6 -34 -36)" fill={`url(#${p}gloss)`} opacity="0.5"/>
           </g>
           <path d="M-120.8 -18.5 A128.5 54 0 0 1 -44 -50.7" fill="none" stroke="#FFFFFF" strokeOpacity="0.85"
                 strokeWidth="2.2" strokeLinecap="round" filter={`url(#${p}blur1)`}/>
         </g>
-
-        <g id={`${p}spark`}>
-          <path d="M0 -24 Q3 -3 24 0 Q3 3 0 24 Q-3 3 -24 0 Q-3 -3 0 -24Z" fill="#FFF" opacity="0.65" filter={`url(#${p}blur3)`}/>
-          <path d="M0 -22 Q2.5 -2.5 22 0 Q2.5 2.5 0 22 Q-2.5 2.5 -22 0 Q-2.5 -2.5 0 -22Z" fill="#FFFFFF"/>
-        </g>
       </defs>
 
       {/* Ground shadows */}
       {shadow && (
         <>
-        <ellipse cx="320" cy="458" rx="165" ry="60" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
-        <ellipse cx="140" cy="496" rx="160" ry="58" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
-        <ellipse cx="500" cy="486" rx="160" ry="58" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
+        <ellipse className={`${p}fade`} cx="320" cy="458" rx="165" ry="60" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
+        <ellipse className={`${p}fade`} cx="140" cy="496" rx="160" ry="58" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
+        <ellipse className={`${p}fade`} cx="500" cy="486" rx="160" ry="58" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
         </>
       )}
 
 
       {/* Main stack: 9 coins (bottom to top) */}
-      <use href={`#${p}coin`} transform="translate(317 424)"/>
-      <use href={`#${p}coin`} transform="translate(325 398)"/>
-      <use href={`#${p}coin`} transform="translate(315 372)"/>
-      <use href={`#${p}coin`} transform="translate(324 346)"/>
-      <use href={`#${p}coin`} transform="translate(314 320)"/>
-      <use href={`#${p}coin`} transform="translate(325 294)"/>
-      <use href={`#${p}coin`} transform="translate(316 268)"/>
-      <use href={`#${p}coin`} transform="translate(323 242)"/>
-      <use href={`#${p}coinTop`} transform="translate(320 216)"/>
+      <g className={`${p}drop`} style={{ animationDelay: "0s" }}><use href={`#${p}coin`} transform="translate(317 424)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.1s" }}><use href={`#${p}coin`} transform="translate(325 398)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.2s" }}><use href={`#${p}coin`} transform="translate(315 372)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.3s" }}><use href={`#${p}coin`} transform="translate(324 346)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.4s" }}><use href={`#${p}coin`} transform="translate(314 320)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.5s" }}><use href={`#${p}coin`} transform="translate(325 294)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.6s" }}><use href={`#${p}coin`} transform="translate(316 268)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.7s" }}><use href={`#${p}coin`} transform="translate(323 242)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.8s" }}><use href={`#${p}coinTop`} transform="translate(320 216)"/></g>
+      <g transform="translate(320 216)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.2s" }}/></g></g>
 
       {/* Left stack: 4 coins, in front */}
-      <use href={`#${p}coin`} transform="translate(137 464)"/>
-      <use href={`#${p}coin`} transform="translate(145 438)"/>
-      <use href={`#${p}coin`} transform="translate(136 412)"/>
-      <use href={`#${p}coinTop`} transform="translate(140 386)"/>
+      <g className={`${p}drop`} style={{ animationDelay: "0.35s" }}><use href={`#${p}coin`} transform="translate(137 464)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.45s" }}><use href={`#${p}coin`} transform="translate(145 438)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.55s" }}><use href={`#${p}coin`} transform="translate(136 412)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.65s" }}><use href={`#${p}coinTop`} transform="translate(140 386)"/></g>
+      <g transform="translate(140 386)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "3s" }}/></g></g>
 
       {/* Right stack: 3 coins, in front */}
-      <use href={`#${p}coin`} transform="translate(504 454)"/>
-      <use href={`#${p}coin`} transform="translate(495 428)"/>
-      <use href={`#${p}coinTop`} transform="translate(500 402)"/>
-
-      {/* Sparkles */}
-      <use href={`#${p}spark`} transform="translate(428 150)"/>
-      <use href={`#${p}spark`} transform="translate(212 196) scale(0.6)"/>
-      <use href={`#${p}spark`} transform="translate(556 352) scale(0.7)"/>
+      <g className={`${p}drop`} style={{ animationDelay: "0.5s" }}><use href={`#${p}coin`} transform="translate(504 454)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.6s" }}><use href={`#${p}coin`} transform="translate(495 428)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.7s" }}><use href={`#${p}coinTop`} transform="translate(500 402)"/></g>
+      <g transform="translate(500 402)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "3.8s" }}/></g></g>
     </svg>
   );
 }
