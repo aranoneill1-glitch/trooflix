@@ -122,10 +122,10 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      className={`lg:hidden fixed inset-x-0 bottom-0 z-[250] bg-[#09090B]/35 backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 ease-out`}
-      style={{ transform: hidden ? "translateY(100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(100%)" : "translateY(0)" }}
+      className={`lg:hidden fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-[250] transition-transform duration-300 ease-out`}
+      style={{ transform: hidden ? "translateY(calc(100% + 28px))" : "translateY(0)", WebkitTransform: hidden ? "translateY(calc(100% + 28px))" : "translateY(0)" }}
     >
-      <div className="flex items-center justify-around px-2 pt-1 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div className="flex items-center justify-around rounded-full bg-[#0a0a0c]/85 backdrop-blur-2xl backdrop-saturate-150 border border-white/12 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.10)] px-3 py-2.5">
         <Link href="/" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
           <Home size={22} className={isActive("/") ? "text-white" : "text-white/45"} />
         </Link>
