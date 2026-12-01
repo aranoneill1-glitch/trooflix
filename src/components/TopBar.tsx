@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import UserMenu from "@/components/UserMenu";
 import NotificationBell from "@/components/NotificationBell";
 
 
@@ -201,11 +200,7 @@ export default function TopBar({ onMenu }: Props) {
                 )}
               </div>
             </form>
-            <div className="flex items-center gap-0.5 md:gap-1 shrink-0">
-              <div className="flex items-center gap-2">
-                <UserMenu />
-              </div>
-            </div>
+            <div className="flex items-center gap-0.5 md:gap-1 shrink-0" />
           </>
         ) : (
           <>
@@ -245,7 +240,6 @@ export default function TopBar({ onMenu }: Props) {
               </Link>
 
               {isSignedIn && <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>}
-              <UserMenu />
             </div>
           </>
         )}

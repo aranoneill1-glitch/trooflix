@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Home, Search, Plus, User, MessageCircle } from "lucide-react";
+import { Home, Search, User, MessageCircle, ChevronDown } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
 import { createClient } from "@/utils/supabase/client";
 
@@ -136,17 +136,16 @@ export default function MobileBottomNav() {
           <span className={`text-[11px] font-medium ${isActive("/search") ? "text-white" : "text-white/45"}`}>Search</span>
         </Link>
 
-        <button
-          type="button"
-          onClick={() => document.dispatchEvent(new CustomEvent("open-create-menu"))}
+        <Link
+          href="/dashboard"
           className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0"
-          aria-label="Create"
+          aria-label="Open dashboard page"
         >
-          <div className="w-7 h-7 rounded-full bg-white/[0.08] border border-white/15 flex items-center justify-center">
-            <Plus size={18} className="text-white" />
+          <div className={`w-7 h-7 rounded-full bg-white/[0.08] border flex items-center justify-center ${isActive("/dashboard") ? "border-white/30" : "border-white/15"}`}>
+            <ChevronDown size={18} className={isActive("/dashboard") ? "text-white" : "text-white/70"} />
           </div>
-          <span className="text-[11px] font-medium text-white/70">Create</span>
-        </button>
+          <span className={`text-[11px] font-medium ${isActive("/dashboard") ? "text-white" : "text-white/70"}`}>Dashboard</span>
+        </Link>
 
         <Link href="/messages" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0" aria-label="Messages">
           <MessageCircle size={22} strokeWidth={1.7} className={isActive("/messages") ? "text-white" : "text-white/45"} />
