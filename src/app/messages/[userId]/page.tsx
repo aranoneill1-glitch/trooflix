@@ -457,11 +457,11 @@ export default function ThreadPage() {
       )}
       <div className="relative z-10 flex flex-col h-full overflow-hidden">
       <TopBar />
-      <div className={`flex-shrink-0 border-b border-white/5 px-3 pt-8 md:px-6 ${profileBackdrop ? "bg-black/20" : "bg-black"}`}>
+      <div className={`flex-shrink-0 border-b border-white/5 px-3 pt-8 md:px-6 ${profileBackdrop ? "bg-black/20" : "bg-[#09090B]"}`}>
         <div className="mx-auto w-full max-w-5xl"><StudioWidgets active="chat" className="mb-2" /></div>
       </div>
       {/* Header — white bar */}
-      <header className={`flex-shrink-0 border-b border-white/10 ${profileBackdrop ? "bg-black/20" : "bg-black"}`}>
+      <header className={`flex-shrink-0 border-b border-white/10 ${profileBackdrop ? "bg-black/20" : "bg-[#09090B]"}`}>
         <div className="flex items-center gap-3 px-3 py-2.5 md:px-6">
           <button
             onClick={() => router.push("/messages")}
@@ -538,7 +538,7 @@ export default function ThreadPage() {
       </header>
 
       {/* Messages */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 md:px-6">
+      <div className={`flex-1 min-h-0 overflow-y-auto px-4 md:px-6 ${profileBackdrop ? "bg-black/25" : "bg-transparent"}`}>
         <div className="max-w-2xl w-full mx-auto">
           {loading && (
             <p className="text-white/40 text-center py-12">Loading…</p>
