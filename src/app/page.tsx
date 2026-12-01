@@ -331,7 +331,7 @@ export default function Home() {
     }
   };
 
-  // Home feed uses the built-in Clouds theme for everyone; no per-user theme visible
+  // Home feed uses the built-in Stars theme for everyone; only the top half of the source image is shown
   const themeBgStyle = null;
 
   return (
@@ -341,10 +341,10 @@ export default function Home() {
         aria-hidden
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
-          backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url("https://images.unsplash.com/photo-1499346030926-9a72daac6c63?q=80&w=1600&auto=format&fit=crop")`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
+          backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url("https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?q=80&w=1600&auto=format&fit=crop")`,
+          backgroundSize: "auto, 100% 200%",
+          backgroundPosition: "center top, center top",
+          backgroundRepeat: "no-repeat, no-repeat",
         }}
       />
       
