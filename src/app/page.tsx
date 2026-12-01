@@ -331,7 +331,7 @@ export default function Home() {
     }
   };
 
-  // Home feed uses the built-in Stars theme for everyone; only the top half of the source image is shown
+  // Home feed uses the built-in Sunset theme for everyone
   const themeBgStyle = null;
 
   return (
@@ -341,8 +341,8 @@ export default function Home() {
         aria-hidden
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
-          backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url("https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?q=80&w=1600&auto=format&fit=crop")`,
-          backgroundSize: "auto, 100% 200%",
+          backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url("https://images.unsplash.com/photo-1472120435266-53107fd0c44a?q=80&w=1600&auto=format&fit=crop")`,
+          backgroundSize: "auto, cover",
           backgroundPosition: "center top, center top",
           backgroundRepeat: "no-repeat, no-repeat",
         }}
