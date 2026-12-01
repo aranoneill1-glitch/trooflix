@@ -57,13 +57,13 @@ const STEPS = [
 
 export default function TrooCoinsContent({ embedded = false }: { embedded?: boolean }) {
   return (
-    <div className={`relative max-w-6xl mx-auto px-4 pb-10 ${embedded ? "pt-2" : "pt-[calc(env(safe-area-inset-top)+5.5rem)]"}`}>
+    <div className={`relative max-w-6xl mx-auto px-4 pb-10 ${embedded ? "pt-1" : "pt-[calc(env(safe-area-inset-top)+5.5rem)]"}`}>
 
         {/* Hero */}
         <section className="relative mb-14 overflow-hidden">
-          <div className="relative px-6 md:px-12 py-6 md:py-10 text-center max-w-4xl mx-auto">
-            <div className="flex justify-center mb-4">
-              <TrooCoinStack className="w-80 h-auto" />
+          <div className="relative px-6 md:px-12 py-2 md:py-4 text-center max-w-4xl mx-auto">
+            <div className="flex justify-center mb-1">
+              <TrooCoinStack className="w-32 h-auto" />
             </div>
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight leading-[0.95] mb-5">
               The currency that
