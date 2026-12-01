@@ -241,7 +241,9 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              
+              <Link href="/notifications" className="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition" aria-label="Alerts">
+                <Bell size={22} />
+              </Link>
               <UserMenu />
             </div>
           </>
