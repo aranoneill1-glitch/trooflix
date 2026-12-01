@@ -195,7 +195,7 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
   return (
     <>
       {!hideTrigger && (
-        <button onClick={() => setIsOpen(v => !v)} className="relative p-2 text-white/70 hover:text-white transition" aria-label="Toggle notifications" aria-expanded={isOpen}>
+        <button onClick={() => { setIsOpen(false); router.push("/notifications"); }} className="relative p-2 text-white/70 hover:text-white transition" aria-label="Notifications">
           <Heart size={22} />
           {unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[#E53945] text-white text-[10px] font-bold rounded-full flex items-center justify-center border border-[#09090B] leading-none">
