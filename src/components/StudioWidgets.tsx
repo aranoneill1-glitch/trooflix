@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { Lock, LogOut } from "lucide-react";
 
 function DashboardHeartIcon({ size = 24, className, style }: { size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }) {
   return (
@@ -50,18 +50,25 @@ export default function StudioWidgets({
   dashboardLocked = false,
   className = "mb-6",
   compact = false,
+  replaceChatWithLogout = false,
+  onLogout,
 }: {
   active: "profile" | "dashboard" | "mytrooflix" | "bank";
   onViewChange?: (section: "profile" | "dashboard") => void;
   dashboardLocked?: boolean;
   className?: string;
   compact?: boolean;
+  /** Only for callers like the top-bar arrow dropdown; does not change the real dashboard. */
+  replaceChatWithLogout?: boolean;
+  onLogout?: () => void;
 }) {
   const allItems = [
     { id: "profile" as const, label: "Profile", icon: ProfileIcon, href: "/creator-dashboard?studioTab=profile" },
     { id: "dashboard" as const, label: "Dashboard", icon: DashboardHeartIcon, href: "/creator-dashboard?studioTab=dashboard" },
     { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet" },
-    { id: "chat" as const, label: "TrooChat", icon: TrooChatIcon, href: "/messages" },
+    replaceChatWithLogout
+      ? { id: "logout" as const, label: "Sign out", icon: LogOut, href: null }
+      : { id: "chat" as const, label: "TrooChat", icon: TrooChatIcon, href: "/messages" },
   ];
 
   // Creator profile page: only Dashboard + TrooBank. Dashboard page: keep all four widgets.
@@ -105,6 +112,14 @@ export default function StudioWidgets({
               </span>
             </>
           );
+
+          if (item.id === "logout") {
+            return (
+              <button key={item.id} type="button" onClick={() => onLogout?.()} className="group flex flex-col items-center text-red-400 hover:text-red-300 transition">
+                {inner}
+              </button>
+            );
+          }
 
           if ((item.id === "profile" || item.id === "dashboard") && onViewChange) {
             return (
