@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, LayoutDashboard, Lock, MessageCircle, Wallet } from "lucide-react";
+import { Eye, LayoutDashboard, Lock, Wallet } from "lucide-react";
 
-export type CreatorStudioSection = "profile" | "dashboard" | "mytrooflix" | "bank" | "chat";
+export type CreatorStudioSection = "profile" | "dashboard" | "mytrooflix" | "bank";
 
 type Props = {
   active: CreatorStudioSection;
@@ -16,7 +16,6 @@ const tabs = [
   { id: "profile", label: "Profile", icon: Eye },
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "bank", label: "TrooBank", icon: Wallet, href: "/wallet" },
-  { id: "chat", label: "TrooChat", icon: MessageCircle, href: "/messages" },
 ] as const;
 
 export default function CreatorStudioNav({ active, onViewChange, dashboardLocked = false, className = "mb-5" }: Props) {

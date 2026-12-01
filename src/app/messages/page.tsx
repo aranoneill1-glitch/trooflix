@@ -8,7 +8,6 @@ import { Search, Plus, CheckCheck, Trash2 } from "lucide-react";
 import { Phone as PhoneIcon } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import StudioWidgets from "@/components/StudioWidgets";
 import { createClient } from "@/utils/supabase/client";
 import { useRealtimeDMs } from "@/hooks/useRealtimeDMs";
 import { getCachedUser } from "@/lib/cache";
@@ -342,11 +341,9 @@ export default function MessagesInbox() {
 
       {/* Instagram-style header */}
       <div
-        className="pt-[calc(env(safe-area-inset-top)+76px)] flex-shrink-0 border-b border-white/5"
+        className="pt-[calc(env(safe-area-inset-top)+56px)] flex-shrink-0 border-b border-white/5"
         style={{ background: profileBackdrop ? "rgba(0,0,0,0.25)" : "#000000",}}
       >
-        
-              <div className="mx-auto w-full max-w-5xl px-4 md:px-6"><StudioWidgets active="chat" className="mb-3" /></div>
 
 <div className="max-w-3xl mx-auto flex items-center justify-between px-4 md:px-6 py-3">
           
