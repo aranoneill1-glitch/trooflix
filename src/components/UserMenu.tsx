@@ -3,10 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, LogOut, Settings, CreditCard, LayoutDashboard, MessageCircle, ShoppingBag, Wallet, Palette, RefreshCw, Sparkles, ChevronDown } from "lucide-react";
+import { User, LogOut, ChevronDown, X } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { motion, AnimatePresence } from "framer-motion";
+import StudioWidgets from "@/components/StudioWidgets";
+import FollowStats from "@/components/FollowStats";
 
 export default function UserMenu() {
   const router = useRouter();
@@ -43,13 +45,20 @@ export default function UserMenu() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setIsOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen]);
+
   const handleLogout = async () => {
     setIsOpen(false);
     setLoggingOut(true);
     const supabase = createClient();
     await supabase.auth.signOut();
     clearUserCache();
-    
+
     // Show confirmation for 1.2 seconds before redirecting
     setTimeout(() => {
       window.location.href = "/";
@@ -73,13 +82,16 @@ export default function UserMenu() {
 
   const isCreator = profile?.tier === 'creator' || profile?.tier === 'podcaster' || profile?.tier === 'pro';
   const profileLink = isCreator ? "/creator-dashboard" : `/profile/${profile?.username || ""}`;
+  const displayName = profile?.display_name || profile?.username || user.email || "User";
+  const handle = profile?.username ? `@${profile.username}` : user.email || "";
+  const initial = (displayName?.[0] || "U").toUpperCase();
 
   return (
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition focus:outline-none"
-        aria-label="Open account menu"
+        aria-label="Open account shortcuts"
         aria-expanded={isOpen}
       >
         <ChevronDown size={20} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
@@ -88,35 +100,83 @@ export default function UserMenu() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+56px)] z-[310] border-b border-white/15 bg-[#0a0a0c]/90 px-3 py-3 shadow-[0_28px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl backdrop-saturate-150 sm:px-5"
+            exit={{ opacity: 0, y: 18 }}
+            transition={{ type: "spring", stiffness: 380, damping: 34 }}
+            className="fixed inset-0 z-[310] overflow-y-auto bg-[#07070A]/95 text-white backdrop-blur-2xl"
           >
-            <div className="mx-auto grid max-w-5xl grid-cols-4 gap-2 sm:gap-3">
-              {[
-                { id: "profile", label: "Profile", icon: User, href: profileLink },
-                { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/creator-dashboard?studioTab=dashboard" },
-                { id: "bank", label: "TrooBank", icon: Wallet, href: "/wallet" },
-                { id: "chat", label: "TrooChat", icon: MessageCircle, href: "/messages" },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    className="group relative flex min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] px-2 py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.09] active:scale-[0.97]"
-                  >
-                    <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                    <span className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.12] to-white/[0.03] text-white shadow-[0_10px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] transition duration-200 group-hover:scale-105 group-hover:border-[#E53945]/35 group-hover:text-[#E53945]">
-                      <Icon size={21} strokeWidth={2} />
+            {/* fullscreen ambient */}
+            <div
+              aria-hidden
+              className="pointer-events-none fixed inset-0 z-0"
+              style={{
+                background: [
+                  "radial-gradient(1000px 520px at 50% -10%, rgba(229,57,69,0.24), transparent 62%)",
+                  "radial-gradient(800px 480px at 108% 28%, rgba(255,255,255,0.08), transparent 58%)",
+                  "radial-gradient(900px 520px at -8% 78%, rgba(255,106,42,0.12), transparent 62%)",
+                  "linear-gradient(180deg,#0E0E13 0%,#07070A 55%,#050507 100%)",
+                ].join(", "),
+              }}
+            />
+
+            <div className="relative z-10 mx-auto min-h-full max-w-5xl px-4 pb-[calc(env(safe-area-inset-bottom)+28px)] pt-[calc(env(safe-area-inset-top)+84px)]">
+              {/* header: name + handle + logout */}
+              <div className="mb-7 flex items-start gap-4">
+                <div className="relative shrink-0">
+                  <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-br from-white/[0.14] to-white/[0.03] shadow-[0_18px_44px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]">
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="Avatar" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="grid h-full w-full place-items-center bg-white/10 text-2xl font-black text-white/80">{initial}</span>
+                    )}
+                  </div>
+                  {isCreator && <span className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-[#E53945] ring-4 ring-[#07070A]" />}
+                </div>
+
+                <div className="min-w-0 flex-1 pt-1">
+                  <p className="truncate text-[26px] font-black leading-tight tracking-tight text-white">{displayName}</p>
+                  <p className="mt-1 truncate text-sm font-medium text-white/50">{handle}</p>
+                  {isCreator && (
+                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#E53945]/30 bg-[#E53945]/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#ff9aa4]">
+                      Creator
                     </span>
-                    <span className="max-w-full truncate text-[11px] font-bold tracking-tight text-white/80 sm:text-xs">{item.label}</span>
-                  </Link>
-                );
-              })}
+                  )}
+                  <div className="mt-3"><FollowStats userId={user.id} /></div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.06] text-white/70 transition hover:bg-white/[0.12] hover:text-white active:scale-95"
+                  aria-label="Close shortcuts"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* iPhone-style home-screen grid */}
+              <div className="rounded-[28px] border border-white/10 bg-white/[0.035] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_70px_rgba(0,0,0,0.4)] backdrop-blur-xl">
+                <StudioWidgets
+                  active="dashboard"
+                  className="mb-0"
+                  dashboardLocked={false}
+                  onViewChange={(section) => {
+                    setIsOpen(false);
+                    router.push(`/creator-dashboard?studioTab=${section}`);
+                  }}
+                />
+              </div>
+
+              {/* logout */}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-2xl border border-red-500/25 bg-red-500/[0.08] px-4 py-3.5 text-sm font-bold text-red-400 transition hover:bg-red-500/15 hover:text-red-300 active:scale-[0.98]"
+              >
+                <LogOut size={17} />
+                Log Out
+              </button>
             </div>
           </motion.div>
         )}
@@ -142,7 +202,7 @@ export default function UserMenu() {
               </div>
               <h2 className="text-2xl font-black text-white mb-2">Logged Out</h2>
               <p className="text-sm text-white/50 mb-6">See you next time.</p>
-              <button 
+              <button
                 onClick={() => { window.location.href = "/"; }}
                 className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-full transition"
               >
