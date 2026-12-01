@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, LogOut, Settings, CreditCard, LayoutDashboard, MessageCircle, ShoppingBag, Wallet, Palette, RefreshCw, Sparkles, ChevronDown } from "lucide-react";
+import { User, LogOut, LayoutDashboard, Wallet, ChevronDown } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { motion, AnimatePresence } from "framer-motion";
@@ -99,21 +99,41 @@ export default function UserMenu() {
                 { id: "profile", label: "Profile", icon: User, href: profileLink },
                 { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/creator-dashboard?studioTab=dashboard" },
                 { id: "bank", label: "TrooBank", icon: Wallet, href: "/wallet" },
-                { id: "chat", label: "TrooChat", icon: MessageCircle, href: "/messages" },
+                { id: "logout", label: "Log Out", icon: LogOut, href: null },
               ].map((item) => {
                 const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    className="group relative flex min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] px-2 py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.09] active:scale-[0.97]"
-                  >
+                const pillClass = "group relative flex min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] px-2 py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.09] active:scale-[0.97]";
+                const inner = (
+                  <>
                     <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                     <span className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.12] to-white/[0.03] text-white shadow-[0_10px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] transition duration-200 group-hover:scale-105 group-hover:border-[#E53945]/35 group-hover:text-[#E53945]">
                       <Icon size={21} strokeWidth={2} />
                     </span>
                     <span className="max-w-full truncate text-[11px] font-bold tracking-tight text-white/80 sm:text-xs">{item.label}</span>
+                  </>
+                );
+
+                if (item.id === "logout") {
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => { setIsOpen(false); handleLogout(); }}
+                      className={`${pillClass} hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-300`}
+                    >
+                      {inner}
+                    </button>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href || "/"}
+                    onClick={() => setIsOpen(false)}
+                    className={pillClass}
+                  >
+                    {inner}
                   </Link>
                 );
               })}
