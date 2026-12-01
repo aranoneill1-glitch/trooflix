@@ -331,13 +331,25 @@ export default function Home() {
     }
   };
 
-  // Home feed: always black background for everyone, no user theme visible
+  // Home feed uses a subtle neutral gradient instead of a solid black background; no user theme visible
   const themeBgStyle = null;
 
   return (
     <>
-        <main className="min-h-screen text-white overflow-x-hidden pb-20 lg:pb-0 relative bg-black">
-      <div className="fixed inset-0 z-0 bg-black pointer-events-none" />
+        <main className="min-h-screen text-white overflow-x-hidden pb-20 lg:pb-0 relative bg-[#09090B]">
+      <div
+        aria-hidden
+        className="fixed inset-0 z-0 pointer-events-none"
+        style={{
+          background: [
+            "radial-gradient(1100px 620px at 50% -12%, rgba(229,57,69,0.20), transparent 62%)",
+            "radial-gradient(900px 520px at 108% 18%, rgba(255,255,255,0.075), transparent 58%)",
+            "radial-gradient(900px 560px at -10% 82%, rgba(229,57,69,0.11), transparent 62%)",
+            "radial-gradient(1200px 700px at 50% 115%, rgba(255,106,42,0.10), transparent 70%)",
+            "linear-gradient(180deg, #111116 0%, #09090B 48%, #050507 100%)",
+          ].join(", "),
+        }}
+      />
       
       <div className="relative z-10">
       <TopBar />
