@@ -27,10 +27,10 @@ type Notification = {
   post_id?: number | null;
 };
 
-const TABS: { key: TabKey; label: string; icon: any; desc: string }[] = [
-  { key: "activity", label: "Activity", icon: Heart, desc: "Likes, comments, reposts & followers" },
-  { key: "money", label: "Tips & Subs", icon: Coins, desc: "Tips and subscriptions" },
-  { key: "market", label: "Marketplace", icon: ShoppingBag, desc: "Orders and marketplace updates" },
+const TABS: { key: TabKey; label: string; icon: any; desc: string; accent: string }[] = [
+  { key: "activity", label: "Activity", icon: Heart, desc: "Likes, comments, reposts & followers", accent: "#E53945" },
+  { key: "money", label: "Tips & Subs", icon: Coins, desc: "Tips and subscriptions", accent: "#F5C451" },
+  { key: "market", label: "Marketplace", icon: ShoppingBag, desc: "Orders and marketplace updates", accent: "#22c55e" },
 ];
 
 function getTabForNotification(n: Notification): TabKey {
@@ -301,15 +301,20 @@ export default function NotificationsPage() {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`relative rounded-2xl px-3 py-3 border text-left transition ${active ? "bg-white text-black border-white" : "bg-white/[0.04] border-white/10 text-white hover:bg-white/[0.07]"}`}
+                style={active ? { borderColor: `${tab.accent}66`, background: `${tab.accent}14`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 24px ${tab.accent}1f` } : undefined}
+                className={`group relative overflow-hidden rounded-2xl px-3 py-3 border text-left transition-all duration-200 backdrop-blur-xl ${active ? "text-white" : "bg-white/[0.03] border-white/10 text-white hover:bg-white/[0.06] hover:border-white/20"}`}
               >
+                {/* accent top strip */}
+                <span className="absolute inset-x-0 top-0 h-0.5 transition-opacity duration-200" style={{ background: tab.accent, opacity: active ? 1 : 0 }} />
                 <div className="flex items-center gap-2 mb-1">
-                  <Icon size={16} className={active ? "text-black" : "text-white/70"} />
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg transition-colors duration-200" style={{ background: active ? `${tab.accent}24` : "transparent", color: active ? tab.accent : "rgba(255,255,255,0.6)" }}>
+                    <Icon size={15} />
+                  </span>
                   <span className="text-sm font-bold leading-none">{tab.label}</span>
                 </div>
-                <p className={`text-[11px] leading-tight ${active ? "text-black/60" : "text-white/40"}`}>{tab.desc}</p>
+                <p className={`text-[11px] leading-tight ${active ? "text-white/60" : "text-white/40"}`}>{tab.desc}</p>
                 {unread > 0 && (
-                  <span className={`absolute top-2 right-2 min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center ${active ? "bg-[#E53945] text-white" : "bg-[#E53945] text-white"}`}>
+                  <span className="absolute top-2 right-2 min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center text-white shadow-[0_2px_6px_rgba(0,0,0,0.4)]" style={{ background: tab.accent }}>
                     {unread > 99 ? "99+" : unread}
                   </span>
                 )}

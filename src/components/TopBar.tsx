@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft } from "lucide-react";
+import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Heart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import UserMenu from "@/components/UserMenu";
 import NotificationBell from "@/components/NotificationBell";
@@ -240,7 +240,15 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("toggle-notifications"))}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition shrink-0"
+                aria-label="Toggle notifications"
+              >
+                <Heart size={22} />
+              </button>
+              <NotificationBell hideTrigger />
 
               <UserMenu />
             </div>
