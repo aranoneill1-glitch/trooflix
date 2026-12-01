@@ -220,18 +220,20 @@ export default function TopBar({ onMenu }: Props) {
                   <Menu size={22} />
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
-                aria-label="Add content"
-              >
-                <Plus size={24} />
-              </button>
+              {isSignedIn && (
+                <button
+                  type="button"
+                  onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+                  aria-label="Add content"
+                >
+                  <Plus size={24} />
+                </button>
+              )}
             </div>
 
             {/* CENTER: logo (admin style) */}
-            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[24px] md:text-[26px] font-black tracking-tight leading-none shrink-0" style={{ fontFamily: "inherit" }}>
+            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[19.2px] md:text-[20.8px] font-black tracking-tight leading-none shrink-0" style={{ fontFamily: "inherit" }}>
               <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
             </Link>
 
@@ -242,7 +244,7 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>
+              {isSignedIn && <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>}
               <UserMenu />
             </div>
           </>
