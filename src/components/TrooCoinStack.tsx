@@ -39,9 +39,9 @@ export default function TrooCoinStack({ animated = true, shadow = true, ...props
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 100 640 460"
-      width={640}
-      height={460}
+      viewBox="0 100 900 480"
+      width={900}
+      height={480}
       role="img"
       aria-label="Stack of TrooCoins"
       style={{ overflow: "visible" }}
@@ -51,7 +51,7 @@ export default function TrooCoinStack({ animated = true, shadow = true, ...props
       {animated && (
       <style>{`
         /* Coins fall in from the top with gravity; each lands and stacks, with a natural bounce */
-        .${p}drop { animation: ${p}drop 1.1s both; }
+        .${p}drop { animation: ${p}drop 1.7s both; }
         @keyframes ${p}drop {
           0%   { transform: translateY(-100vh); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.45); }
           5%   { opacity: 1; }
@@ -184,37 +184,51 @@ export default function TrooCoinStack({ animated = true, shadow = true, ...props
       {/* Ground shadows */}
       {shadow && (
         <>
-        <ellipse className={`${p}fade`} cx="320" cy="458" rx="165" ry="60" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
-        <ellipse className={`${p}fade`} cx="140" cy="496" rx="160" ry="58" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
-        <ellipse className={`${p}fade`} cx="500" cy="486" rx="160" ry="58" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
+        <ellipse className={`${p}fade`} cx="450" cy="470" rx="430" ry="70" fill="#000" opacity="0.38" filter={`url(#${p}shadow)`}/>
+        
         </>
       )}
 
 
-      {/* Main stack: 9 coins (bottom to top) */}
-      <g className={`${p}drop`} style={{ animationDelay: "0s" }}><use href={`#${p}coin`} transform="translate(317 424)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.1s" }}><use href={`#${p}coin`} transform="translate(325 398)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.2s" }}><use href={`#${p}coin`} transform="translate(315 372)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.3s" }}><use href={`#${p}coin`} transform="translate(324 346)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.4s" }}><use href={`#${p}coin`} transform="translate(314 320)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.5s" }}><use href={`#${p}coin`} transform="translate(325 294)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.6s" }}><use href={`#${p}coin`} transform="translate(316 268)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.7s" }}><use href={`#${p}coin`} transform="translate(323 242)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.8s" }}><use href={`#${p}coinTop`} transform="translate(320 216)"/></g>
-      <g transform="translate(320 216)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.2s" }}/></g></g>
+      {/* Pile of 7 stacks, bottom to top */}
+      <g className={`${p}drop`} style={{ animationDelay: "0.00s" }}><use href={`#${p}coin`} transform="translate(110 458)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.06s" }}><use href={`#${p}coinTop`} transform="translate(110 432)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.12s" }}><use href={`#${p}coin`} transform="translate(232 470)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.18s" }}><use href={`#${p}coin`} transform="translate(232 444)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.24s" }}><use href={`#${p}coinTop`} transform="translate(232 418)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.24s" }}><use href={`#${p}coin`} transform="translate(352 456)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.30s" }}><use href={`#${p}coin`} transform="translate(352 430)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.36s" }}><use href={`#${p}coin`} transform="translate(352 404)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.42s" }}><use href={`#${p}coin`} transform="translate(352 378)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.48s" }}><use href={`#${p}coinTop`} transform="translate(352 352)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.36s" }}><use href={`#${p}coin`} transform="translate(468 468)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.42s" }}><use href={`#${p}coin`} transform="translate(468 442)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.48s" }}><use href={`#${p}coin`} transform="translate(468 416)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.54s" }}><use href={`#${p}coinTop`} transform="translate(468 390)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.48s" }}><use href={`#${p}coin`} transform="translate(592 454)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.54s" }}><use href={`#${p}coin`} transform="translate(592 428)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.60s" }}><use href={`#${p}coin`} transform="translate(592 402)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.66s" }}><use href={`#${p}coin`} transform="translate(592 376)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.72s" }}><use href={`#${p}coin`} transform="translate(592 350)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.78s" }}><use href={`#${p}coin`} transform="translate(592 324)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.84s" }}><use href={`#${p}coinTop`} transform="translate(592 298)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.60s" }}><use href={`#${p}coin`} transform="translate(712 466)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.66s" }}><use href={`#${p}coin`} transform="translate(712 440)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.72s" }}><use href={`#${p}coin`} transform="translate(712 414)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.78s" }}><use href={`#${p}coin`} transform="translate(712 388)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.84s" }}><use href={`#${p}coinTop`} transform="translate(712 362)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.72s" }}><use href={`#${p}coin`} transform="translate(828 452)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.78s" }}><use href={`#${p}coin`} transform="translate(828 426)"/></g>
+      <g className={`${p}drop`} style={{ animationDelay: "0.84s" }}><use href={`#${p}coinTop`} transform="translate(828 400)"/></g>
 
-      {/* Left stack: 4 coins, in front */}
-      <g className={`${p}drop`} style={{ animationDelay: "0.35s" }}><use href={`#${p}coin`} transform="translate(137 464)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.45s" }}><use href={`#${p}coin`} transform="translate(145 438)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.55s" }}><use href={`#${p}coin`} transform="translate(136 412)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.65s" }}><use href={`#${p}coinTop`} transform="translate(140 386)"/></g>
-      <g transform="translate(140 386)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "3s" }}/></g></g>
-
-      {/* Right stack: 3 coins, in front */}
-      <g className={`${p}drop`} style={{ animationDelay: "0.5s" }}><use href={`#${p}coin`} transform="translate(504 454)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.6s" }}><use href={`#${p}coin`} transform="translate(495 428)"/></g>
-      <g className={`${p}drop`} style={{ animationDelay: "0.7s" }}><use href={`#${p}coinTop`} transform="translate(500 402)"/></g>
-      <g transform="translate(500 402)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "3.8s" }}/></g></g>
+      {/* Shine on each top coin */}
+      <g transform="translate(110 432)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.20s" }}/></g></g>
+      <g transform="translate(232 418)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.32s" }}/></g></g>
+      <g transform="translate(352 352)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.44s" }}/></g></g>
+      <g transform="translate(468 390)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.56s" }}/></g></g>
+      <g transform="translate(592 298)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.68s" }}/></g></g>
+      <g transform="translate(712 362)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.80s" }}/></g></g>
+      <g transform="translate(828 400)"><g clipPath={`url(#${p}faceClip)`}><rect className={`${p}shine`} opacity="0" x="-30" y="-60" width="46" height="120" fill={`url(#${p}shineGrad)`} style={{ animationDelay: "2.92s" }}/></g></g>
     </svg>
   );
 }
