@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import TrooCoinStack from "@/components/TrooCoinStack";
+import TrooCoin from "@/components/TrooCoin";
 import {
   ArrowRight,
   Coins,
   Heart,
   MessageCircle,
   ShoppingBag,
-  Sparkles,
   Star,
   Wallet,
   Zap,
@@ -76,7 +76,7 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href="/wallet?topup=true"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#E53945] hover:bg-[#d12e39] text-white font-bold text-sm transition shadow-[0_12px_35px_rgba(229,57,69,0.35)]"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#F5C451] hover:bg-[#D9A520] text-black font-bold text-sm transition shadow-[0_12px_35px_rgba(245,196,81,0.35)]"
               >
                 <Wallet size={18} /> Get TrooCoins
               </Link>
@@ -108,8 +108,8 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
               </div>
               <div className="">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 flex items-center justify-center text-[#F5C451]">
-                    <Sparkles size={22} />
+                  <div className="w-12 h-12 flex items-center justify-center">
+                    <TrooCoin className="w-12 h-auto" />
                   </div>
                   <div>
                     <p className="text-sm font-bold text-white">Built different</p>
@@ -137,7 +137,7 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
         {/* What you can do */}
         <section className="relative mb-14">
           <div className="max-w-3xl mb-8">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#ff7b84] mb-3">What TrooCoins are for</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F5C451] mb-3">What TrooCoins are for</p>
             <h2 className="text-3xl md:text-5xl font-black tracking-tight mb-3">One coin. Loads of power.</h2>
             <p className="text-sm md:text-base text-white/62 leading-relaxed">
               TrooCoins make Trooflix feel alive. They’re how viewers show love, how creators get rewarded, and how the community grows stronger.
@@ -149,7 +149,7 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
               return (
                 <div key={item.title} className="group relative overflow-hidden p-6">
                   <div className="relative">
-                    <div className="w-12 h-12 flex items-center justify-center text-[#ff6b75] mb-5">
+                    <div className="w-12 h-12 flex items-center justify-center text-[#F5C451] mb-5">
                       <Icon size={22} />
                     </div>
                     <h3 className="text-xl font-bold tracking-tight text-white mb-2">{item.title}</h3>
@@ -164,7 +164,7 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
         {/* How it works */}
         <section className="relative mb-14">
           <div className="max-w-3xl mb-8">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#ff7b84] mb-3">How it works</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F5C451] mb-3">How it works</p>
             <h2 className="text-3xl md:text-5xl font-black tracking-tight mb-3">Simple, fast, and rewarding.</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -209,7 +209,7 @@ export default function TrooCoinsContent({ embedded = false }: { embedded?: bool
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Link href="/wallet?topup=true" className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#E53945] hover:bg-[#d12e39] text-white font-bold text-sm transition shadow-[0_10px_30px_rgba(229,57,69,0.28)]">
+                <Link href="/wallet?topup=true" className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#F5C451] hover:bg-[#D9A520] text-black font-bold text-sm transition shadow-[0_10px_30px_rgba(245,196,81,0.28)]">
                   <Coins size={16} /> Add TrooCoins
                 </Link>
                 <Link href="/creator-dashboard/upload" className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/90 transition">
