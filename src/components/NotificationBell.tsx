@@ -205,9 +205,10 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
         </button>
       )}
 
-      <AnimatePresence>
-        {isOpen && typeof document !== "undefined" && createPortal(
+      {isOpen && typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
           <motion.div
+            key="notifications-panel"
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
             className="fixed top-[calc(env(safe-area-inset-top)+56px)] left-0 right-0 bottom-0 z-[210] bg-[#0a0303] text-white flex flex-col overflow-hidden"
           >
@@ -385,10 +386,10 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
                 </div>
               )}
             </div>
-          </motion.div>,
-          document.body
-        )}
-      </AnimatePresence>
+          </motion.div>
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 }

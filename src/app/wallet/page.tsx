@@ -145,14 +145,16 @@ export default function WalletPage() {
   };
 
   return (
-    <main className={`min-h-screen text-white pb-24 selection:bg-[#E53945]/30 relative overflow-hidden ${profileBackdrop ? "bg-transparent" : "bg-[#050505]"}`}>
+    <main className={`min-h-screen text-white pb-24 selection:bg-[#E53945]/30 relative overflow-hidden ${profileBackdrop ? "bg-transparent" : "bg-black"}`}>
       {bgStyle ? (
         <div className="fixed inset-0 z-0" style={bgStyle as any}>
-          <div className="absolute inset-0 bg-black/60" />
+          <div className="absolute inset-0 bg-black/85" />
         </div>
       ) : (
-        <div className="fixed top-0 left-0 w-full h-[500px] bg-gradient-to-b from-[#1c1c1e]/50 to-transparent pointer-events-none z-0" />
+        <div className="fixed top-0 left-0 w-full h-[500px] bg-gradient-to-b from-[#1c1c1e]/30 to-transparent pointer-events-none z-0" />
       )}
+      {/* TrooBank-only: darken the app-theme background so all text stays legible. */}
+      <div className="fixed inset-0 z-0 bg-black/70 pointer-events-none" aria-hidden="true" />
       <div className="relative z-10">
       <TopBar />
       
