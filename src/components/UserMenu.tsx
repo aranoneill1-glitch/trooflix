@@ -1,16 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { LogOut, ChevronDown } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { motion, AnimatePresence } from "framer-motion";
-import StudioWidgets from "@/components/StudioWidgets";
+import { CreatorDashboardContent } from "@/components/CreatorDashboardContent";
 
 export default function UserMenu() {
-  const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -93,20 +91,17 @@ export default function UserMenu() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+56px)] z-[310] border-b border-white/15 bg-[#0a0a0c]/90 px-3 py-3 shadow-[0_28px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl backdrop-saturate-150 sm:px-5"
+            className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+56px)] z-[310] max-h-[calc(100dvh-env(safe-area-inset-top)-56px)] overflow-y-auto border-b border-white/15 bg-[#0a0a0c]/95 px-3 py-3 shadow-[0_28px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl backdrop-saturate-150 sm:px-5"
           >
-            <div className="mx-auto max-w-5xl rounded-3xl border border-white/10 bg-white/[0.03] p-3 sm:p-4">
-              <StudioWidgets
-                active="dashboard"
-                className="mb-0"
-                dashboardLocked={false}
-                replaceChatWithLogout
-                onLogout={() => { setIsOpen(false); handleLogout(); }}
-                onViewChange={(section) => {
-                  setIsOpen(false);
-                  router.push(`/creator-dashboard?studioTab=${section}`);
-                }}
-              />
+            <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
+              <Suspense fallback={<div className="min-h-[320px] bg-[#09090B]" />}>
+                <CreatorDashboardContent
+                  hideChrome
+                  forceDashboardView
+                  replaceChatWithLogout
+                  onLogout={() => { setIsOpen(false); handleLogout(); }}
+                />
+              </Suspense>
             </div>
           </motion.div>
         )}
