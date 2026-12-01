@@ -331,7 +331,7 @@ export default function Home() {
     }
   };
 
-  // Home feed uses a subtle neutral gradient instead of a solid black background; no user theme visible
+  // Home feed uses the built-in Clouds theme for everyone; no per-user theme visible
   const themeBgStyle = null;
 
   return (
@@ -341,13 +341,10 @@ export default function Home() {
         aria-hidden
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
-          background: [
-            "radial-gradient(1100px 620px at 50% -12%, rgba(229,57,69,0.20), transparent 62%)",
-            "radial-gradient(900px 520px at 108% 18%, rgba(255,255,255,0.075), transparent 58%)",
-            "radial-gradient(900px 560px at -10% 82%, rgba(229,57,69,0.11), transparent 62%)",
-            "radial-gradient(1200px 700px at 50% 115%, rgba(255,106,42,0.10), transparent 70%)",
-            "linear-gradient(180deg, #111116 0%, #09090B 48%, #050507 100%)",
-          ].join(", "),
+          backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url("https://images.unsplash.com/photo-1499346030926-9a72daac6c63?q=80&w=1600&auto=format&fit=crop")`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
         }}
       />
       
