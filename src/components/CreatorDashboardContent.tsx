@@ -529,15 +529,15 @@ export function CreatorDashboardContent({
   };
 
   return (
-    <main className={`min-h-screen text-white pb-32 font-sans selection:bg-[#E53945]/30 relative overflow-hidden bg-[#09090B]`}>
+    <main className={`${hideChrome ? "min-h-0 pb-8 bg-transparent" : "min-h-screen pb-32 bg-[#09090B]"} text-white font-sans selection:bg-[#E53945]/30 relative overflow-hidden`}>
       
       {/* Mobile/tablet backdrop */}
-      {profile?.backdrop_url && (
+      {!hideChrome && profile?.backdrop_url && (
         <div className="fixed inset-0 z-0 lg:hidden" style={bgStyle}>
           <div className="absolute inset-0 bg-black/60" />
         </div>
       )}
-      <div className="fixed inset-0 z-0 hidden lg:block bg-[#09090B]" />
+      {!hideChrome && <div className="fixed inset-0 z-0 hidden lg:block bg-[#09090B]" />}
 
       <div className="relative z-10">
         {!hideChrome && <TopBar />}
@@ -567,7 +567,7 @@ export function CreatorDashboardContent({
           </div>
         )}
 
-        <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-[calc(env(safe-area-inset-top)+76px)] pb-6 lg:max-w-none lg:px-10 xl:px-16">
+        <div className={`relative z-10 mx-auto w-full max-w-5xl px-4 pb-6 lg:max-w-none lg:px-10 xl:px-16 ${hideChrome ? "pt-3" : "pt-[calc(env(safe-area-inset-top)+76px)]"}`}>
           
           {(isDashboardView || showMyTrooFlix) && (
             <StudioWidgets

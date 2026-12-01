@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, Suspense } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { LogOut, ChevronDown } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { motion, AnimatePresence } from "framer-motion";
-import { CreatorDashboardContent } from "@/components/CreatorDashboardContent";
 
 export default function UserMenu() {
   const [user, setUser] = useState<any>(null);
@@ -75,37 +74,13 @@ export default function UserMenu() {
 
   return (
     <div className="relative" ref={menuRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition focus:outline-none"
-        aria-label="Open account menu"
-        aria-expanded={isOpen}
+      <Link
+        href="/dashboard"
+        className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition focus:outline-none relative z-[1]"
+        aria-label="Open dashboard page"
       >
-        <ChevronDown size={20} className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
-      </button>
-
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+56px)] z-[310] max-h-[calc(100dvh-env(safe-area-inset-top)-56px)] overflow-y-auto border-b border-white/15 bg-[#0a0a0c]/95 px-3 py-3 shadow-[0_28px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl backdrop-saturate-150 sm:px-5"
-          >
-            <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
-              <Suspense fallback={<div className="min-h-[320px] bg-[#09090B]" />}>
-                <CreatorDashboardContent
-                  hideChrome
-                  forceDashboardView
-                  replaceChatWithLogout
-                  onLogout={() => { setIsOpen(false); handleLogout(); }}
-                />
-              </Suspense>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <ChevronDown size={20} />
+      </Link>
 
       {/* LOGGING OUT OVERLAY */}
       <AnimatePresence>
