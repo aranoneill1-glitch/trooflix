@@ -37,15 +37,18 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = open ?? internalOpen;
   const setIsOpen = (v: boolean | ((prev: boolean) => boolean)) => {
-    const next = typeof v === "function" ? (v as (prev: boolean) => boolean)(isOpen) : v;
-    if (onOpenChange) onOpenChange(next); else setInternalOpen(next);
+    if (onOpenChange) {
+      const next = typeof v === "function" ? (v as (prev: boolean) => boolean)(isOpen) : v;
+      onOpenChange(next);
+    } else {
+      setInternalOpen(prev => typeof v === "function" ? (v as (prev: boolean) => boolean)(prev) : v);
+    }
   };
   const [activeTab, setActiveTab] = useState<"unread" | "all" | "basket">("all");
   const [basketItems, setBasketItems] = useState<any[]>([]);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
@@ -126,7 +129,7 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
       setLoading(false);
     }
     fetchNotifications();
-  }, [supabase]);
+  }, []);
 
   const unreadCount = notifications.filter((n: Notification) => !n.is_read).length;
   const displayedNotifications = activeTab === "unread" ? notifications.filter((n: Notification) => !n.is_read) : notifications;
