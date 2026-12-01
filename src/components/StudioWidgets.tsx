@@ -35,6 +35,15 @@ function ProfileIcon({ size = 24, className, style }: { size?: number; strokeWid
   );
 }
 
+function TrooChatIcon({ size = 24, className, style }: { size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} style={style}>
+      <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.1c-.5.4-1.3 0-1.3-.6V17A2.5 2.5 0 0 1 4 14.5v-8Z" fill="currentColor" />
+      <circle cx="17.5" cy="6.5" r="2.5" fill="#E53945" />
+    </svg>
+  );
+}
+
 export default function StudioWidgets({
   active,
   onViewChange,
@@ -48,15 +57,23 @@ export default function StudioWidgets({
   className?: string;
   compact?: boolean;
 }) {
-  const items = [
+  const allItems = [
     { id: "profile" as const, label: "Profile", icon: ProfileIcon, href: "/creator-dashboard?studioTab=profile" },
     { id: "dashboard" as const, label: "Dashboard", icon: DashboardHeartIcon, href: "/creator-dashboard?studioTab=dashboard" },
     { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet" },
+    { id: "chat" as const, label: "TrooChat", icon: TrooChatIcon, href: "/messages" },
   ];
+
+  // Creator profile page: only Dashboard + TrooBank. Dashboard page: keep all four widgets.
+  const items = active === "profile"
+    ? allItems.filter((item) => item.id === "dashboard" || item.id === "bank")
+    : allItems;
+
+  const cols = items.length === 2 ? "grid-cols-2" : items.length === 3 ? "grid-cols-3" : "grid-cols-4";
 
   return (
     <div className={className}>
-      <div className={`grid grid-cols-3 ${compact ? "gap-3 max-w-[240px]" : "gap-4 sm:gap-5 max-w-lg"} mx-auto`}>
+      <div className={`grid ${cols} ${compact ? "gap-3 max-w-[240px]" : "gap-4 sm:gap-5 max-w-lg"} mx-auto`}>
         {items.map((item) => {
           const Icon = item.icon;
           const selected = active === item.id;
