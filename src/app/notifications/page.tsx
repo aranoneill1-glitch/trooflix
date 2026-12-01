@@ -266,16 +266,12 @@ export default function NotificationsPage() {
 
       <div className="max-w-3xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+5.5rem)]">
         <div className="flex items-center gap-3 mb-5">
-          <button onClick={() => window.history.back()} className="p-2 bg-white/5 border border-white/10 rounded-full hover:bg-white/10 transition">
-            <ArrowLeft size={18} />
-          </button>
           <div className="flex-1">
             <h1 className="text-2xl font-black tracking-tight">Notifications</h1>
             <p className="text-xs text-white/45">Everything important, in one place</p>
           </div>
           {pushStatus !== "checking" && pushStatus !== "unsupported" && (
             <label className="flex items-center gap-2 shrink-0 cursor-pointer select-none">
-              <span className="text-[11px] font-semibold text-white/55">Notifications</span>
               <button
                 type="button"
                 role="switch"

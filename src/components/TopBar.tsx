@@ -3,9 +3,10 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Heart } from "lucide-react";
+import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import UserMenu from "@/components/UserMenu";
+import NotificationBell from "@/components/NotificationBell";
 import { getCachedUser, getCachedVideos, getSyncCachedVideos, onVideosChange } from "@/lib/cache";
 
 function SearchParamsSync({ onQ }: { onQ: (q: string) => void }) {
@@ -161,7 +162,7 @@ export default function TopBar({ onMenu }: Props) {
           aria-hidden="true"
         />
         <nav
-          className="relative flex items-center gap-3 px-4 md:px-6 h-[56px] pt-1 transition-colors duration-300 bg-[#09090B]/35 backdrop-blur-xl backdrop-saturate-150"
+          className="relative flex items-center gap-3 px-4 md:px-6 h-[56px] transition-colors duration-300 bg-[#09090B]/35 backdrop-blur-xl backdrop-saturate-150"
         >
         {searchOpen ? (
           <>
@@ -223,7 +224,7 @@ export default function TopBar({ onMenu }: Props) {
                 className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
                 aria-label="Add content"
               >
-                <Plus size={22} />
+                <Plus size={24} />
               </button>
             </div>
 
@@ -239,9 +240,7 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              <Link href="/notifications" className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition" aria-label="Notifications">
-                <Heart size={19} />
-              </Link>
+              <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>
 
               <UserMenu />
             </div>
