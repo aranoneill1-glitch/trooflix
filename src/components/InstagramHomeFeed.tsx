@@ -504,9 +504,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 <p className="mt-1 text-[15px] leading-[1.35] text-white">
                   <span className="font-semibold">{name}</span> {video.description || video.title}
                 </p>
-                {commentCount > 0 && (
-                  <button onClick={() => setSheetVideo(video.id)} className="mt-1 text-[13px] font-medium text-white/60">View all {commentCount} comments</button>
-                )}
               </div>
             </article>
             </React.Fragment>
