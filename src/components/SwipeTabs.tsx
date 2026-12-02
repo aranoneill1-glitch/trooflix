@@ -3,7 +3,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import type { EmblaCarouselType } from "embla-carousel";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { BottomTabBar, type SwipeTab } from "@/components/BottomTabBar";
 
 export type { SwipeTab };
@@ -40,12 +40,14 @@ export function SwipeTabs({
 }: SwipeTabsProps) {
   const tabCount = tabs.length;
   const safeInitialIndex = Math.max(0, Math.min(tabCount - 1, initialIndex));
+  const reducedMotion = !!useReducedMotion();
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
     align: "start",
     containScroll: "trimSnaps",
     dragFree: false,
+    duration: reducedMotion ? 0 : 25,
     startIndex: safeInitialIndex,
     // Keep Embla default pointer handling; only reject targets marked data-embla-no-drag
     // or tabs with watchDrag: false. Never disable drag globally.
@@ -64,7 +66,12 @@ export function SwipeTabs({
   const progressRef = useRef(0);
 
   // Smooth indicator without re-rendering the tab bar on every scroll frame.
-  const progressSpring = useSpring(progress, { stiffness: 520, damping: 48, mass: 0.75 });
+  const progressSpring = useSpring(
+    progress,
+    reducedMotion
+      ? { stiffness: 1000, damping: 100, mass: 0.1, duration: 0 }
+      : { stiffness: 520, damping: 48, mass: 0.75 }
+  );
 
   const emitProgress = useCallback((fractionalIndex: number) => {
     progressRef.current = fractionalIndex;
@@ -111,8 +118,9 @@ export function SwipeTabs({
   }, [emblaApi, tabCount]);
 
   const scrollTo = useCallback((index: number) => {
-    emblaApi?.scrollTo(index);
-  }, [emblaApi]);
+    // Consistent animated tapping (Instagram-style); jump instantly when reduced motion is requested.
+    emblaApi?.scrollTo(index, reducedMotion);
+  }, [emblaApi, reducedMotion]);
 
   const slides = useMemo(() => tabs.map((tab, index) => (
     <div
