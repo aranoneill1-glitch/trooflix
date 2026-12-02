@@ -160,3 +160,79 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .troo-letter { /* no-op, kept for clarity */ }
 }
+
+/* ====================================================================
+   Instagram-style swipe between the 5 bottom tabs (React <ViewTransition>)
+   Directional slides for route navigations tagged transitionTypes:
+     "nav-forward" (swipe left → next tab) / "nav-back" (swipe right → prev)
+   View Transitions animate ::view-transition-* snapshots, NOT real DOM
+   transforms, so position:fixed (MobileBottomNav, TopBar, overlays) and
+   safe-area insets (env(safe-area-inset-*)) are unaffected. Untagged
+   navigations (taps, iOS/Android back-gesture, router.refresh, Suspense)
+   have default "none". Safe-area handling is owned by each component.
+   ==================================================================== */
+
+/* Let taps pass through the transition overlay so UI stays interactive. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Keep app chrome pinned (not sliding): MobileBottomNav + TopBar.
+   `position: fixed` elements are anchored by name, no `transform` added. */
+::view-transition-group(mobile-bottom-nav),
+::view-transition-group(top-bar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(mobile-bottom-nav),
+::view-transition-old(top-bar) {
+  display: none;
+}
+::view-transition-new(mobile-bottom-nav),
+::view-transition-new(top-bar) {
+  animation: none;
+}
+
+/* ---- directional slides (content moves; chrome stays) ---- */
+::view-transition-old(.nav-forward) {
+  --slide-offset: -60px;
+  animation: 150ms ease-in both tab-swipe-fade reverse,
+             400ms ease-in-out both tab-swipe-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 60px;
+  animation: 210ms ease-out 150ms both tab-swipe-fade,
+             400ms ease-in-out both tab-swipe-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 60px;
+  animation: 150ms ease-in both tab-swipe-fade reverse,
+             400ms ease-in-out both tab-swipe-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -60px;
+  animation: 210ms ease-out 150ms both tab-swipe-fade,
+             400ms ease-in-out both tab-swipe-slide;
+}
+
+@keyframes tab-swipe-slide {
+  from { translate: var(--slide-offset); }
+  to   { translate: 0; }
+}
+@keyframes tab-swipe-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Respect reduced motion: kill all transition animation, keep instant nav. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  ::view-transition-old(*) {
+    display: none !important;
+  }
+}
