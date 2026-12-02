@@ -14,6 +14,7 @@ export type SwipeTab = {
 type BottomTabBarProps = {
   tabs: readonly SwipeTab[];
   activeIndex: number;
+  hidden?: boolean;
   /** Live fractional index 0..tabCount-1; updates without React re-renders. */
   progressMotion: MotionValue<number>;
   /** Optional ref mirror for external direct-DOM reads. */
@@ -25,6 +26,7 @@ type BottomTabBarProps = {
 export function BottomTabBar({
   tabs,
   activeIndex,
+  hidden = false,
   progressMotion,
   progressRef,
   onSelect,
@@ -78,6 +80,9 @@ export function BottomTabBar({
         paddingBottom: "env(safe-area-inset-bottom)",
         overscrollBehaviorX: "none",
         touchAction: "manipulation",
+        transform: hidden ? "translateY(100%)" : "translateY(0)",
+        transition: "transform 300ms ease-out",
+        willChange: "transform",
       }}
     >
       <div ref={trackRef} style={{ position: "absolute", inset: "0", pointerEvents: "none" }} />

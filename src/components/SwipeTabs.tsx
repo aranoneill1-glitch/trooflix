@@ -62,6 +62,8 @@ export function SwipeTabs({
   });
 
   const [activeIndex, setActiveIndex] = useState(safeInitialIndex);
+  const [bottomHidden, setBottomHidden] = useState(false);
+  const lastScrollY = useRef(0);
   const progress = useMotionValue(0);
   const progressRef = useRef(0);
 
@@ -90,6 +92,8 @@ export function SwipeTabs({
   const syncSelected = useCallback((api: EmblaCarouselType) => {
     const index = api.selectedScrollSnap();
     setActiveIndex(index);
+    setBottomHidden(false);
+    lastScrollY.current = 0;
     onIndexChange?.(index, tabs[index]);
     syncProgress(api);
   }, [onIndexChange, syncProgress, tabs]);
@@ -116,6 +120,30 @@ export function SwipeTabs({
   useEffect(() => {
     emblaApi?.reInit();
   }, [emblaApi, tabCount]);
+
+  // Original home behavior: hide bottom tab on scroll down, reveal on scroll up.
+  useEffect(() => {
+    if (!emblaApi) return;
+    const slides = emblaApi.slideNodes();
+    lastScrollY.current = 0;
+
+    const onScroll = (event: Event) => {
+      if (activeIndex !== 0) return; // only home auto-hides
+      const el = event.currentTarget as HTMLElement;
+      const y = el.scrollTop;
+      const delta = y - lastScrollY.current;
+      if (Math.abs(delta) > 8) {
+        if (delta > 0 && y > 80) setBottomHidden(true);
+        else if (delta < 0) setBottomHidden(false);
+        lastScrollY.current = y;
+      } else {
+        lastScrollY.current = y;
+      }
+    };
+
+    slides.forEach((slide) => slide.addEventListener("scroll", onScroll, { passive: true }));
+    return () => slides.forEach((slide) => slide.removeEventListener("scroll", onScroll));
+  }, [emblaApi, activeIndex]);
 
   const scrollTo = useCallback((index: number) => {
     // Consistent animated tapping (Instagram-style); jump instantly when reduced motion is requested.
@@ -164,7 +192,6 @@ export function SwipeTabs({
           overflow-y: auto;
           overscroll-behavior-y: contain;
           -webkit-overflow-scrolling: touch;
-          transform: translate3d(0,0,0);
         }
         .swipe-tabs__slide[data-embla-no-drag="true"] { touch-action: auto; }
       `}</style>
@@ -177,6 +204,7 @@ export function SwipeTabs({
         <BottomTabBar
           tabs={tabs}
           activeIndex={activeIndex}
+          hidden={bottomHidden}
           progressMotion={progressSpring}
           progressRef={progressRef}
           onSelect={scrollTo}
