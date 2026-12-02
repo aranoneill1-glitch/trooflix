@@ -117,9 +117,6 @@ export default function MobileBottomNav() {
 
   const isFeed = pathname === "/feed" || pathname.startsWith("/feed/");
 
-  // On mobile bottom-tab pages, <SwipeTabs> renders the shared <BottomTabBar>.
-  // Keep this component mounted in app code, but don't render a second tab bar.
-  if (true) return null;
   if (isTVApp || isPlayerOpen) return null;
   if (isFeed) return null;
 
@@ -158,7 +155,7 @@ export default function MobileBottomNav() {
         <Link href={profileHref} className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
           <div className={`w-[22px] h-[22px] rounded-full overflow-hidden border ${profileActive ? "border-white" : "border-white/30"} bg-white/10 flex items-center justify-center`}>
             {avatarUrl ? (
-              <img src={avatarUrl || ""} alt="Profile" className="w-full h-full object-cover" />
+              <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
             ) : (
               <User size={13} className={profileActive ? "text-white" : "text-white/55"} />
             )}
