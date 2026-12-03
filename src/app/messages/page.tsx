@@ -130,15 +130,19 @@ function SwipeableRow({
 
   return (
     <div className="relative overflow-hidden border-b border-white/5">
-      <div className="absolute inset-y-0 right-0 w-20 bg-red-600 flex items-center justify-center">
-        <button
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(id); }}
-          className="w-full h-full flex items-center justify-center text-white"
-          aria-label="Delete chat"
-        >
-          <Trash2 size={20} />
-        </button>
-      </div>
+      {/* WhatsApp-style: delete revealed ONLY when swiped left; not shown on the right at rest */}
+      {isOpen && (
+        <div className="absolute inset-y-0 right-0 w-20 bg-red-600 flex items-center justify-center">
+          <button
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(id); }}
+            className="w-full h-full flex flex-col items-center justify-center gap-0.5 text-white text-[11px] font-semibold"
+            aria-label="Delete chat"
+          >
+            <Trash2 size={18} />
+            Delete
+          </button>
+        </div>
+      )}
       <div
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
