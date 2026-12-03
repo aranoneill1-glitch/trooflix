@@ -9,6 +9,7 @@ import {
   ShoppingBag, LayoutDashboard, LayoutGrid, List, Package, Palette, Camera, Trash2, X, Radio, Inbox, Plus, Play, Lock, Shield, CreditCard, Mic, Film, Music, Image as ImageIcon, Loader2, Repeat2, BarChart3, Settings, UserCog, Coins, BookOpen, Info
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
+import ProfileVideoListMeta from "@/components/ProfileVideoListMeta";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { getCachedUser, clearUserCache, getCachedVideos, getCachedProducts, invalidateVideosCache } from "@/lib/cache";
@@ -742,10 +743,7 @@ export function CreatorDashboardContent({
                           <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                             {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white" /></div>}
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm font-bold text-white truncate">{video.title}</div>
-                            <div className="text-[11px] text-white">Reshared</div>
-                          </div>
+<ProfileVideoListMeta video={video} />
                         </Link>
                       ))}
                     </div>
@@ -775,7 +773,7 @@ export function CreatorDashboardContent({
                           <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                             <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                           </div>
-                          <span className="text-sm font-bold text-white truncate flex-1 min-w-0">{video.title}</span>
+                          <ProfileVideoListMeta video={video} />
                           <div className="w-8 h-8 rounded-full bg-[#D4AF37]/12 border border-[#D4AF37]/20 flex items-center justify-center shrink-0">
                             <Lock size={14} className="text-[#D4AF37]" />
                           </div>
@@ -858,7 +856,7 @@ export function CreatorDashboardContent({
                               <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                                 <ShortPreviewFrame src={video.videoUrl || video.bitchuteUrl} poster={video.posterUrl || video.backdropUrl} alt="" />
                               </div>
-                              <span className="text-sm font-bold text-white truncate">{video.title}</span>
+                              <ProfileVideoListMeta video={video} />
                             </Link>
                           );
                         }
@@ -867,7 +865,7 @@ export function CreatorDashboardContent({
                             <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                               <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                             </div>
-                            <span className="text-sm font-bold text-white truncate flex-1 min-w-0">{video.title}</span>
+                            <ProfileVideoListMeta video={video} />
                             <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white">
                               {isPodcast ? <Mic size={14} /> : <Film size={14} />}
                             </div>
