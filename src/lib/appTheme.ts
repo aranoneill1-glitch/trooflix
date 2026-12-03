@@ -3,6 +3,10 @@ import themePacks from "../../public/theme-packs.json";
 
 export const DEFAULT_APP_THEME_COLOR = "#09090B";
 
+// 31st image in the Abstract theme pack — default background when a user hasn't set a theme.
+export const DEFAULT_BACKDROP_IMAGE = "https://images.unsplash.com/photo-1607499699372-7bb722dff7e2?q=80&w=1600&auto=format&fit=crop";
+export const DEFAULT_BACKDROP_ID = "abstract-Hlkuojv_P6I";
+
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
 }

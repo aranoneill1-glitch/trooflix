@@ -13,7 +13,7 @@ import ProfileVideoListMeta from "@/components/ProfileVideoListMeta";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { getCachedUser, clearUserCache, getCachedVideos, getCachedProducts, invalidateVideosCache } from "@/lib/cache";
-import { getThemeBackdropStyle } from "@/lib/appTheme";
+import { getThemeBackdropStyle, DEFAULT_BACKDROP_IMAGE } from "@/lib/appTheme";
 import { createClient } from "@/utils/supabase/client";
 import MyTrooFlixContent from "@/components/MyTrooFlixContent";
 import StudioWidgets from "@/components/StudioWidgets";
@@ -370,7 +370,7 @@ export function CreatorDashboardContent({
     return num.toString();
   };
 
-  const bgStyle = getThemeBackdropStyle(profile?.backdrop_url);
+  const bgStyle = getThemeBackdropStyle(profile?.backdrop_url || DEFAULT_BACKDROP_IMAGE);
 
   const heroMedia =
     profileFeature?.mode === "custom" && profileFeature.mediaType === "video"
@@ -559,7 +559,7 @@ export function CreatorDashboardContent({
             ) : heroMedia?.type === "image" ? (
               <img src={heroMedia.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
             ) : profile?.backdrop_url && !profile.backdrop_url.startsWith("http") ? (
-              <div className="absolute inset-0" style={getThemeBackdropStyle(profile.backdrop_url)} />
+              <div className="absolute inset-0" style={getThemeBackdropStyle(profile.backdrop_url || DEFAULT_BACKDROP_IMAGE)} />
             ) : (
               <div className="absolute inset-0 bg-[#09090B]" />
             )}
