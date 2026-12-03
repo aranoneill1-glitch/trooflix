@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Home, Search, User, MessageCircle, ChevronDown } from "lucide-react";
+import { Home, Search, User, MessageCircle } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
+import { DashboardHeartIcon } from "@/components/StudioWidgets";
 import { createClient } from "@/utils/supabase/client";
 
 export default function MobileBottomNav() {
@@ -136,7 +137,7 @@ export default function MobileBottomNav() {
           aria-label="Open dashboard page"
         >
           <div className={`w-8 h-8 rounded-full bg-white/[0.08] border flex items-center justify-center ${isActive("/dashboard") ? "border-white/30" : "border-white/15"}`}>
-            <ChevronDown size={20} className={isActive("/dashboard") ? "text-white" : "text-white/70"} />
+            <DashboardHeartIcon size={20} className={isActive("/dashboard") ? "text-white" : "text-white/70"} />
           </div>
         </Link>
 

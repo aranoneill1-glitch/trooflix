@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Lock, LogOut } from "lucide-react";
 
-function DashboardHeartIcon({ size = 24, className, style }: { size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }) {
+export function DashboardHeartIcon({ size = 24, className, style }: { size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} style={style}>
       <rect width="7" height="9" x="3" y="3" rx="1.5" fill="currentColor" />
