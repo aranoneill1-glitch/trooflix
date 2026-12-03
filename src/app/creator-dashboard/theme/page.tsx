@@ -167,7 +167,7 @@ export default function ProfileThemePage() {
     setSelectedPattern("none");
     setSelectedColor(DEFAULT_COLOR);
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    await persistTheme(DEFAULT_COLOR, "none", imageUrl, true);
+    await persistTheme(DEFAULT_COLOR, "none", imageUrl, false);
   };
 
   const onReset = async () => {
@@ -341,7 +341,6 @@ export default function ProfileThemePage() {
                       ? getThemeBackdropStyle(getBackdropFromColor(selectedColor, p.pattern) || (p.pattern === "none" ? `linear-gradient(to bottom, ${selectedColor}, #09090b)` : JSON.stringify({ __trooflixTheme: true, v: 1, color: selectedColor, pattern: p.pattern })))
                       : { backgroundImage: `url(${p.image})`, backgroundSize: "cover", backgroundPosition: "center" }}
                   />
-                  <span className={`text-[11px] font-medium ${active ? "text-white" : "text-white/55"}`}>{p.label}</span>
                 </button>
               );
             })}
