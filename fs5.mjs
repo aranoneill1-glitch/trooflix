@@ -1,0 +1,11 @@
+import { chromium } from '@playwright/test';
+const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:390,height:844}});
+const logs=[]; p.on('console',m=>logs.push(m.text()));
+await p.goto('http://localhost:3000/feed',{waitUntil:'networkidle',timeout:60000}).catch(()=>{});
+await p.waitForTimeout(3000);
+await p.locator('[aria-label="Full screen"]').first().click({force:true});
+await p.waitForTimeout(800);
+console.log('LOGS', JSON.stringify(logs.filter(l=>l.includes('IMMERSIVE'))));
+console.log('Exit', await p.locator('[aria-label="Exit full screen"]').count());
+await b.close();
