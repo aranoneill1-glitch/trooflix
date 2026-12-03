@@ -13,6 +13,7 @@ import CacheWarmer from "@/components/CacheWarmer";
 import DesktopSidebar from "@/components/DesktopSidebar";
 import PWAInstallPopup from "@/components/PWAInstallPopup"; // <-- Import
 import AppThemeProvider from "@/components/AppThemeProvider";
+import MobileTabPager from "@/components/MobileTabPager";
 
 const geist = Geist({ subsets: ["latin"] });
 
@@ -114,7 +115,7 @@ export default function RootLayout({
           <TVNavigation />
           <DesktopSidebar />
           <div className="lg:pl-[72px] w-full min-h-screen">
-            {children}
+            <MobileTabPager>{children}</MobileTabPager>
           </div>
           <TrooflixAssistant />
           <PWAInstallPopup /> {/* <-- ADDED HERE */}
