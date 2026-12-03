@@ -624,17 +624,6 @@ export function CreatorDashboardContent({
                       <Pencil size={14} /> {uploadingProfileFeature ? "Uploading..." : "Change featured"}
                     </button>
                   </div>
-                  <div className="mt-6">
-                    <StudioWidgets
-                      active="profile"
-                      className="mb-0"
-                      dashboardLocked={false}
-                      onViewChange={(section) => {
-                        setIsDashboardView(section === "dashboard");
-                        setShowMyTrooFlix(false);
-                      }}
-                    />
-                  </div>
                 </div>
 
                 <div className="flex flex-col gap-6 lg:pl-4">
@@ -709,17 +698,6 @@ export function CreatorDashboardContent({
                     <a href="#" className="flex items-center gap-1.5 text-white hover:text-white transition-colors"><XIcon size={14} /><span className="text-xs font-semibold">{profile?.x_handle || "@x"}</span></a>
                   </div>
                   <p className="text-sm text-white leading-relaxed">{profile?.bio || "No bio yet."}</p>
-                  <div className="mt-5">
-                    <StudioWidgets
-                      active="profile"
-                      className="mb-0"
-                      dashboardLocked={false}
-                      onViewChange={(section) => {
-                        setIsDashboardView(section === "dashboard");
-                        setShowMyTrooFlix(false);
-                      }}
-                    />
-                  </div>
                 </div>
               </div>
 
