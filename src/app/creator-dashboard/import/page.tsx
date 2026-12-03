@@ -457,8 +457,7 @@ export default function ImportPage() {
               <div className="w-12 h-12 rounded-xl bg-red-600/20 flex items-center justify-center mb-4 group-hover:bg-red-600/30 transition">
                 <YouTubeIcon size={24} className="text-[#E53945]" />
               </div>
-              <h2 className="text-lg font-bold mb-1">YouTube</h2>
-              <p className="text-sm text-white/60">Import from a Google Takeout export (.zip) of your YouTube videos.</p>
+              <h2 className="text-lg font-bold">YouTube</h2>
             </button>
 
             <button
@@ -468,8 +467,7 @@ export default function ImportPage() {
               <div className="w-12 h-12 rounded-xl bg-pink-500/20 flex items-center justify-center mb-4 group-hover:bg-pink-500/30 transition">
                 <InstagramIcon size={24} className="text-pink-400" />
               </div>
-              <h2 className="text-lg font-bold mb-1">Instagram</h2>
-              <p className="text-sm text-white/60">Import videos/reels from your Instagram &quot;Download your information&quot; export (.zip).</p>
+              <h2 className="text-lg font-bold">Instagram</h2>
             </button>
           </div>
         )}
