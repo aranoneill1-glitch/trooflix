@@ -126,41 +126,36 @@ export default function MobileBottomNav() {
       style={{ transform: hidden ? "translateY(100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(100%)" : "translateY(0)" }}
     >
       <div className="flex items-center justify-around px-2 pt-1 pb-[calc(env(safe-area-inset-bottom)+16px)]">
-        <Link href="/" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
-          <Home size={22} className={isActive("/") ? "text-white" : "text-white/45"} />
-          <span className={`text-[11px] font-medium ${isActive("/") ? "text-white" : "text-white/45"}`}>Home</span>
-        </Link>
-
-        <Link href="/search" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
-          <Search size={22} strokeWidth={1.7} className={isActive("/search") ? "text-white" : "text-white/45"} />
-          <span className={`text-[11px] font-medium ${isActive("/search") ? "text-white" : "text-white/45"}`}>Search</span>
+        <Link href="/" className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Home">
+          <Home size={26} className={isActive("/") ? "text-white" : "text-white/45"} />
         </Link>
 
         <Link
           href="/dashboard"
-          className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0"
+          className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0"
           aria-label="Open dashboard page"
         >
-          <div className={`w-7 h-7 rounded-full bg-white/[0.08] border flex items-center justify-center ${isActive("/dashboard") ? "border-white/30" : "border-white/15"}`}>
-            <ChevronDown size={18} className={isActive("/dashboard") ? "text-white" : "text-white/70"} />
+          <div className={`w-8 h-8 rounded-full bg-white/[0.08] border flex items-center justify-center ${isActive("/dashboard") ? "border-white/30" : "border-white/15"}`}>
+            <ChevronDown size={20} className={isActive("/dashboard") ? "text-white" : "text-white/70"} />
           </div>
-          <span className={`text-[11px] font-medium ${isActive("/dashboard") ? "text-white" : "text-white/70"}`}>Dashboard</span>
         </Link>
 
-        <Link href="/messages" className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0" aria-label="Messages">
-          <MessageCircle size={22} strokeWidth={1.7} className={isActive("/messages") ? "text-white" : "text-white/45"} />
-          <span className={`text-[11px] font-medium ${isActive("/messages") ? "text-white" : "text-white/45"}`}>Messages</span>
+        <Link href="/search" className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Search">
+          <Search size={26} strokeWidth={1.7} className={isActive("/search") ? "text-white" : "text-white/45"} />
         </Link>
 
-        <Link href={profileHref} className="flex flex-col items-center justify-center gap-0 min-w-0 flex-1 pt-1.5 pb-0">
-          <div className={`w-[22px] h-[22px] rounded-full overflow-hidden border ${profileActive ? "border-white" : "border-white/30"} bg-white/10 flex items-center justify-center`}>
+        <Link href="/messages" className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Messages">
+          <MessageCircle size={26} strokeWidth={1.7} className={isActive("/messages") ? "text-white" : "text-white/45"} />
+        </Link>
+
+        <Link href={profileHref} className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Profile">
+          <div className={`w-[26px] h-[26px] rounded-full overflow-hidden border ${profileActive ? "border-white" : "border-white/30"} bg-white/10 flex items-center justify-center`}>
             {avatarUrl ? (
               <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
             ) : (
-              <User size={13} className={profileActive ? "text-white" : "text-white/55"} />
+              <User size={16} className={profileActive ? "text-white" : "text-white/55"} />
             )}
           </div>
-          <span className={`text-[11px] font-medium ${profileActive ? "text-white" : "text-white/45"}`}>Profile</span>
         </Link>
       </div>
     </nav>
