@@ -1254,7 +1254,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             </div>
           </div>
         ) : (
-        <>
         <div
           className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer pointer-events-auto max-w-[85%] min-w-0"
           onClick={toggleExpand}
@@ -1266,8 +1265,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             <span className="text-white/60 font-bold ml-1.5 hover:text-white">... more</span>
           )}
         </div>
-        <button onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }} className="w-11 h-11 rounded-full bg-black/50 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform pointer-events-auto shrink-0" aria-label="Full screen" title="Full screen"><Maximize2 size={22} strokeWidth={2} /></button>
-        </>
         )}
       </div>
 
