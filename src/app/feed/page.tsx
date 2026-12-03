@@ -3,7 +3,7 @@ import { getCachedUser, getCachedVideos, getCachedCreators } from "@/lib/cache";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw, X, Maximize2, Minimize2 } from "lucide-react";
+import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw, X, Maximize2, Minimize2, Repeat2 } from "lucide-react";
 import LikeButton, { externalLike } from "@/components/LikeButton";
 import { motion, AnimatePresence } from "framer-motion";
 import CommentSheet from "@/components/CommentSheet";
@@ -347,14 +347,6 @@ export default function ShortsFeedPage() {
       {activeVideo && !immersive && (
         <div className="lg:hidden fixed inset-x-0 bottom-0 z-[260] pointer-events-auto bg-transparent px-4 pb-[18px] pt-3">
           <div className="mx-auto flex w-full max-w-[420px] items-center justify-around px-2 py-1">
-            <button
-              onClick={toggleMute}
-              aria-label={isMuted ? "Unmute reel" : "Mute reel"}
-              className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
-            >
-              {isMuted ? <VolumeX size={26} strokeWidth={2.2} /> : <Volume2 size={26} strokeWidth={2.2} />}
-            </button>
-
             <div className="flex items-center justify-center min-w-0 flex-1 text-white">
               <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={28} showCount={true} stacked={false} />
             </div>
@@ -382,10 +374,20 @@ export default function ShortsFeedPage() {
               {Number(tipCounts[String(activeVideo.id)] || 0) > 0 && <span className="text-[13px] font-extrabold tracking-tight">{Number(tipCounts[String(activeVideo.id)] || 0).toLocaleString()}</span>}
             </button>
 
-            <div className="flex items-center justify-center gap-1.5 min-w-0 flex-1 text-white">
-              <Eye size={28} strokeWidth={2.2} className="text-white/90" />
-              <span className="text-[13px] font-extrabold tracking-tight">{(viewCounts[activeVideo.id] ?? Number((activeVideo as any).views || 0)) || 0}</span>
-            </div>
+            <button
+              onClick={() => { /* reshare */ }}
+              aria-label="Reshare"
+              className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
+            >
+              <Repeat2 size={28} strokeWidth={2.2} className="text-white/90" />
+            </button>
+
+            <button
+              aria-label="Send"
+              className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
+            >
+              <Send size={28} strokeWidth={2.2} className="text-white/90" />
+            </button>
           </div>
         </div>
       )}
@@ -1099,13 +1101,19 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
     <div className="relative w-full h-[100dvh] snap-start snap-always bg-black flex items-center justify-center overflow-hidden">
       <div className={`absolute top-0 left-0 right-0 z-[200] pt-[calc(env(safe-area-inset-top)+24px)] pb-4 px-4 flex items-center justify-between pointer-events-none transition-opacity duration-150 ${immersive ? "opacity-0" : "opacity-100"}`}>
         
-        <button
-          onClick={handleClose}
-          aria-label="Close"
-          className="pointer-events-auto w-10 h-10 flex items-center justify-center rounded-full bg-black/40 text-white"
-        >
-          <X size={24} strokeWidth={2.2} />
-        </button>
+        <div className="flex items-center gap-2 pointer-events-auto">
+          <div className="flex items-center gap-1.5 text-white drop-shadow-md">
+            <Eye size={20} strokeWidth={2.2} className="text-white/90" />
+            <span className="text-[13px] font-extrabold tracking-tight">{Number((video as any).views || 0) || 0}</span>
+          </div>
+          <button
+            onClick={handleClose}
+            aria-label="Close"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-black/40 text-white"
+          >
+            <X size={24} strokeWidth={2.2} />
+          </button>
+        </div>
       </div>
       <video
         ref={videoRef}
@@ -1239,6 +1247,16 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
           </div>
         </div>
       )}
+
+      {/* volume: moved out of bottom bar; sits left of fullscreen button, transparent */}
+      <button
+        onClick={(e) => { e.stopPropagation(); onToggleMute(); }}
+        aria-label={isMuted ? "Unmute reel" : "Mute reel"}
+        className="absolute right-[4.5rem] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-40 w-11 h-11 rounded-full bg-transparent border-0 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform pointer-events-auto"
+        style={{ background: "transparent", backdropFilter: "none", WebkitBackdropFilter: "none" }}
+      >
+        {isMuted ? <VolumeX size={26} strokeWidth={2.2} /> : <Volume2 size={26} strokeWidth={2.2} />}
+      </button>
 
       {/* fullscreen toggle: transparent, opposite corner of avatar (bottom-right), outside tap-screen */}
       <button
