@@ -1280,6 +1280,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             </div>
           </div>
           )}
+          {!immersive && (
           <div
             className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer min-w-0"
             onClick={toggleExpand}
@@ -1291,6 +1292,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               <span className="text-white/60 font-bold ml-1.5 hover:text-white">... more</span>
             )}
           </div>
+          )}
         </div>
       </div>
 
