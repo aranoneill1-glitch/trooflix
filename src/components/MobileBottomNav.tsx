@@ -1,108 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Home, Search, User, MessageCircle, ChevronDown } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
 import { createClient } from "@/utils/supabase/client";
 
-/* ------------------------------------------------------------------ */
-/* Instagram-style swipe between the 5 bottom tabs                     */
-/*                                                                     */
-/* Non-destructive: no markup/layout changes. We listen for a clear    */
-/* horizontal flick and router.push() to the prev/next tab. Swipes     */
-/* that start on interactive elements, inside horizontal scrollers,    */
-/* inner pagers (SwipeTabs/Embla), modal dialogs, or at screen edges   */
-/* are ignored so existing gestures keep working.                      */
-/* ------------------------------------------------------------------ */
-
-const TAB_COUNT = 5;
-// Order matches the rendered nav: Home, Search, Dashboard, Messages, Profile.
-const TAB_HREFS_STATIC = ["/", "/search", "/dashboard", "/messages"];
-
-const SWIPE_MIN_DISTANCE_PX = 70; // required horizontal travel
-const SWIPE_HORIZONTAL_RATIO = 1.5; // dx must exceed dy * ratio (reject scrolls/diagonals)
-const SWIPE_EDGE_GUARD_PX = 24; // ignore gestures starting at screen edge (native back, etc.)
-const SWIPE_DEDUPE_MS = 600; // guard against duplicate mounts / repeated events
-
-const SWIPE_IGNORE_SELECTOR = [
-  "input",
-  "textarea",
-  "select",
-  "option",
-  "[contenteditable='true']",
-  "[contenteditable='']",
-  "[role='slider']",
-  "[role='textbox']",
-  "[role='tab']",
-  "[role='tablist']",
-  "video",
-  "audio",
-  "canvas",
-  "iframe",
-  "[aria-modal='true']",
-  "[role='dialog']",
-  // app-level opt-outs + inner pagers
-  "[data-no-tab-swipe]",
-  "[data-embla-no-drag]",
-  "[data-watch-drag='false']",
-  ".swipe-tabs",
-  ".swipe-tabs__viewport",
-  ".swipe-tabs__container",
-  ".bottom-tab-bar",
-].join(",");
-
-// Module-level dedupe so multiple <MobileBottomNav/> mounts can't double-navigate.
-let lastHandledTouchEnd: Event | null = null;
-let lastTabNav = { href: "", time: 0 };
-
-/** Which bottom tab is active; -1 when not on one of the 5 tab roots. */
-function getActiveTabIndex(pathname: string | null): number {
-  const p = pathname || "/";
-  if (p === "/") return 0;
-  if (p === "/search") return 1;
-  if (p === "/dashboard") return 2;
-  if (p === "/messages") return 3;
-  // Profile tab root (query params like ?studioTab=profile are not part of pathname)
-  if (p === "/creator-dashboard" || p.startsWith("/profile/")) return 4;
-  return -1;
-}
-
-/** True if `start` or any ancestor can scroll horizontally right now. */
-function isInsideHorizontallyScrollable(start: Element): boolean {
-  let el: Element | null = start;
-  while (el) {
-    if (el instanceof HTMLElement) {
-      const overflowX = window.getComputedStyle(el).overflowX;
-      if (
-        (overflowX === "auto" || overflowX === "scroll" || overflowX === "overlay") &&
-        el.scrollWidth > el.clientWidth + 1
-      ) {
-        return true;
-      }
-    }
-    if (el === document.body || el === document.documentElement) break;
-    el = el.parentElement;
-  }
-  return false;
-}
-
-function shouldIgnoreSwipeTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return true;
-  if (target.closest(SWIPE_IGNORE_SELECTOR)) return true;
-  return isInsideHorizontallyScrollable(target);
-}
-
 export default function MobileBottomNav() {
   const pathname = usePathname();
-  const router = useRouter();
-  // Refs for the once-attached swipe listener (always read latest values).
-  const routerRef = useRef<ReturnType<typeof useRouter> | null>(null);
-  const pathnameRef = useRef<string | null>(null);
-  const profileHrefRef = useRef<string>("/login");
-  const navVisibleRef = useRef(true);
-  const touchStartRef = useRef<{ id: number; x: number; y: number; ignore: boolean } | null>(null);
   const [isTVApp, setIsTVApp] = useState(false);
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -211,89 +117,8 @@ export default function MobileBottomNav() {
 
   const isFeed = pathname === "/feed" || pathname.startsWith("/feed/");
 
-  // Whether the nav is rendered and tab-swiping should respond.
-  const navVisible = !isTVApp && !isPlayerOpen && !isFeed;
-
-  // Keep refs fresh for the once-attached document listener.
-  useEffect(() => {
-    routerRef.current = router;
-    pathnameRef.current = pathname;
-    profileHrefRef.current = profileHref;
-    navVisibleRef.current = navVisible;
-  });
-
-  // Attach swipe-to-switch-tabs once. Never prevents vertical scrolling;
-  // only acts on a clear horizontal flick and swallows the trailing click.
-  useEffect(() => {
-    const onTouchStart = (e: TouchEvent) => {
-      if (!navVisibleRef.current) { touchStartRef.current = null; return; }
-      if (e.touches.length !== 1) { touchStartRef.current = null; return; } // ignore multi-touch
-      const t = e.touches[0];
-      // Reserve screen edges for native gestures (iOS back, etc.)
-      if (t.clientX <= SWIPE_EDGE_GUARD_PX || t.clientX >= window.innerWidth - SWIPE_EDGE_GUARD_PX) {
-        touchStartRef.current = null;
-        return;
-      }
-      touchStartRef.current = {
-        id: t.identifier,
-        x: t.clientX,
-        y: t.clientY,
-        ignore: shouldIgnoreSwipeTarget(e.target),
-      };
-    };
-
-    const onTouchEnd = (e: TouchEvent) => {
-      const start = touchStartRef.current;
-      touchStartRef.current = null;
-      if (!start || start.ignore) return;
-      if (!navVisibleRef.current) return;
-      if (e === lastHandledTouchEnd) return; // dedupe duplicate mounts
-      if (e.touches.length > 0) return; // another finger still down
-
-      let end: Touch | null = null;
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === start.id) { end = e.changedTouches[i]; break; }
-      }
-      if (!end) return;
-
-      const dx = end.clientX - start.x;
-      const dy = end.clientY - start.y;
-      if (Math.abs(dx) < SWIPE_MIN_DISTANCE_PX) return;
-      if (Math.abs(dx) < Math.abs(dy) * SWIPE_HORIZONTAL_RATIO) return;
-
-      const currentIndex = getActiveTabIndex(pathnameRef.current);
-      if (currentIndex < 0) return;
-      const targetIndex = dx < 0 ? currentIndex + 1 : currentIndex - 1; // swipe left → next tab
-      if (targetIndex < 0 || targetIndex >= TAB_COUNT) return; // no wrap-around (Instagram-style)
-
-      const href = targetIndex < TAB_HREFS_STATIC.length
-        ? TAB_HREFS_STATIC[targetIndex]
-        : profileHrefRef.current; // last tab = Profile
-      if (!href) return;
-
-      lastHandledTouchEnd = e;
-      const now = Date.now();
-      if (lastTabNav.href === href && now - lastTabNav.time < SWIPE_DEDUPE_MS) return;
-      lastTabNav = { href, time: now };
-
-      // Swallow the synthetic click that would follow the flick.
-      e.preventDefault();
-      routerRef.current?.push(href);
-    };
-
-    const onTouchCancel = () => { touchStartRef.current = null; };
-
-    document.addEventListener("touchstart", onTouchStart, { passive: true });
-    document.addEventListener("touchend", onTouchEnd, { passive: false });
-    document.addEventListener("touchcancel", onTouchCancel, { passive: true });
-    return () => {
-      document.removeEventListener("touchstart", onTouchStart);
-      document.removeEventListener("touchend", onTouchEnd);
-      document.removeEventListener("touchcancel", onTouchCancel);
-    };
-  }, []);
-
-  if (!navVisible) return null;
+  if (isTVApp || isPlayerOpen) return null;
+  if (isFeed) return null;
 
   return (
     <nav
