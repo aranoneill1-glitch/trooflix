@@ -318,7 +318,8 @@ export default function ThreadPage() {
     }
   };
 
-  const name = other?.display_name || other?.username || "User";
+  // Empty until the chat/profile loads correctly (no "User" placeholder).
+  const name = other?.display_name || other?.username || "";
 
   const blocks: Array<
     | { kind: "day"; key: string; label: string }
@@ -467,30 +468,33 @@ export default function ThreadPage() {
             <ChevronLeft size={22} className="text-white" />
           </button>
 
-          <Link
-            href={`/u/${otherId}`}
-            className="flex items-center gap-3 flex-1 min-w-0"
-          >
-            <div className="w-10 h-10 rounded-full bg-[#E53945] flex items-center justify-center overflow-hidden flex-shrink-0">
-              {other?.avatar_url ? (
-                <img src={other.avatar_url} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-white font-bold text-sm">
-                  {(name[0] || "?").toUpperCase()}
-                </span>
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="font-semibold text-sm inline-flex items-center gap-1.5 max-w-full text-white">
-                <span className="truncate">{name}</span>
-                {other?.verification_tick && other.verification_tick !== "none" && <VerifiedBadge size={13} variant={other.verification_tick as any} />}
-              </p>
-              <p className="text-xs text-white/50 truncate">
-                {other?.username ? other.username : ""}
-              </p>
-            </div>
-          
-        </Link>
+          {/* Nothing until the chat + profile load correctly (no "User"/red-"U" placeholder). */}
+          {other && (
+            <Link
+              href={`/u/${otherId}`}
+              className="flex items-center gap-3 flex-1 min-w-0"
+            >
+              <div className="w-10 h-10 rounded-full bg-[#E53945] flex items-center justify-center overflow-hidden flex-shrink-0">
+                {other.avatar_url ? (
+                  <img src={other.avatar_url} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-white font-bold text-sm">
+                    {name ? name[0].toUpperCase() : ""}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold text-sm inline-flex items-center gap-1.5 max-w-full text-white">
+                  <span className="truncate">{name}</span>
+                  {other.verification_tick && other.verification_tick !== "none" && <VerifiedBadge size={13} variant={other.verification_tick as any} />}
+                </p>
+                <p className="text-xs text-white/50 truncate">
+                  {other.username ? other.username : ""}
+                </p>
+              </div>
+
+            </Link>
+          )}
         {/* Call button — Plus/Creator only */}
         {userTier !== "free" && other && (
           <div className="ml-auto flex items-center gap-1">
