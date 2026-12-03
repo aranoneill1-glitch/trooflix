@@ -8,7 +8,6 @@ import { Search, Plus, CheckCheck, Trash2 } from "lucide-react";
 import { Phone as PhoneIcon } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import TabSwipeViewTransition from "@/components/TabSwipeViewTransition";
 import { createClient } from "@/utils/supabase/client";
 import { useRealtimeDMs } from "@/hooks/useRealtimeDMs";
 import { getCachedUser } from "@/lib/cache";
@@ -331,7 +330,6 @@ export default function MessagesInbox() {
   const totalUnread = conversations.reduce((n, c) => n + c.unread_count, 0);
 
   return (
-    <TabSwipeViewTransition>
     <main className="flex flex-col text-white overflow-hidden relative" style={{ background: profileBackdrop ? "transparent" : "#000000", height: "100dvh" }}>
       {bgStyle && (
         <div className="fixed inset-0 z-0" style={bgStyle as any}>
@@ -636,6 +634,5 @@ export default function MessagesInbox() {
       )}
       </div>
     </main>
-    </TabSwipeViewTransition>
   );
 }

@@ -155,7 +155,7 @@ export default function TopBar({ onMenu }: Props) {
       )}
       <div
         className="fixed top-0 left-0 lg:left-[72px] right-0 z-[200] transition-transform duration-300 ease-out"
-        style={{ transform: hidden ? "translateY(-100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(-100%)" : "translateY(0)", viewTransitionName: "top-bar" }}
+        style={{ transform: hidden ? "translateY(-100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(-100%)" : "translateY(0)" }}
       >
         <div
           className="bg-[#09090B]/35 backdrop-blur-xl"

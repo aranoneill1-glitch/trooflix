@@ -24,7 +24,6 @@ import ShortPreviewFrame from "@/components/ShortPreviewFrame";
 
 import VideoFramePicker from "@/components/VideoFramePicker";
 import { CreatorDashboardContent } from "@/components/CreatorDashboardContent";
-import TabSwipeViewTransition from "@/components/TabSwipeViewTransition";
 
 
 const InstagramIcon = ({ size = 16 }: { size?: number }) => (
@@ -39,10 +38,8 @@ const XIcon = ({ size = 16 }: { size?: number }) => (
 
 export default function CreatorDashboardPage() {
   return (
-    <TabSwipeViewTransition>
-      <Suspense fallback={<div className="min-h-screen bg-[#09090B] flex items-center justify-center"><div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" /></div>}>
-        <CreatorDashboardContent />
-      </Suspense>
-    </TabSwipeViewTransition>
+    <Suspense fallback={<div className="min-h-screen bg-[#09090B] flex items-center justify-center"><div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" /></div>}>
+      <CreatorDashboardContent />
+    </Suspense>
   );
 }

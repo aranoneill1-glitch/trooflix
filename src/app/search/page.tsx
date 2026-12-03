@@ -5,7 +5,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Clock, Filter } from "lucide-react";
 import Link from "next/link";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import TabSwipeViewTransition from "@/components/TabSwipeViewTransition";
 import TopBar from "@/components/TopBar";
 import { createClient } from "@/utils/supabase/client";
 import VerifiedBadge from "@/components/VerifiedBadge";
@@ -473,10 +472,8 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <TabSwipeViewTransition>
-      <Suspense fallback={<div className="min-h-screen bg-[#09090B] flex items-center justify-center"><div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" /></div>}>
-        <SearchContent />
-      </Suspense>
-    </TabSwipeViewTransition>
+    <Suspense fallback={<div className="min-h-screen bg-[#09090B] flex items-center justify-center"><div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" /></div>}>
+      <SearchContent />
+    </Suspense>
   );
 }
