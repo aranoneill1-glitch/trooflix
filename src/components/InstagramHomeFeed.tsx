@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Trash2, User, Volume2, VolumeX } from "lucide-react";
-import QuickAccessTiles from "@/components/QuickAccessTiles";
 import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@/components/QuickAccessTour";
 import LikeButton from "@/components/LikeButton";
 import CommentSheet from "@/components/CommentSheet";
@@ -190,7 +189,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   const postRefs = useRef<Map<number, HTMLElement>>(new Map());
   const [activeType, setActiveType] = useState<MainType | null>(null);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const mediaRefs = useRef<Map<number, HTMLVideoElement | null>>(new Map());
   const registerMedia = React.useCallback((id: number, el: HTMLVideoElement | null) => {
@@ -385,13 +383,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
       {/* Quick access — below the fixed top bar */}
       <div className="pb-3 border-b border-white/[0.06]">
-        <QuickAccessTiles
-          categoriesOpen={showCategoryDropdown}
-          onToggleCategories={() => setShowCategoryDropdown((v) => !v)}
-        />
-
-        {showCategoryDropdown && (
-          <div className="mt-3 px-3">
+        <div className="mt-3 px-3">
             <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
               {ALL_CATEGORIES.map((c) => {
                   const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
@@ -420,7 +412,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 })}
               </div>
             </div>
-        )}
 
         {(activeType || activeCategory) && (
           <button onClick={() => { setActiveType(null); setActiveCategory(null); }} className="mt-3 mx-3 inline-flex items-center gap-1 text-[11px] text-white/45">

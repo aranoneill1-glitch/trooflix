@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Video, CheckCircle2, MessageSquare, Eye, Star, Pencil,
-  ShoppingBag, LayoutDashboard, LayoutGrid, List, Package, Palette, Camera, Trash2, X, Radio, Inbox, Plus, Play, Lock, Shield, CreditCard, Mic, Film, Music, Image as ImageIcon, Loader2, Repeat2, BarChart3, Settings, UserCog
+  ShoppingBag, LayoutDashboard, LayoutGrid, List, Package, Palette, Camera, Trash2, X, Radio, Inbox, Plus, Play, Lock, Shield, CreditCard, Mic, Film, Music, Image as ImageIcon, Loader2, Repeat2, BarChart3, Settings, UserCog, Coins
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -922,6 +922,7 @@ export function CreatorDashboardContent({
                 { id: "shop", label: "Shop", icon: ShoppingBag, from: "#FBBF24", to: "#D97706", href: "/creator-dashboard/shop" },
                 { id: "orders", label: "Orders", icon: Package, from: "#38BDF8", to: "#0284C7", href: "/creator-dashboard/orders" },
                 { id: "subs", label: "Subs", icon: Star, from: "#FACC15", to: "#CA8A04", href: "/creator-dashboard/subscriptions" },
+                { id: "market", label: "Market", icon: ShoppingBag, from: "#FBBF24", to: "#D97706", href: "/merchandise" },
               ],
             },
             {
@@ -931,6 +932,12 @@ export function CreatorDashboardContent({
                 { id: "edit-profile", label: "Edit Profile", icon: Pencil, from: "#60A5FA", to: "#2563EB", href: "/creator-dashboard/settings" },
                 { id: "theme", label: "Theme", icon: Palette, from: "#C084FC", to: "#7C3AED", href: "/creator-dashboard/theme" },
                 { id: "account-type", label: "Account", icon: UserCog, from: "#A78BFA", to: "#6D28D9", onClick: () => setShowAccountType(true) },
+              ],
+            },
+            {
+              title: "Troocoins",
+              items: [
+                { id: "troocoins", label: "Troocoins", icon: Coins, from: "#F5C518", to: "#CA8A04", href: "/troocoins" },
               ],
             },
           ].map((section) => (
