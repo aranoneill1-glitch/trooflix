@@ -131,6 +131,10 @@ export default function MobileBottomNav() {
           <Home size={26} className={isActive("/") ? "text-white" : "text-white/45"} />
         </Link>
 
+        <Link href="/search" className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Search">
+          <Search size={26} strokeWidth={1.7} className={isActive("/search") ? "text-white" : "text-white/45"} />
+        </Link>
+
         <Link
           href="/dashboard"
           className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0"
@@ -139,10 +143,6 @@ export default function MobileBottomNav() {
           <div className={`w-8 h-8 rounded-full bg-white/[0.08] border flex items-center justify-center ${isActive("/dashboard") ? "border-white/30" : "border-white/15"}`}>
             <DashboardHeartIcon size={20} className={isActive("/dashboard") ? "text-white" : "text-white/70"} />
           </div>
-        </Link>
-
-        <Link href="/search" className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Search">
-          <Search size={26} strokeWidth={1.7} className={isActive("/search") ? "text-white" : "text-white/45"} />
         </Link>
 
         <Link href="/messages" className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Messages">
