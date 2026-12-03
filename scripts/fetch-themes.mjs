@@ -23,7 +23,7 @@ const TABS = [
   { category: 'cities', label: 'Cities', query: 'city skyline' },
   { category: 'abstract', label: 'Abstract', query: 'abstract' },
 ];
-const PER_TAB = 50;
+const PER_TAB = 100;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
