@@ -152,7 +152,7 @@ function SwipeableRow({
           }
         }}
         style={{ transform: `translateX(${offset}px)`, transition: dragging ? "none" : "transform 0.2s ease-out", touchAction: "pan-y" }}
-        className="relative bg-black"
+        className="relative bg-transparent"
       >
         {children}
       </div>
@@ -411,7 +411,7 @@ export default function MessagesInbox() {
       </div>
 
       {/* Scrollable list - GREY BACKGROUND APPLIED HERE */}
-      <div className={`flex-1 overflow-y-auto pb-24 lg:pb-4 ${profileBackdrop ? "bg-black/25" : "bg-black"} ${activeTab === "calls" ? "hidden" : ""}`}>
+      <div className={`flex-1 overflow-y-auto pb-24 lg:pb-4 bg-transparent ${activeTab === "calls" ? "hidden" : ""}`}>
         <div className="max-w-3xl mx-auto">
         {loading && (
           <p className="text-white/50 py-12 text-center px-6">Loading…</p>
