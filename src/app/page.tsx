@@ -46,6 +46,8 @@ import LikeButton from "@/components/LikeButton";
 import SearchResults from "@/components/SearchResults";
 import DirectoryHome from "@/components/DirectoryHome";
 import InstagramHomeFeed from "@/components/InstagramHomeFeed";
+import MobileBottomNav from "@/components/MobileBottomNav";
+import TabSwipeViewTransition from "@/components/TabSwipeViewTransition";
 import TextOverlayRenderer from "@/components/TextOverlay";
 import CommentSheet from "@/components/CommentSheet";
 import { getAllProgress } from "@/lib/progress";
@@ -335,7 +337,7 @@ export default function Home() {
 
   return (
     <>
-        
+        <TabSwipeViewTransition>
         <main className="min-h-screen text-white overflow-x-hidden pb-20 lg:pb-0 relative bg-[#09090B]">
       <div
         aria-hidden
@@ -517,7 +519,8 @@ export default function Home() {
       {gateVideo && <AuthPlaybackGate onClose={() => setGateVideo(null)} videoTitle={gateVideo.title} />}
       </div>
     </main>
-        
+        </TabSwipeViewTransition>
+        <MobileBottomNav />
     </>
   );
 }
