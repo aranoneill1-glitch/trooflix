@@ -4,7 +4,7 @@ import { getThemeBackdropStyle, parseThemeBackdrop } from "@/lib/appTheme";
 
 import { useEffect, useState , useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { CreditCard, Wallet, UserPlus, MessageSquare, CheckCircle2, LayoutGrid, List, ShoppingBag, Star, Lock, GripVertical, X, Film, Mic, Video, Music, Repeat2 } from "lucide-react";
+import { CreditCard, Wallet, UserPlus, MessageSquare, CheckCircle2, LayoutGrid, List, ShoppingBag, Star, Lock, GripVertical, X, Film, Mic, Video, Music, Repeat2, Heart, MessageCircle, Coins, Eye } from "lucide-react";
 import CommentSheet from "@/components/CommentSheet";
 import Comments from "@/components/Comments";
 import Link from "next/link";
@@ -31,6 +31,54 @@ function timeAgo(iso?: string): string {
   if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
   if (diff < 2592000) return `${Math.floor(diff / 604800)}w ago`;
   return new Date(iso).toLocaleDateString();
+}
+
+
+function formatCount(n: number): string {
+  if (!n || n < 1000) return String(n || 0);
+  if (n < 1000000) return (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1).replace(/\.0$/, "") + "K";
+  return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+}
+
+/** Row 1: title. Row 2: likes · comments · tips · reshares · views. Keeps image; layout-only. */
+function ProfileVideoListMeta({ video }: { video: any }) {
+  const [counts, setCounts] = useState({ likes: 0, comments: 0, tips: 0, reshares: 0 });
+  useEffect(() => {
+    let cancelled = false;
+    const id = video.id;
+    Promise.all([
+      fetch("/api/like-counts").then(r => r.json()).catch(() => null),
+      fetch("/api/comment-counts").then(r => r.json()).catch(() => null),
+      fetch(`/api/tips/counts?videoIds=${encodeURIComponent(String(id))}`).then(r => r.json()).catch(() => null),
+      fetch(`/api/reposts?post_ids=${encodeURIComponent(String(id))}`).then(r => r.json()).catch(() => null),
+    ]).then(([likes, comments, tips, reposts]) => {
+      if (cancelled) return;
+      setCounts({
+        likes: Number(likes?.counts?.[id] ?? likes?.counts?.[String(id)] ?? 0) || 0,
+        comments: Number(comments?.counts?.[id] ?? comments?.counts?.[String(id)] ?? 0) || 0,
+        tips: Number(tips?.videos?.[id] ?? tips?.videos?.[String(id)] ?? 0) || 0,
+        reshares: Number(reposts?.counts?.[id] ?? reposts?.counts?.[String(id)] ?? 0) || 0,
+      });
+    });
+    return () => { cancelled = true; };
+  }, [video.id]);
+
+  const views = Number(video.views ?? video.viewCount ?? video.view_count ?? 0) || 0;
+
+  return (
+    <div className="min-w-0 flex-1 flex flex-col justify-center gap-1.5">
+      {/* Row 1: title */}
+      <div className="text-sm font-bold text-white leading-snug line-clamp-2">{video.title}</div>
+      {/* Row 2: counts */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-white/55">
+        <span className="inline-flex items-center gap-1" title="Likes"><Heart size={12} className="text-white/45" />{formatCount(counts.likes)}</span>
+        <span className="inline-flex items-center gap-1" title="Comments"><MessageCircle size={12} className="text-white/45" />{formatCount(counts.comments)}</span>
+        <span className="inline-flex items-center gap-1" title="Tips"><Coins size={12} className="text-white/45" />{formatCount(counts.tips)}</span>
+        <span className="inline-flex items-center gap-1" title="Reshares"><Repeat2 size={12} className="text-white/45" />{formatCount(counts.reshares)}</span>
+        <span className="inline-flex items-center gap-1" title="Views"><Eye size={12} className="text-white/45" />{formatCount(views)}</span>
+      </div>
+    </div>
+  );
 }
 
 export default function PublicProfilePage() {
@@ -613,10 +661,7 @@ export default function PublicProfilePage() {
                         <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                           {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white" /></div>}
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-sm font-bold text-white truncate">{video.title}</div>
-                          <div className="text-[11px] text-white">Reshared</div>
-                        </div>
+                        <ProfileVideoListMeta video={video} />
                       </Link>
                     ))}
                   </div>
@@ -747,7 +792,7 @@ export default function PublicProfilePage() {
                               <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                                 <ShortPreviewFrame src={video.videoUrl || video.bitchuteUrl} poster={video.posterUrl || video.backdropUrl} alt="" />
                               </div>
-                              <span className="text-sm font-bold text-white truncate">{video.title}</span>
+                              <ProfileVideoListMeta video={video} />
                             </Link>
                           );
                         }
@@ -756,7 +801,7 @@ export default function PublicProfilePage() {
                             <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                               <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                             </div>
-                            <span className="text-sm font-bold text-white truncate flex-1 min-w-0">{video.title}</span>
+                            <ProfileVideoListMeta video={video} />
                             <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white">
                               {isPodcast ? <Mic size={14} /> : <Film size={14} />}
                             </div>
