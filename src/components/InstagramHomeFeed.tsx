@@ -383,7 +383,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
       {/* Quick access — below the fixed top bar */}
       <div className="pb-3 border-b border-white/[0.06]">
-        <div className="mt-3 px-3">
+        <div className="mt-1.5 px-3">
             <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
               {ALL_CATEGORIES.map((c) => {
                   const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
