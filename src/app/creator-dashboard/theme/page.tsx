@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Palette, Check, ImagePlus, Loader2 } from "lucide-react";
+import { Palette, Check, ImagePlus, Loader2, Search } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { apiFetch } from "@/lib/api-fetch";
@@ -26,6 +26,10 @@ export default function ProfileThemePage() {
   const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOR);
   const [selectedPattern, setSelectedPattern] = useState<ThemePattern>("none");
   const [activeTab, setActiveTab] = useState<string>(THEME_TABS[0]?.category ?? "nature");
+  const [unsplashQuery, setUnsplashQuery] = useState("");
+  const [unsplashResults, setUnsplashResults] = useState<{ id: string; label: string; image: string }[]>([]);
+  const [unsplashLoading, setUnsplashLoading] = useState(false);
+  const [unsplashSearched, setUnsplashSearched] = useState(false);
   const [customImage, setCustomImage] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -133,6 +137,37 @@ export default function ProfileThemePage() {
     setCustomImage("");
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     await persistTheme(selectedColor, pattern, "", true);
+  };
+
+  const searchUnsplash = async () => {
+    const q = unsplashQuery.trim();
+    if (!q) return;
+    setUnsplashLoading(true);
+    try {
+      const res = await apiFetch(`/api/unsplash/search?q=${encodeURIComponent(q)}&per_page=30`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setUnsplashResults(Array.isArray(data?.results) ? data.results : []);
+        setUnsplashSearched(true);
+        setActiveTab("unsplash");
+      } else {
+        setUnsplashResults([]);
+        setUnsplashSearched(true);
+      }
+    } catch {
+      setUnsplashResults([]);
+      setUnsplashSearched(true);
+    } finally {
+      setUnsplashLoading(false);
+    }
+  };
+
+  const applyUnsplashImage = async (imageUrl: string) => {
+    setCustomImage(imageUrl);
+    setSelectedPattern("none");
+    setSelectedColor(DEFAULT_COLOR);
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    await persistTheme(DEFAULT_COLOR, "none", imageUrl, true);
   };
 
   const onReset = async () => {
@@ -272,24 +307,47 @@ export default function ProfileThemePage() {
               );
             })}
           </div>
+          {/* Unsplash search -> full grid like the tabs */}
+          <div className="mb-3 flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5">
+            <Search size={16} className="text-white/45 shrink-0" />
+            <input
+              value={unsplashQuery}
+              onChange={(e) => setUnsplashQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") void searchUnsplash(); }}
+              placeholder="Search Unsplash images…"
+              className="flex-1 bg-transparent text-sm text-white placeholder:text-white/40 outline-none"
+              aria-label="Search Unsplash images"
+            />
+            <button type="button" onClick={() => void searchUnsplash()} disabled={unsplashLoading} className="text-xs font-semibold text-white/70 hover:text-white disabled:opacity-50">
+              {unsplashLoading ? "Searching…" : "Search"}
+            </button>
+          </div>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-            {THEME_PATTERNS_ALL.filter((p) => p.category === activeTab).map((p) => {
-              const active = !customImage && selectedPattern === p.id;
+            {(activeTab === "unsplash"
+              ? unsplashResults.map((p) => ({ id: `usp-${p.id}`, label: p.label, image: p.image, pattern: null as null }))
+              : THEME_PATTERNS_ALL.filter((p) => p.category === activeTab).map((p) => ({ id: p.id, label: p.label, image: p.image, pattern: p.id as string | null }))
+            ).map((p) => {
+              const active = !customImage && p.pattern != null && selectedPattern === p.pattern;
               return (
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => onPatternSelect(p.id)}
+                  onClick={() => { if (p.pattern != null) { void onPatternSelect(p.pattern); } else if (p.image) { void applyUnsplashImage(p.image); } }}
                   className={`group flex flex-col items-center gap-2`}
                 >
                   <div
                     className={`w-full aspect-square rounded-2xl border overflow-hidden transition ${active ? "border-[#E53945] ring-2 ring-[#E53945]/30" : "border-white/10 hover:border-white/25"}`}
-                    style={getThemeBackdropStyle(getBackdropFromColor(selectedColor, p.id) || (p.id === "none" ? `linear-gradient(to bottom, ${selectedColor}, #09090b)` : JSON.stringify({ __trooflixTheme: true, v: 1, color: selectedColor, pattern: p.id })))}
+                    style={p.pattern != null
+                      ? getThemeBackdropStyle(getBackdropFromColor(selectedColor, p.pattern) || (p.pattern === "none" ? `linear-gradient(to bottom, ${selectedColor}, #09090b)` : JSON.stringify({ __trooflixTheme: true, v: 1, color: selectedColor, pattern: p.pattern })))
+                      : { backgroundImage: `url(${p.image})`, backgroundSize: "cover", backgroundPosition: "center" }}
                   />
                   <span className={`text-[11px] font-medium ${active ? "text-white" : "text-white/55"}`}>{p.label}</span>
                 </button>
               );
             })}
+            {activeTab === "unsplash" && unsplashSearched && !unsplashLoading && unsplashResults.length === 0 && (
+              <p className="col-span-full text-sm text-white/50 py-8 text-center">No Unsplash images for that search.</p>
+            )}
           </div>
         </div>
 
