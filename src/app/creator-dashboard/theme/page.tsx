@@ -8,7 +8,7 @@ import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { apiFetch } from "@/lib/api-fetch";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import { DEFAULT_APP_THEME_COLOR, getBackdropFromColor, applyAppTheme, parseThemeBackdrop, THEME_PATTERNS, getThemeBackdropStyle, type ThemePattern } from "@/lib/appTheme";
+import { DEFAULT_APP_THEME_COLOR, getBackdropFromColor, applyAppTheme, parseThemeBackdrop, getThemeBackdropStyle, type ThemePattern, THEME_TABS, THEME_PATTERNS_ALL, THEME_PATTERNS } from "@/lib/appTheme";
 
 const DEFAULT_COLOR = DEFAULT_APP_THEME_COLOR;
 
@@ -25,6 +25,7 @@ export default function ProfileThemePage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOR);
   const [selectedPattern, setSelectedPattern] = useState<ThemePattern>("none");
+  const [activeTab, setActiveTab] = useState<string>(THEME_TABS[0]?.category ?? "nature");
   const [customImage, setCustomImage] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,7 +47,7 @@ export default function ProfileThemePage() {
         .single();
 
       if (data?.backdrop_url) {
-        if (data.backdrop_url.startsWith("http") && !THEME_PATTERNS.some(p => p.image === data.backdrop_url)) {
+        if (data.backdrop_url.startsWith("http") && !THEME_PATTERNS_ALL.some(p => p.image === data.backdrop_url)) {
           setCustomImage(data.backdrop_url);
           setSelectedColor(DEFAULT_COLOR);
           setSelectedPattern("none");
@@ -253,8 +254,26 @@ export default function ProfileThemePage() {
               {saving && !uploading ? "Applying..." : saved ? <><Check size={13} className="text-emerald-400" /><span className="text-emerald-400">Applied</span></> : null}
             </div>
           </div>
+          {/* 4 tab sections */}
+          <div className="mb-3 flex gap-2 overflow-x-auto scrollbar-hide" role="tablist" aria-label="Theme categories">
+            {THEME_TABS.map((tab) => {
+              const selected = activeTab === tab.category;
+              return (
+                <button
+                  key={tab.category}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveTab(tab.category)}
+                  className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${selected ? "bg-[#E53945] text-white" : "bg-white/[0.06] text-white/60 hover:text-white hover:bg-white/10"}`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-            {THEME_PATTERNS.map((p) => {
+            {THEME_PATTERNS_ALL.filter((p) => p.category === activeTab).map((p) => {
               const active = !customImage && selectedPattern === p.id;
               return (
                 <button

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import themePacks from "../../public/theme-packs.json";
 
 export const DEFAULT_APP_THEME_COLOR = "#09090B";
 
@@ -65,7 +66,7 @@ function hslToHex(h: number, s: number, l: number) {
 
 export type ThemePattern = "none" | string;
 
-export const THEME_PATTERNS: { id: string; label: string; image: string }[] = [
+export const THEME_PATTERNS: { id: string; label: string; image: string; category?: string }[] = [
   { id: "none", label: "Clean", image: "" },
   { id: "citynight", label: "City Night", image: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?q=80&w=1600&auto=format&fit=crop" },
   { id: "neoncity", label: "Neon City", image: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?q=80&w=1600&auto=format&fit=crop" },
@@ -168,6 +169,12 @@ export const THEME_PATTERNS: { id: string; label: string; image: string }[] = [
   { id: "luxury", label: "Luxury", image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1600&auto=format&fit=crop" },
 ];
 
+export type ThemeTabCategory = string;
+export const THEME_TABS: { category: string; label: string }[] = (themePacks.tabs as { category: string; label: string }[]);
+export const THEME_PATTERNS_PACKS: typeof THEME_PATTERNS = (themePacks.patterns as typeof THEME_PATTERNS);
+// Full list incl. pack tabs; original presets first.
+export const THEME_PATTERNS_ALL: typeof THEME_PATTERNS = [...THEME_PATTERNS, ...THEME_PATTERNS_PACKS];
+
 export function parseThemeBackdrop(backdropUrl?: string | null): { color: string; pattern: ThemePattern } {
   if (!backdropUrl) return { color: DEFAULT_APP_THEME_COLOR, pattern: "none" };
   if (backdropUrl.startsWith("{")) {
@@ -175,7 +182,7 @@ export function parseThemeBackdrop(backdropUrl?: string | null): { color: string
       const p = JSON.parse(backdropUrl);
       if (p?.__trooflixTheme) {
         const color = extractThemeColor(p.color || DEFAULT_APP_THEME_COLOR);
-        const pattern = THEME_PATTERNS.some(t => t.id === p.pattern) ? p.pattern as ThemePattern : "none";
+        const pattern = THEME_PATTERNS_ALL.some(t => t.id === p.pattern) ? p.pattern as ThemePattern : "none";
         return { color, pattern };
       }
     } catch {}
@@ -214,7 +221,7 @@ export function getThemeBackdropStyle(backdropUrl?: string | null): CSSPropertie
   if (backdropUrl.startsWith("http")) return { backgroundImage: `url(${backdropUrl})`, backgroundSize: "cover", backgroundPosition: "center" };
   const { color, pattern } = parseThemeBackdrop(backdropUrl);
   const base = `linear-gradient(to bottom, ${color}, #09090b)`;
-  const preset = THEME_PATTERNS.find((p) => p.id === pattern && p.image);
+  const preset = THEME_PATTERNS_ALL.find((p) => p.id === pattern && p.image);
   if (preset?.image) {
     return { backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url(${preset.image})`, backgroundSize: "cover", backgroundPosition: "center" };
   }
