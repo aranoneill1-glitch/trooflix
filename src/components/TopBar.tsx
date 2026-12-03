@@ -25,6 +25,7 @@ export default function TopBar({ onMenu }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
+  const [interacted, setInteracted] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
   const [isCreator, setIsCreator] = useState(false);
@@ -53,6 +54,7 @@ export default function TopBar({ onMenu }: Props) {
   // Check if we are on the search page
   const isSearchPage = pathname === "/search";
   const isHome = pathname === "/";
+  const barInvisible = isHome && !interacted;
 
   useEffect(() => {
     const openCreateMenu = async () => {
@@ -87,6 +89,7 @@ export default function TopBar({ onMenu }: Props) {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 40);
+      setInteracted(true);
       if (pathname === "/" && !searchOpen) {
         const delta = y - lastScrollY.current;
         if (Math.abs(delta) > 8) {
@@ -101,7 +104,10 @@ export default function TopBar({ onMenu }: Props) {
     };
     lastScrollY.current = window.scrollY;
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const onTouch = () => setInteracted(true);
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("pointerdown", onTouch, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("touchstart", onTouch); window.removeEventListener("pointerdown", onTouch); };
   }, [pathname, searchOpen]);
 
   const syncSearchQ = useCallback((q: string) => {
@@ -159,12 +165,12 @@ export default function TopBar({ onMenu }: Props) {
         style={{ transform: hidden ? "translateY(-100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(-100%)" : "translateY(0)" }}
       >
         <div
-          className={isHome ? "" : "bg-[#09090B]/10 backdrop-blur-xl"}
+          className={barInvisible ? "" : "bg-[#09090B]/10 backdrop-blur-xl"}
           style={{ height: "env(safe-area-inset-top)" }}
           aria-hidden="true"
         />
         <nav
-          className={`relative flex items-center gap-3 px-4 md:px-6 h-[56px] transition-colors duration-300 ${isHome ? "" : "bg-[#09090B]/10 backdrop-blur-xl backdrop-saturate-150"}`}
+          className={`relative flex items-center gap-3 px-4 md:px-6 h-[56px] transition-colors duration-300 ${barInvisible ? "" : "bg-[#09090B]/10 backdrop-blur-xl backdrop-saturate-150"}`}
         >
         {searchOpen ? (
           <>
