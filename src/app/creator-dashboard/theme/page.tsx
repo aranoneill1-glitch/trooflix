@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { ChevronLeft, Palette, Check, ImagePlus, Loader2 } from "lucide-react";
+import { Palette, Check, ImagePlus, Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { apiFetch } from "@/lib/api-fetch";
@@ -196,13 +195,6 @@ export default function ProfileThemePage() {
     <main className="min-h-screen bg-[#09090B] text-white pb-28 font-sans selection:bg-[#E53945]/30">
       <TopBar />
       <div className="max-w-2xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+5rem)] pb-4">
-        <Link
-          href="/creator-dashboard"
-          className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white mb-4 transition"
-        >
-          <ChevronLeft size={16} /> Back to Dashboard
-        </Link>
-
         <div className="mb-5">
           <h1 className="text-2xl font-black tracking-tight mb-1 flex items-center gap-2">
             <Palette size={22} className="text-white/70" /> App Theme
@@ -213,58 +205,43 @@ export default function ProfileThemePage() {
         </div>
 
         <div className="mb-8">
-          <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3">Choose your own theme</p>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-            <div className={`relative flex items-center gap-4 text-left group ${uploading || saving ? "opacity-60 pointer-events-none" : ""}`}>
+          {/* Two circular buttons, side by side: upload your own image + pick a theme color */}
+          <div className={`flex items-center justify-center gap-5 ${uploading || saving ? "opacity-60 pointer-events-none" : ""}`}>
+            <div className="relative group" title={uploading ? "Uploading..." : "Upload your own image"}>
               <input
                 ref={fileInputRef}
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 rounded-full"
+                aria-label="Upload your own image"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f) void uploadCustomImage(f);
                 }}
               />
-              <div className="w-20 h-20 rounded-2xl border border-white/15 bg-white/[0.04] overflow-hidden flex items-center justify-center shrink-0">
+              <div className="w-16 h-16 rounded-full border border-white/15 bg-white/[0.04] overflow-hidden flex items-center justify-center shrink-0 group-hover:border-white/30 transition">
                 {customImage ? (
                   <img src={customImage} alt="Custom theme" className="w-full h-full object-cover" />
                 ) : uploading ? (
-                  <Loader2 size={24} className="text-white/60 animate-spin" />
+                  <Loader2 size={22} className="text-white/60 animate-spin" />
                 ) : (
-                  <ImagePlus size={24} className="text-white/60 group-hover:text-white transition" />
+                  <ImagePlus size={22} className="text-white/60 group-hover:text-white transition" />
                 )}
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-white">{uploading ? "Uploading..." : "Upload your own image"}</p>
-                <p className="text-sm text-white/50 mt-0.5">Use any photo as your Trooflix background theme.</p>
               </div>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-4">
-              <div
-                className="relative w-14 h-14 rounded-full border border-white/20 overflow-hidden shrink-0"
-                style={{ background: selectedColor }}
-              >
-                <input
-                  type="color"
-                  value={selectedColor}
-                  onChange={(e) => onColorChange(e.target.value)}
-                  aria-label="Choose theme color"
-                  className="absolute inset-0 w-full h-full cursor-pointer opacity-0"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-white/90">Theme color</p>
-                <p className="text-xs text-white/45">{selectedColor.toUpperCase()} · tap circle to change</p>
-              </div>
-              <button
-                type="button"
-                onClick={onReset}
-                className="text-xs font-semibold text-white/60 hover:text-white transition underline underline-offset-4 shrink-0"
-              >
-                Reset
-              </button>
+            <div
+              className="relative w-16 h-16 rounded-full border border-white/20 overflow-hidden shrink-0"
+              style={{ background: selectedColor }}
+              title={`Theme color ${selectedColor.toUpperCase()}`}
+            >
+              <input
+                type="color"
+                value={selectedColor}
+                onChange={(e) => onColorChange(e.target.value)}
+                aria-label="Choose theme color"
+                className="absolute inset-0 w-full h-full cursor-pointer opacity-0 rounded-full"
+              />
             </div>
           </div>
         </div>
