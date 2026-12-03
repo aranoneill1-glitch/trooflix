@@ -345,7 +345,7 @@ export default function ShortsFeedPage() {
 
       {/* Shared mobile bottom action bar (always visible) */}
       {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[260] pointer-events-auto bg-black px-4 pb-[18px] pt-3">
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[260] pointer-events-auto bg-transparent px-4 pb-[18px] pt-3">
           <div className="mx-auto flex w-full max-w-[420px] items-center justify-around px-2 py-1">
             <button
               onClick={toggleMute}
