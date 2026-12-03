@@ -158,12 +158,12 @@ export default function TopBar({ onMenu }: Props) {
         style={{ transform: hidden ? "translateY(-100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(-100%)" : "translateY(0)" }}
       >
         <div
-          className="bg-[#09090B]/35 backdrop-blur-xl"
+          className="bg-[#09090B]/10 backdrop-blur-xl"
           style={{ height: "env(safe-area-inset-top)" }}
           aria-hidden="true"
         />
         <nav
-          className="relative flex items-center gap-3 px-4 md:px-6 h-[56px] transition-colors duration-300 bg-[#09090B]/35 backdrop-blur-xl backdrop-saturate-150"
+          className="relative flex items-center gap-3 px-4 md:px-6 h-[56px] transition-colors duration-300 bg-[#09090B]/10 backdrop-blur-xl backdrop-saturate-150"
         >
         {searchOpen ? (
           <>
