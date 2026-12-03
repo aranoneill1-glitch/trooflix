@@ -336,17 +336,8 @@ export default function Home() {
 
   return (
     <>
-        <main className="min-h-screen text-white overflow-x-hidden pb-20 lg:pb-0 relative bg-[#09090B]">
-      <div
-        aria-hidden
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{
-          backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url("https://images.unsplash.com/photo-1472120435266-53107fd0c44a?q=80&w=1600&auto=format&fit=crop")`,
-          backgroundSize: "auto, cover",
-          backgroundPosition: "center top, center top",
-          backgroundRepeat: "no-repeat, no-repeat",
-        }}
-      />
+        <main className="min-h-screen text-white overflow-x-hidden pb-20 lg:pb-0 relative bg-black">
+      {/* Home background: universal black for everybody (no per-user theme, no photo/gradient backdrop) */}
       
       <div className="relative z-10">
       <TopBar />
