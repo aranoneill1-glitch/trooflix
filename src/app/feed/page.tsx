@@ -1226,14 +1226,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               >
                 {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-1" fill="currentColor" />}
               </button>
-              <button
-                onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
-                className="w-11 h-11 rounded-full bg-transparent border-0 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform" style={{ background: "transparent", backdropFilter: "none", WebkitBackdropFilter: "none" }}
-                aria-label={immersive ? "Exit full screen" : "Full screen"}
-                title={immersive ? "Exit full screen" : "Full screen"}
-              >
-                {immersive ? <Minimize2 size={22} strokeWidth={2} /> : <Maximize2 size={22} strokeWidth={2} />}
-              </button>
+
             </div>
             <button
               onClick={(e) => { e.stopPropagation(); skipBy(10); }}
@@ -1247,8 +1240,20 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
+      {/* fullscreen toggle: transparent, opposite corner of avatar (bottom-right), outside tap-screen */}
+      <button
+        onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
+        className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-40 w-11 h-11 rounded-full bg-transparent border-0 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform pointer-events-auto"
+        style={{ background: "transparent", backdropFilter: "none", WebkitBackdropFilter: "none" }}
+        aria-label={immersive ? "Exit full screen" : "Full screen"}
+        title={immersive ? "Exit full screen" : "Full screen"}
+      >
+        {immersive ? <Minimize2 size={22} strokeWidth={2} /> : <Maximize2 size={22} strokeWidth={2} />}
+      </button>
+
       <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex items-end justify-between gap-3 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
         <div className="flex flex-col gap-2 min-w-0 max-w-[85%] pointer-events-auto">
+          {!immersive && (
           <div className="flex items-center gap-2.5 min-w-0">
             <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="shrink-0">
               <div className="w-11 h-11 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e] shadow-lg">
@@ -1274,6 +1279,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               </button>
             </div>
           </div>
+          )}
           <div
             className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer min-w-0"
             onClick={toggleExpand}
