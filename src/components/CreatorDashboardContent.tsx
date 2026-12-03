@@ -944,19 +944,18 @@ export function CreatorDashboardContent({
             },
           ].map((section) => (
             <section key={section.title}>
-              <h2 className="text-[11px] font-bold tracking-[0.2em] text-white uppercase mb-2 px-1">{section.title}</h2>
               <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 gap-x-3 gap-y-3 sm:gap-x-4 sm:gap-y-4 px-1">
                 {section.items.map((item) => {
                   const Icon = item.icon;
                   const inner = (
                     <>
                       <div
-                        className="relative mx-auto flex h-[52px] w-[52px] sm:h-[58px] sm:w-[58px] items-center justify-center rounded-[22px] shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:scale-[1.04] active:scale-[0.98]"
+                        className="relative mx-auto flex h-[62px] w-[62px] sm:h-[68px] sm:w-[68px] items-center justify-center rounded-[22px] shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:scale-[1.04] active:scale-[0.98]"
                         style={{ background: `linear-gradient(160deg, ${item.from}, ${item.to})` }}
                       >
-                        <Icon size={26} className="text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" strokeWidth={1.8} />
+                        <Icon size={30} className="text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" strokeWidth={1.8} />
                       </div>
-                      <span className="mt-1.5 block text-center text-[11px] font-semibold tracking-tight text-white">{item.label}</span>
+                      <span className="mt-2 block text-center text-[11px] font-semibold tracking-tight text-white">{item.label}</span>
                     </>
                   );
                   if (item.onClick) {
