@@ -123,7 +123,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      className={`lg:hidden fixed inset-x-0 bottom-0 z-[250] bg-[#09090B]/35 backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 ease-out`}
+      className={`lg:hidden fixed inset-x-0 bottom-0 z-[250] bg-black transition-transform duration-300 ease-out`}
       style={{ transform: hidden ? "translateY(100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(100%)" : "translateY(0)" }}
     >
       <div className="flex items-center justify-around px-2 pt-[5px] pb-[calc(env(safe-area-inset-bottom)+18px)]">

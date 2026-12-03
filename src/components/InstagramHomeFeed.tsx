@@ -405,7 +405,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                       <div className={`relative h-11 rounded-full overflow-hidden border-2 transition-all duration-200 flex items-center justify-center px-4 ${active ? "border-[#E53945] shadow-[0_8px_24px_rgba(229,57,69,0.35)] scale-[1.02]" : "border-white/10 hover:border-white/25"}`}>
                         <img src={c.image} alt={c.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
                         <div className={`absolute inset-0 ${active ? "bg-black/35" : "bg-black/45"}`} />
-                        <span className={`relative z-10 text-[12px] font-bold whitespace-nowrap ${active ? "text-white" : "text-white/85"}`}>{c.label}</span>
+                        <span className={`relative z-10 text-[12px] font-extrabold whitespace-nowrap text-white`}>{c.label}</span>
                       </div>
                     </button>
                   );
