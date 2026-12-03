@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Palette, Check, ImagePlus, Loader2, Search } from "lucide-react";
+import { Palette, Check, ImagePlus, Loader2, Search, Shapes } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { getCachedUser, clearUserCache } from "@/lib/cache";
 import { apiFetch } from "@/lib/api-fetch";
@@ -279,6 +279,17 @@ export default function ProfileThemePage() {
                 className="absolute inset-0 w-full h-full cursor-pointer opacity-0 rounded-full"
               />
             </div>
+
+            {/* 3rd circular button: abstracts (opens the Abstracts tab below; Abstract pill removed) */}
+            <button
+              type="button"
+              onClick={() => setActiveTab("abstract")}
+              aria-label="Abstracts"
+              title="Abstracts"
+              className={`w-16 h-16 rounded-full border overflow-hidden shrink-0 flex items-center justify-center transition ${activeTab === "abstract" ? "border-[#E53945] bg-white/[0.08]" : "border-white/15 bg-white/[0.04] hover:border-white/30"}`}
+            >
+              <Shapes size={22} className={activeTab === "abstract" ? "text-white" : "text-white/60"} />
+            </button>
           </div>
         </div>
 

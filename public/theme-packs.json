@@ -11,10 +11,6 @@
     {
       "category": "cities",
       "label": "Cities"
-    },
-    {
-      "category": "abstract",
-      "label": "Abstract"
     }
   ],
   "patterns": [
@@ -159,7 +155,7 @@
       "label": "lavender field",
       "image": "https://images.unsplash.com/photo-1499002238440-d264edd596ec?q=80&w=1600&auto=format&fit=crop",
       "category": "nature",
-      "credit": "Léonard Cotte",
+      "credit": "L\u00e9onard Cotte",
       "creditUrl": "https://unsplash.com/@ettocl"
     },
     {
@@ -207,7 +203,7 @@
       "label": "trees under cloudy sky during sunset",
       "image": "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?q=80&w=1600&auto=format&fit=crop",
       "category": "nature",
-      "credit": "Dawid Zawiła",
+      "credit": "Dawid Zawi\u0142a",
       "creditUrl": "https://unsplash.com/@davealmine"
     },
     {
@@ -311,7 +307,7 @@
       "label": "white clouds during daytime",
       "image": "https://images.unsplash.com/photo-1428908728789-d2de25dbd4e2?q=80&w=1600&auto=format&fit=crop",
       "category": "nature",
-      "credit": "Dominik Schröder",
+      "credit": "Dominik Schr\u00f6der",
       "creditUrl": "https://unsplash.com/@wirhabenzeit"
     },
     {
@@ -471,7 +467,7 @@
       "label": "scenery of mountain canyon",
       "image": "https://images.unsplash.com/photo-1479030160180-b1860951d696?q=80&w=1600&auto=format&fit=crop",
       "category": "nature",
-      "credit": "Ashim D’Silva",
+      "credit": "Ashim D\u2019Silva",
       "creditUrl": "https://unsplash.com/@randomlies"
     },
     {
@@ -495,7 +491,7 @@
       "label": "bird's eye view photography of trees and body of water",
       "image": "https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?q=80&w=1600&auto=format&fit=crop",
       "category": "nature",
-      "credit": "Andreas Gücklhorn",
+      "credit": "Andreas G\u00fccklhorn",
       "creditUrl": "https://unsplash.com/@draufsicht"
     },
     {
@@ -623,7 +619,7 @@
       "label": "galaxy",
       "image": "https://images.unsplash.com/photo-1539362286735-21789f9187f7?q=80&w=1600&auto=format&fit=crop",
       "category": "nature",
-      "credit": "Bruce Timaná",
+      "credit": "Bruce Timan\u00e1",
       "creditUrl": "https://unsplash.com/@brucetimana"
     },
     {
@@ -943,7 +939,7 @@
       "label": "three animals on sand during daytime",
       "image": "https://images.unsplash.com/photo-1552071379-041b32707fed?q=80&w=1600&auto=format&fit=crop",
       "category": "animals",
-      "credit": "Dušan veverkolog",
+      "credit": "Du\u0161an veverkolog",
       "creditUrl": "https://unsplash.com/@veverkolog"
     },
     {
@@ -1143,7 +1139,7 @@
       "label": "brown lion on green grass field",
       "image": "https://images.unsplash.com/photo-1575550959106-5a7defe28b56?q=80&w=1600&auto=format&fit=crop",
       "category": "animals",
-      "credit": "Zdeněk Macháček",
+      "credit": "Zden\u011bk Mach\u00e1\u010dek",
       "creditUrl": "https://unsplash.com/@zmachacek"
     },
     {
@@ -1159,7 +1155,7 @@
       "label": "green Frog",
       "image": "https://images.unsplash.com/photo-1550853123-b81beb0b1449?q=80&w=1600&auto=format&fit=crop",
       "category": "animals",
-      "credit": "Zdeněk Macháček",
+      "credit": "Zden\u011bk Mach\u00e1\u010dek",
       "creditUrl": "https://unsplash.com/@zmachacek"
     },
     {
@@ -1279,7 +1275,7 @@
       "label": "brown tabby kitten",
       "image": "https://images.unsplash.com/photo-1555685812-4b943f1cb0eb?q=80&w=1600&auto=format&fit=crop",
       "category": "animals",
-      "credit": "Tran Mau Tri Tam ✪",
+      "credit": "Tran Mau Tri Tam \u272a",
       "creditUrl": "https://unsplash.com/@tranmautritam"
     },
     {
@@ -1367,7 +1363,7 @@
       "label": "brown yak on green grass",
       "image": "https://images.unsplash.com/photo-1470688090067-6d429c0b2600?q=80&w=1600&auto=format&fit=crop",
       "category": "animals",
-      "credit": "Ján Jakub Naništa",
+      "credit": "J\u00e1n Jakub Nani\u0161ta",
       "creditUrl": "https://unsplash.com/@janjakubnanista"
     },
     {
@@ -1591,7 +1587,7 @@
       "label": "tiger on wood slab",
       "image": "https://images.unsplash.com/photo-1500463959177-e0869687df26?q=80&w=1600&auto=format&fit=crop",
       "category": "animals",
-      "credit": "Frida Lannerström",
+      "credit": "Frida Lannerstr\u00f6m",
       "creditUrl": "https://unsplash.com/@fridalannerstrom"
     },
     {
@@ -1999,7 +1995,7 @@
       "label": "lighted city buildings near body of water under cloudy sky",
       "image": "https://images.unsplash.com/photo-1561488111-5d800fd56b8a?q=80&w=1600&auto=format&fit=crop",
       "category": "cities",
-      "credit": "Clément Falize",
+      "credit": "Cl\u00e9ment Falize",
       "creditUrl": "https://unsplash.com/@centelm"
     },
     {
@@ -2367,7 +2363,7 @@
       "label": "aerial view of city buildings during daytime",
       "image": "https://images.unsplash.com/photo-1629984250915-5254fc6e9618?q=80&w=1600&auto=format&fit=crop",
       "category": "cities",
-      "credit": "Laia Núñez",
+      "credit": "Laia N\u00fa\u00f1ez",
       "creditUrl": "https://unsplash.com/@laianunez14"
     },
     {
@@ -2391,7 +2387,7 @@
       "label": "a city skyline with a body of water in the foreground",
       "image": "https://images.unsplash.com/photo-1650570725926-cd88ef8784bd?q=80&w=1600&auto=format&fit=crop",
       "category": "cities",
-      "credit": "Jorge Ramírez",
+      "credit": "Jorge Ram\u00edrez",
       "creditUrl": "https://unsplash.com/@streetsbydex"
     },
     {
@@ -2407,7 +2403,7 @@
       "label": "aerial view of city with lights",
       "image": "https://images.unsplash.com/photo-1530258614483-0185dc8d6632?q=80&w=1600&auto=format&fit=crop",
       "category": "cities",
-      "credit": "郭 心宇",
+      "credit": "\u90ed \u5fc3\u5b87",
       "creditUrl": "https://unsplash.com/@viagalactica"
     },
     {
@@ -2455,7 +2451,7 @@
       "label": "a very long line of yellow lines on a black background",
       "image": "https://images.unsplash.com/photo-1513346940221-6f673d962e97?q=80&w=1600&auto=format&fit=crop",
       "category": "abstract",
-      "credit": "Rene Böhmer",
+      "credit": "Rene B\u00f6hmer",
       "creditUrl": "https://unsplash.com/@qrenep"
     },
     {
@@ -2767,7 +2763,7 @@
       "label": "low angle photo of curtain wall building",
       "image": "https://images.unsplash.com/photo-1462556791646-c201b8241a94?q=80&w=1600&auto=format&fit=crop",
       "category": "abstract",
-      "credit": "Héctor J. Rivas",
+      "credit": "H\u00e9ctor J. Rivas",
       "creditUrl": "https://unsplash.com/@hjrc33"
     },
     {

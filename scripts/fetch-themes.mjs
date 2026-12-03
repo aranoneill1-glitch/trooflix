@@ -21,7 +21,6 @@ const TABS = [
   { category: 'nature', label: 'Nature', query: 'nature' },
   { category: 'animals', label: 'Animals', query: 'animals' },
   { category: 'cities', label: 'Cities', query: 'city skyline' },
-  { category: 'abstract', label: 'Abstract', query: 'abstract' },
 ];
 const PER_TAB = 100;
 
