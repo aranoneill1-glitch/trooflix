@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileArchive, Download, CheckCircle2, ChevronRight, Loader2 } from "lucide-react";
+import { FileArchive, Download, CheckCircle2, ChevronRight, Loader2 } from "lucide-react";
 
 function YouTubeIcon({ size = 24, className = "" }: { size?: number; className?: string }) {
   return (
@@ -430,9 +430,7 @@ export default function ImportPage() {
       <TopBar />
       <div className="max-w-3xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+6rem)]">
         <div className="flex items-center justify-between mb-8">
-          <Link href="/creator-dashboard" className="inline-flex items-center gap-2 text-white/50 hover:text-white transition text-sm font-semibold">
-            <ArrowLeft size={16} /> Back to Dashboard
-          </Link>
+
           {source && !processing && !done && (
             <button onClick={() => { setSource(null); reset(); }} className="text-sm text-white/60 hover:text-white transition">
               Change source
@@ -451,7 +449,7 @@ export default function ImportPage() {
         </div>
 
         {!source && !done && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <button
               onClick={() => setSource("youtube")}
               className="text-left bg-[#1c1c1e] border border-white/10 hover:border-red-500/40 rounded-2xl p-6 transition group"
