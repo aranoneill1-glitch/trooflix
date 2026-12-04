@@ -375,11 +375,11 @@ export default function ShortsFeedPage() {
             </button>
 
             <button
-              onClick={() => { /* reshare */ }}
-              aria-label="Reshare"
+              onClick={(e) => { e.stopPropagation(); setImmersive((v) => !v); }}
+              aria-label={immersive ? "Exit full screen" : "Full screen"}
               className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
             >
-              <Repeat2 size={28} strokeWidth={2.2} className="text-white/90" />
+              {immersive ? <Minimize2 size={28} strokeWidth={2.2} className="text-white/90" /> : <Maximize2 size={28} strokeWidth={2.2} className="text-white/90" />}
             </button>
 
             <button
@@ -1273,16 +1273,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {/* volume: moved out of bottom bar; sits left of fullscreen button, transparent */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onToggleMute(); }}
-        aria-label={isMuted ? "Unmute reel" : "Mute reel"}
-        className="absolute right-[4.5rem] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-40 w-11 h-11 rounded-full bg-transparent border-0 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform pointer-events-auto"
-        style={{ background: "transparent", backdropFilter: "none", WebkitBackdropFilter: "none" }}
-      >
-        {isMuted ? <VolumeX size={26} strokeWidth={2.2} /> : <Volume2 size={26} strokeWidth={2.2} />}
-      </button>
-
       {/* fullscreen toggle: transparent, opposite corner of avatar (bottom-right), outside tap-screen */}
       <button
         onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
@@ -1312,7 +1302,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       </div>
 
-      <div className={`lg:hidden fixed inset-x-0 bottom-0 z-[261] pointer-events-none pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+8px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "#000" }}>
+      <div className={`lg:hidden fixed inset-x-0 bottom-0 z-[261] pointer-events-none pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+14px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "#000" }}>
         <div 
           ref={progressBarRef}
           className="relative w-full h-[3px] bg-transparent cursor-pointer touch-none py-3 -my-3 pointer-events-auto"
