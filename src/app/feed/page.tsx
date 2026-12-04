@@ -661,6 +661,12 @@ function DesktopVideoShort({ video, isMuted, onSetActive, shouldLoad = true, ini
   );
 }
 
+function fmtTime(s: number): string {
+  if (!isFinite(s) || s < 0) s = 0;
+  const m = Math.floor(s / 60); const sec = Math.floor(s % 60);
+  return `${m}:${String(sec).padStart(2, "0")}`;
+}
+
 function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -694,6 +700,8 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   const [isBuffering, setIsBuffering] = useState(false);
   const [isLandscape, setIsLandscape] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [curTime, setCurTime] = useState(0);
+  const [dur, setDur] = useState(0);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [scrubTime, setScrubTime] = useState(0);
@@ -989,6 +997,8 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       if (videoRef.current && !isDragging && !videoRef.current.paused) {
         const p = (videoRef.current.currentTime / videoRef.current.duration) * 100;
         setProgress(p || 0);
+        setCurTime(videoRef.current.currentTime || 0);
+        setDur(videoRef.current.duration || 0);
       }
       requestRef.current = requestAnimationFrame(animate);
     };
@@ -1343,8 +1353,14 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               </div>
             </div>
           </div>
-          <div className="absolute top-1/2 -translate-y-1/2 left-0 h-[3px] bg-white/30 pointer-events-none w-full rounded-full" />
-          <div className="absolute top-1/2 -translate-y-1/2 left-0 h-[3px] bg-white pointer-events-none rounded-full" style={{ width: `${progress}%` }} />
+          {/* iOS-native style pill: time-left-left + progress through center + time-passed-right */}
+          <div className="mx-3 mt-2 mb-1 flex items-center gap-2">
+            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/80">{fmtTime(Math.max(0, dur - curTime))}</span>
+            <div className="relative flex-1 h-[5px] rounded-full bg-white/30 overflow-hidden">
+              <div className="absolute inset-y-0 left-0 bg-white rounded-full" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/80">{fmtTime(curTime)}</span>
+          </div>
         </div>
       </div>
     </div>
