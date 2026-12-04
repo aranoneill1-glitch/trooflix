@@ -345,7 +345,7 @@ export default function ShortsFeedPage() {
 
       {/* Shared mobile bottom action bar (always visible) */}
       {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[260] pointer-events-auto bg-transparent px-4 pb-[18px] pt-3">
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[260] pointer-events-auto bg-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+52px)] pt-3">
           <div className="mx-auto flex w-full max-w-[420px] items-center justify-around px-2 py-1">
             <div className="flex items-center justify-center min-w-0 flex-1 text-white">
               <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={28} showCount={true} stacked={false} />
@@ -1324,7 +1324,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       </div>
 
-      <div className={`absolute left-0 right-0 bottom-[74px] lg:bottom-[85px] z-[255] pointer-events-none px-0 lg:px-4 transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "transparent" }}>
+      <div className={`absolute left-0 right-0 bottom-0 z-[253] pointer-events-none px-0 lg:px-4 pb-[calc(env(safe-area-inset-bottom)+8px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "transparent" }}>
         <div 
           ref={progressBarRef}
           className="relative w-full h-[3px] bg-transparent cursor-pointer touch-none py-3 -my-3 pointer-events-auto"
@@ -1353,13 +1353,13 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               </div>
             </div>
           </div>
-          {/* iOS-native style pill: time-left-left + progress through center + time-passed-right */}
-          <div className="mx-3 mt-2 mb-1 flex items-center gap-2">
-            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/80">{fmtTime(Math.max(0, dur - curTime))}</span>
-            <div className="relative flex-1 h-[5px] rounded-full bg-white/30 overflow-hidden">
+          {/* iOS-native style long pill; time-passed + progress + time-left inside; long pill */}
+          <div className="mx-3 mt-2 mb-1 flex items-center gap-2 rounded-full bg-black/45 backdrop-blur-md border border-white/10 px-3 py-2">
+            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(curTime)}</span>
+            <div className="relative flex-1 h-[6px] rounded-full bg-white/30 overflow-hidden">
               <div className="absolute inset-y-0 left-0 bg-white rounded-full" style={{ width: `${progress}%` }} />
             </div>
-            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/80">{fmtTime(curTime)}</span>
+            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(Math.max(0, dur - curTime))}</span>
           </div>
         </div>
       </div>
