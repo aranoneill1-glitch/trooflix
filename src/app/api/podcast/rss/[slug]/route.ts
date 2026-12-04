@@ -4,7 +4,6 @@ import { kv } from "@vercel/kv";
 const VIDEOS_KEY = "trooflix:videos";
 const CREATORS_KEY = "trooflix:creators";
 
-export const dynamic = "force-dynamic";
 
 export async function GET(
   req: Request, 

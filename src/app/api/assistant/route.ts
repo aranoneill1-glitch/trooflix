@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { createClient } from "@/utils/supabase/server";
 
-export const dynamic = "force-dynamic";
 
 type AssistantAction =
   | { type: "navigate"; path: string; label?: string }

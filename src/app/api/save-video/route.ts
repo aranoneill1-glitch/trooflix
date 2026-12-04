@@ -11,8 +11,6 @@ const KV_URL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_UR
 const KV_TOKEN = (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN)!;
 const KEY = "trooflix:videos";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
 export async function POST(req: Request) {
   try {

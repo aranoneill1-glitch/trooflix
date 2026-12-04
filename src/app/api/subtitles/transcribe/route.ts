@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 type Cue = { id: string; start: number; end: number; text: string };

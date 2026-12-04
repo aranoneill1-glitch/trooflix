@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     "lucide-react",
     "hls.js",
   ],
+  cacheComponents: true,
+  partialPrefetching: true,
   experimental: {
     agentUpgrade: "security",
     staleTimes: {

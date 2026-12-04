@@ -10,7 +10,6 @@ const supabaseAdmin = createClient(
 
 const CREATORS_KEY = "trooflix:creators";
 
-export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
