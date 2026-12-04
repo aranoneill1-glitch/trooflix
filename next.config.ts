@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
     staleTimes: {
-      dynamic: 30,   // Dynamic routes (e.g. /podcaster/[slug]) — 30s client cache
-      static: 180,   // Static routes (e.g. /movies, /podcasts) — 3min client cache
+      dynamic: 300,  // Dynamic routes — 5min client cache for instant tab switches
+      static: 300,   // Static routes — 5min client cache
     },
   },
 };
