@@ -1108,7 +1108,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   };
 
   return (
-    <div className="relative w-full h-[100dvh] snap-start snap-always bg-black flex items-center justify-center overflow-hidden">
+    <div data-reels-ui="v2-progress-pill" className="relative w-full h-[100dvh] snap-start snap-always bg-black flex items-center justify-center overflow-hidden">
       <div className={`absolute top-0 left-0 right-0 z-[200] pt-[calc(env(safe-area-inset-top)+24px)] pb-4 px-4 flex items-center justify-between pointer-events-none transition-opacity duration-150 ${immersive ? "opacity-0" : "opacity-100"}`}>
         
         <div className="flex items-center gap-2 pointer-events-auto">
