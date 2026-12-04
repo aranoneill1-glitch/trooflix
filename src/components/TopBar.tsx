@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell } from "lucide-react";
+import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell, RotateCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationBell from "@/components/NotificationBell";
 
@@ -172,6 +172,15 @@ export default function TopBar({ onMenu }: Props) {
         <nav
           className={`relative flex items-center gap-3 px-4 md:px-6 h-[56px] transition-colors duration-300 ${barInvisible ? "" : "bg-[#09090B]/10 backdrop-blur-xl backdrop-saturate-150"}`}
         >
+        <button
+          type="button"
+          onClick={() => { try { window.location.reload(); } catch {} }}
+          className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+          aria-label="Refresh page"
+          title="Refresh page"
+        >
+          <RotateCw size={18} strokeWidth={2.2} />
+        </button>
         {searchOpen ? (
           <>
             <button
