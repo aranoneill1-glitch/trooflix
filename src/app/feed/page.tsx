@@ -1312,7 +1312,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       </div>
 
-      <div className={`absolute left-0 right-0 bottom-0 z-[261] pointer-events-none px-0 lg:px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+4px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "transparent" }}>
+      <div className={`absolute left-0 right-0 bottom-0 z-[261] pointer-events-none px-0 lg:px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+8px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "transparent" }}>
         <div 
           ref={progressBarRef}
           className="relative w-full h-[3px] bg-transparent cursor-pointer touch-none py-3 -my-3 pointer-events-auto"
