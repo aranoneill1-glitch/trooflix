@@ -100,17 +100,9 @@ export default function MobileBottomNav() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      if (pathname === "/") {
-        const delta = y - lastScrollY.current;
-        if (Math.abs(delta) > 8) {
-          if (delta > 0 && y > 80) setHidden(true);
-          else if (delta < 0) setHidden(false);
-          lastScrollY.current = y;
-        }
-      } else {
-        setHidden(false);
-        lastScrollY.current = y;
-      }
+      // always keep the bottom bar visible (never hide on scroll)
+      setHidden(false);
+      lastScrollY.current = y;
     };
     lastScrollY.current = window.scrollY;
     window.addEventListener("scroll", onScroll, { passive: true });
