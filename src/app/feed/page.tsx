@@ -375,14 +375,6 @@ export default function ShortsFeedPage() {
             </button>
 
             <button
-              onClick={(e) => { e.stopPropagation(); setImmersive((v) => !v); }}
-              aria-label={immersive ? "Exit full screen" : "Full screen"}
-              className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
-            >
-              {immersive ? <Minimize2 size={28} strokeWidth={2.2} className="text-white/90" /> : <Maximize2 size={28} strokeWidth={2.2} className="text-white/90" />}
-            </button>
-
-            <button
               aria-label="Send"
               className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
             >
@@ -1273,16 +1265,18 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {/* fullscreen toggle: always shown; bottom-right; re-toggleable in fullscreen */}
+      {/* fullscreen toggle: shown ONLY in fullscreen mode; bottom-right; re-toggleable to exit */}
+      {immersive && (
       <button
         onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
         className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-[270] w-11 h-11 rounded-full bg-transparent border-0 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform pointer-events-auto"
         style={{ background: "transparent", backdropFilter: "none", WebkitBackdropFilter: "none" }}
-        aria-label={immersive ? "Exit full screen" : "Full screen"}
-        title={immersive ? "Exit full screen" : "Full screen"}
+        aria-label="Exit full screen"
+        title="Exit full screen"
       >
-        {immersive ? <Minimize2 size={24} strokeWidth={2} /> : <Maximize2 size={24} strokeWidth={2} />}
+        <Minimize2 size={24} strokeWidth={2} />
       </button>
+      )}
 
       <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex items-end justify-between gap-3 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
         <div className="flex flex-col gap-2 min-w-0 max-w-[85%] pointer-events-auto">
@@ -1293,7 +1287,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       <div className={`lg:hidden fixed inset-x-0 bottom-0 z-[261] pointer-events-none pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+30px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "#000" }}>
         <div 
           ref={progressBarRef}
-          className="relative w-full h-[3px] bg-transparent cursor-pointer touch-none py-3 -my-3 pointer-events-auto"
+          className="relative w-full h-4 bg-transparent cursor-pointer touch-none pointer-events-auto z-[262]"
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
