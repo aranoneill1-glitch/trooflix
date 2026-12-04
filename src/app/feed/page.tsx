@@ -345,7 +345,7 @@ export default function ShortsFeedPage() {
 
       {/* Shared mobile bottom action bar (always visible) */}
       {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+52px)] z-[260] pointer-events-auto bg-transparent px-4 pb-2 pt-2">
+        <div className="lg:hidden fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+52px)] z-[260] pointer-events-auto bg-transparent px-4 pb-1 pt-2">
           <div className="mx-auto flex w-full max-w-[420px] items-center justify-around px-2 py-0">
             <div className="flex items-center justify-center min-w-0 flex-1 text-white">
               <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={28} showCount={true} stacked={false} />
@@ -1273,32 +1273,9 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       )}
 
-      {/* fullscreen toggle: transparent, opposite corner of avatar (bottom-right), outside tap-screen */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onToggleImmersive?.(); }}
-        className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-40 w-11 h-11 rounded-full bg-transparent border-0 flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] active:scale-95 transition-transform pointer-events-auto"
-        style={{ background: "transparent", backdropFilter: "none", WebkitBackdropFilter: "none" }}
-        aria-label={immersive ? "Exit full screen" : "Full screen"}
-        title={immersive ? "Exit full screen" : "Full screen"}
-      >
-        {immersive ? <Minimize2 size={22} strokeWidth={2} /> : <Maximize2 size={22} strokeWidth={2} />}
-      </button>
-
       <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex items-end justify-between gap-3 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
         <div className="flex flex-col gap-2 min-w-0 max-w-[85%] pointer-events-auto">
-          {!immersive && (
-          <div
-            className="text-white text-[14px] drop-shadow-md leading-snug cursor-pointer min-w-0"
-            onClick={toggleExpand}
-          >
-            <span className={isExpanded ? "" : "line-clamp-2"}>
-              {video.description || "Watch this exclusive clip on Trooflix."}
-            </span>
-            {!isExpanded && hasLongDescription && (
-              <span className="text-white/60 font-bold ml-1.5 hover:text-white">... more</span>
-            )}
-          </div>
-          )}
+
         </div>
       </div>
 
