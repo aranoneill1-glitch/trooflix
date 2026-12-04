@@ -345,7 +345,7 @@ export default function ShortsFeedPage() {
 
       {/* Shared mobile bottom action bar (always visible) */}
       {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[260] pointer-events-auto bg-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-2">
+        <div className="lg:hidden fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+52px)] z-[260] pointer-events-auto bg-transparent px-4 pb-2 pt-2">
           <div className="mx-auto flex w-full max-w-[420px] items-center justify-around px-2 py-0">
             <div className="flex items-center justify-center min-w-0 flex-1 text-white">
               <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={28} showCount={true} stacked={false} />
