@@ -298,14 +298,14 @@ export default function LikeButton({
       <button
         onClick={toggle}
         className={`flex flex-col items-center justify-center gap-0.5 transition ${
-          liked ? "text-red-500" : "text-white"
+          liked ? "text-red-500" : "text-current"
         }`}
         style={{ minHeight: size + 20 }}
         title={liked ? "Unlike" : "Like"}
       >
         {renderAnimatedHeart()}
         {showCount && (
-          <span className="text-[11px] font-semibold tabular-nums text-white/90 leading-none h-3">
+          <span className="text-[11px] font-semibold tabular-nums leading-none h-3">
             {count > 0 ? count.toLocaleString() : "\u00A0"}
           </span>
         )}
