@@ -502,7 +502,7 @@ export default function NotificationsPage() {
         </AnimatePresence>
       </div>
 
-      <div className="relative mx-auto max-w-3xl px-4 pt-[calc(env(safe-area-inset-top)+5.5rem)]">
+      <div className="relative mx-auto max-w-3xl px-4 pt-[calc(env(safe-area-inset-top)+5.5rem)] lg:max-w-5xl lg:px-8">
         {/* header */}
         <div className="mb-5 flex items-center gap-3">
           <div className="flex-1">

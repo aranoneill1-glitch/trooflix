@@ -285,9 +285,9 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
   const avatar = creatorAvatar || null;
 
   return (
-    <div className="relative h-[100dvh] w-full bg-black overflow-hidden text-white">
+    <div className="relative h-[100dvh] w-full bg-black overflow-hidden text-white lg:flex lg:bg-[#0a0a0d]">
       {joinStatus === "approved" ? (
-        <div className="absolute inset-0 flex flex-col bg-black">
+        <div className="absolute inset-0 flex flex-col bg-black lg:relative lg:inset-auto lg:flex-1 lg:min-w-0">
           <div className="relative flex-1 min-h-0 bg-black [&_iframe]:!w-full [&_iframe]:!h-full [&_video]:!w-full [&_video]:!h-full [&_.stream-player]:!h-full [&_.stream-player]:!w-full">
             <Stream src={liveInputId} controls autoplay />
             <div className="absolute top-3 left-3 z-10 bg-black/45 backdrop-blur-md border border-white/10 rounded-full px-3 py-1 text-[11px] font-bold text-white">Host</div>
@@ -298,7 +298,7 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
           </div>
         </div>
       ) : (
-        <div className="absolute inset-0 bg-black [&_iframe]:!w-full [&_iframe]:!h-full [&_video]:!w-full [&_video]:!h-full [&_.stream-player]:!h-full [&_.stream-player]:!w-full">
+        <div className="absolute inset-0 bg-black [&_iframe]:!w-full [&_iframe]:!h-full [&_video]:!w-full [&_video]:!h-full [&_.stream-player]:!h-full [&_.stream-player]:!w-full lg:relative lg:inset-auto lg:flex-1 lg:min-w-0">
           <Stream src={liveInputId} controls autoplay />
         </div>
       )}
@@ -325,7 +325,7 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
 
 
 
-      <div className="absolute inset-x-0 top-0 z-30 pt-[calc(env(safe-area-inset-top)+12px)] px-4 pb-16 bg-gradient-to-b from-black/70 via-black/20 to-transparent">
+      <div className="absolute inset-x-0 top-0 z-30 pt-[calc(env(safe-area-inset-top)+12px)] px-4 pb-16 bg-gradient-to-b from-black/70 via-black/20 to-transparent lg:right-[380px] lg:pt-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {username ? (
@@ -354,7 +354,7 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
         </div>
       </div>
 
-      <div ref={chatScrollRef} className="absolute bottom-[calc(env(safe-area-inset-bottom)+96px)] left-0 w-[78%] max-w-[360px] h-[40%] px-4 overflow-y-auto pointer-events-auto z-20 flex flex-col [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={chatScrollRef} className="absolute bottom-[calc(env(safe-area-inset-bottom)+96px)] left-0 w-[78%] max-w-[360px] h-[40%] px-4 overflow-y-auto pointer-events-auto z-20 flex flex-col [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden">
         <div className="mt-auto space-y-2">
           {floatingComments.map((c) => (
             <div key={c.id} className="max-w-full animate-in fade-in slide-in-from-bottom-2 duration-200">
@@ -378,7 +378,7 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
         </div>
       </div>
 
-      <div className="absolute right-3 bottom-[calc(env(safe-area-inset-bottom)+110px)] z-30 flex flex-col items-center gap-3">
+      <div className="absolute right-3 bottom-[calc(env(safe-area-inset-bottom)+110px)] z-30 flex flex-col items-center gap-3 lg:right-[400px] lg:bottom-8">
         <button onClick={handleLike} className="flex flex-col items-center gap-1" aria-label="Like">
           <div className={`w-12 h-12 rounded-full flex items-center justify-center border backdrop-blur-xl transition ${liked ? "bg-[#E53945]/30 border-[#E53945]/50 text-[#E53945]" : "bg-black/30 border-white/10 text-white"}`}>
             <Heart size={22} fill={liked ? "currentColor" : "none"} />
@@ -386,7 +386,7 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
           <span className="text-[11px] font-semibold text-white/85">Like</span>
         </button>
 
-        <button onClick={() => setShowChat(true)} className="flex flex-col items-center gap-1" aria-label="Comments">
+        <button onClick={() => setShowChat(true)} className="flex flex-col items-center gap-1 lg:hidden" aria-label="Comments">
           <div className="w-12 h-12 rounded-full flex items-center justify-center bg-black/30 border border-white/10 text-white backdrop-blur-xl">
             <MessageCircle size={22} />
           </div>
@@ -430,7 +430,7 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
             animate={{ opacity: 0, y: -280, scale: r.scale, x: r.x, rotate: Math.random() * 40 - 20 }}
             exit={{ opacity: 0 }}
             transition={{ duration: r.duration, ease: "easeOut" }}
-            className="absolute bottom-[calc(env(safe-area-inset-bottom)+140px)] right-8 text-4xl pointer-events-none z-30 drop-shadow-lg"
+            className="absolute bottom-[calc(env(safe-area-inset-bottom)+140px)] right-8 text-4xl pointer-events-none z-30 drop-shadow-lg lg:right-[420px]"
           >
             {r.emoji}
           </motion.div>
@@ -439,7 +439,7 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
 
       <AnimatePresence>
         {showChat && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-40">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-40 lg:hidden">
             <button className="absolute inset-0 bg-black/20" onClick={() => setShowChat(false)} aria-label="Close chat overlay" />
             <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="absolute inset-x-0 bottom-0 h-[62dvh] bg-[#111114]/96 backdrop-blur-2xl border-t border-white/10 rounded-t-[28px] overflow-hidden flex flex-col">
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
@@ -451,6 +451,17 @@ export default function LivePlayer({ liveInputId, creatorId, creatorName, creato
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Desktop chat column */}
+      <div className="hidden lg:order-2 lg:flex lg:h-full lg:w-[380px] lg:shrink-0 lg:flex-col lg:border-l lg:border-white/10 lg:bg-[#0b0b0e]">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+          <h3 className="text-sm font-bold text-white">Live chat</h3>
+          <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-red-400">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" /> Live
+          </span>
+        </div>
+        <LiveChat liveInputId={liveInputId} className="flex-1 min-h-0" />
+      </div>
     </div>
   );
 }

@@ -228,7 +228,7 @@ export default function MerchandisePage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-[2px]">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-[2px] lg:gap-3">
           {filteredProducts.map((p) => (
             <div
               key={p.id}

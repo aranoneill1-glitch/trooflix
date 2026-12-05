@@ -35,6 +35,7 @@ export default function TopBar({ onMenu }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [desktopQuery, setDesktopQuery] = useState("");
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -161,7 +162,7 @@ export default function TopBar({ onMenu }: Props) {
         </Suspense>
       )}
       <div
-        className="fixed top-0 left-0 lg:left-[72px] right-0 z-[200] transition-transform duration-300 ease-out"
+        className="fixed top-0 left-0 lg:left-[248px] right-0 z-[200] transition-transform duration-300 ease-out"
         style={{ transform: hidden ? "translateY(-100%)" : "translateY(0)", WebkitTransform: hidden ? "translateY(-100%)" : "translateY(0)" }}
       >
         <div
@@ -170,12 +171,12 @@ export default function TopBar({ onMenu }: Props) {
           aria-hidden="true"
         />
         <nav
-          className={`relative flex items-center gap-3 px-4 md:px-6 h-[56px] transition-colors duration-300 ${barInvisible ? "" : "bg-[#09090B]/10 backdrop-blur-xl backdrop-saturate-150"}`}
+          className={`relative flex items-center gap-3 px-4 md:px-6 h-[56px] lg:gap-4 lg:px-8 lg:bg-[#070709]/70 lg:backdrop-blur-xl transition-colors duration-300 ${barInvisible ? "" : "bg-[#09090B]/10 backdrop-blur-xl backdrop-saturate-150"}`}
         >
         <button
           type="button"
           onClick={() => { try { window.location.reload(); } catch {} }}
-          className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+          className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0 lg:hidden"
           aria-label="Refresh page"
           title="Refresh page"
         >
@@ -220,8 +221,8 @@ export default function TopBar({ onMenu }: Props) {
           </>
         ) : (
           <>
-            {/* LEFT: menu + add content */}
-            <div className="flex items-center gap-2 shrink-0">
+            {/* LEFT: menu + add content (mobile) / search (desktop) */}
+            <div className="flex items-center gap-2 shrink-0 lg:min-w-0 lg:flex-1">
               {onMenu && (
                 <button
                   onClick={onMenu}
@@ -235,16 +236,35 @@ export default function TopBar({ onMenu }: Props) {
                 <button
                   type="button"
                   onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0 lg:hidden"
                   aria-label="Add content"
                 >
                   <Plus size={24} />
                 </button>
               )}
+              {!isSearchPage && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const q = desktopQuery.trim();
+                    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+                  }}
+                  className="hidden lg:flex h-9 w-full max-w-[420px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.05] px-3.5 transition focus-within:border-white/20 focus-within:bg-white/[0.08] hover:bg-white/[0.07]"
+                >
+                  <Search size={15} className="shrink-0 text-white/35" />
+                  <input
+                    value={desktopQuery}
+                    onChange={(e) => setDesktopQuery(e.target.value)}
+                    placeholder="Search videos, creators, podcasts…"
+                    aria-label="Search Trooflix"
+                    className="min-w-0 flex-1 bg-transparent text-[13px] text-white placeholder:text-white/30 outline-none"
+                  />
+                </form>
+              )}
             </div>
 
             {/* CENTER: logo (admin style) */}
-            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[19.2px] md:text-[20.8px] font-black tracking-tight leading-none shrink-0" style={{ fontFamily: "inherit" }}>
+            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[19.2px] md:text-[20.8px] font-black tracking-tight leading-none shrink-0 lg:hidden" style={{ fontFamily: "inherit" }}>
               <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
             </Link>
 

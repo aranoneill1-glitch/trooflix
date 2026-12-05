@@ -210,10 +210,10 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
           <motion.div
             key="notifications-panel"
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
-            className="fixed top-[calc(env(safe-area-inset-top)+56px)] left-0 right-0 bottom-0 z-[210] bg-[#0a0303] text-white flex flex-col overflow-hidden"
+            className="fixed top-[calc(env(safe-area-inset-top)+56px)] left-0 right-0 bottom-0 z-[210] bg-[#0a0303] text-white flex flex-col overflow-hidden lg:left-auto lg:right-0 lg:top-0 lg:bottom-0 lg:w-[440px] lg:rounded-l-3xl lg:border-l lg:border-white/10 lg:bg-[#0b0708]/95 lg:backdrop-blur-2xl lg:shadow-[-40px_0_120px_-30px_rgba(0,0,0,0.9)]"
           >
             {/* Segmented Control */}
-            <div className="flex justify-center mt-6 shrink-0">
+            <div className="flex justify-center mt-6 shrink-0 lg:mt-5 lg:px-4 lg:justify-between lg:items-center">
               <div className="flex bg-white/10 backdrop-saturate-150 p-1 rounded-full border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
                 <button 
                   onClick={() => setActiveTab("all")} 
@@ -235,9 +235,14 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
                 </button>
 
               </div>
+              <button
+                onClick={() => setIsOpen(false)}
+                aria-label="Close notifications"
+                className="hidden lg:flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/60 transition hover:bg-white/10 hover:text-white"
+              >
+                <X size={16} />
+              </button>
             </div>
-
-            {/* List */}
             <div className={`flex-1 overflow-y-auto w-full ${activeTab === "basket" ? "p-4 space-y-6 max-w-3xl mx-auto" : "py-2"}`}>
               {activeTab === "basket" ? (
                 <div className="space-y-4">

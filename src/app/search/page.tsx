@@ -425,7 +425,7 @@ function SearchContent() {
 
               <section className="-mx-4 lg:mx-0">
                 {loading ? (
-                  <div className="grid grid-cols-3 gap-[2px] animate-pulse">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-[2px] lg:gap-2 animate-pulse">
                     {[0,1,2,3,4,5,6,7,8,9,10,11].map(i => <div key={i} className="aspect-[3/5] bg-white/[0.06]" />)}
                   </div>
                 ) : allVideos.filter(v => normalize(v.type) !== "tweet").length === 0 ? (
@@ -433,7 +433,7 @@ function SearchContent() {
                     <p className="text-white/60 text-lg">No videos yet.</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-3 gap-[2px]">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-[2px] lg:gap-2">
                     {[...allVideos]
                       .filter(v => normalize(v.type) !== "tweet" && hasDisplayMedia(v))
                       .sort((a: any, b: any) => {

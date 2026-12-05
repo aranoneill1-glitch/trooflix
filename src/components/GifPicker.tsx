@@ -132,17 +132,18 @@ export default function GifPicker({ open, onClose, onPick, compact = false, barH
             className="fixed inset-0 z-[400] bg-black/70"
           />
 
-          {/* Modal */}
+          {/* Modal: bottom sheet on mobile, centered dialog at lg+ */}
+          <div className="contents lg:pointer-events-none lg:fixed lg:inset-0 lg:z-[401] lg:flex lg:items-center lg:justify-center">
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="fixed bottom-0 left-0 right-0 h-[75dvh] bg-black/60 rounded-t-3xl z-[401] flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.5)] border-t border-white/20 overflow-hidden"
+            className="fixed bottom-0 left-0 right-0 h-[75dvh] bg-black/60 rounded-t-3xl z-[401] flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.5)] border-t border-white/20 overflow-hidden lg:pointer-events-auto lg:relative lg:inset-auto lg:h-[min(80vh,720px)] lg:w-[min(92vw,640px)] lg:rounded-3xl lg:border lg:border-white/15 lg:bg-[#0b0b0e]/95 lg:shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)]"
             style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
           >
             {/* Drag handle */}
-            <div className="w-full flex justify-center pt-3 pb-1 shrink-0">
+            <div className="w-full flex justify-center pt-3 pb-1 shrink-0 lg:hidden">
               <div className="w-10 h-1 bg-white/30 rounded-full" />
             </div>
 
@@ -229,6 +230,7 @@ export default function GifPicker({ open, onClose, onPick, compact = false, barH
               </p>
             </div>
           </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>

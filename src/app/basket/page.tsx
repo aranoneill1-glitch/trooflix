@@ -152,7 +152,7 @@ export default function BasketPage() {
   return (
     <main className="min-h-screen bg-[#09090B] text-white pb-32 font-sans">
       <TopBar />
-      <div className="max-w-3xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+6rem)]">
+      <div className="max-w-3xl mx-auto px-4 pt-[calc(env(safe-area-inset-top)+6rem)] lg:max-w-6xl lg:px-8">
         <Link href="/merchandise" className="inline-flex items-center gap-2 text-white/50 hover:text-white mb-6 transition text-sm font-semibold">
           <ArrowLeft size={16} /> Back to Market
         </Link>
@@ -174,8 +174,8 @@ export default function BasketPage() {
             </Link>
           </div>
         ) : (
-          <div className="space-y-6">
-            <div className="space-y-3">
+          <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8 lg:space-y-0">
+            <div className="space-y-3 lg:col-start-1 lg:row-start-1">
               {items.map((item) => (
                 <div key={item.id} className="flex items-center gap-4 bg-white/[0.04] border border-white/10 rounded-2xl p-3">
                   <img src={item.image_url} alt={item.name} className="w-20 h-24 object-cover rounded-xl bg-[#141418] shrink-0" />
@@ -228,7 +228,7 @@ export default function BasketPage() {
               ))}
             </div>
 
-            <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5">
+            <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5 lg:col-start-1 lg:row-start-2">
               <h2 className="text-lg font-black mb-4">Shipping details</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {(["name", "address", "city", "postalCode", "country"] as const).map((field) => (
@@ -243,7 +243,7 @@ export default function BasketPage() {
               </div>
             </div>
 
-            <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5">
+            <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
               <div className="space-y-2 mb-4">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-white/60">Items</span>

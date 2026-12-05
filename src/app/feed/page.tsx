@@ -305,7 +305,7 @@ export default function ShortsFeedPage() {
 
   return (
     <main className="h-[100dvh] w-full bg-[#050505] overflow-hidden flex flex-col lg:flex-row">
-      <Link href="/" aria-label="Return to Home" className="hidden lg:inline-flex fixed left-4 top-[calc(env(safe-area-inset-top)+22px)] z-[100] h-11 w-11 items-center justify-center text-white drop-shadow-lg transition hover:scale-110">
+      <Link href="/" aria-label="Return to Home" className="hidden lg:inline-flex fixed left-4 top-[calc(env(safe-area-inset-top)+22px)] z-[100] h-11 w-11 items-center justify-center text-white drop-shadow-lg transition hover:scale-110 lg:left-[264px]">
         <ArrowLeft size={28} strokeWidth={2.5} />
       </Link>
       

@@ -158,15 +158,15 @@ export default function WalletPage() {
       <div className="relative z-10">
       <TopBar />
       
-      <div className="max-w-4xl mx-auto px-4 md:px-6 pt-[calc(env(safe-area-inset-top)+76px)]">
+      <div className="max-w-4xl mx-auto px-4 md:px-6 pt-[calc(env(safe-area-inset-top)+76px)] lg:max-w-6xl lg:grid lg:grid-cols-[minmax(320px,380px)_minmax(0,1fr)] lg:gap-x-10 lg:items-start">
         
         {/* NEW LAYOUT */}
-    <StudioWidgets active="bank" className="mb-8" />
+    <StudioWidgets active="bank" className="mb-8 lg:col-span-2" />
 
-    <div className="mb-12 flex flex-col items-center text-center">
+    <div className="mb-12 flex flex-col items-center text-center lg:sticky lg:top-24 lg:mb-0 lg:items-stretch lg:rounded-3xl lg:border lg:border-white/[0.06] lg:bg-white/[0.02] lg:p-8 lg:text-left">
       <p className="text-[11px] font-bold tracking-[0.2em] text-white/40 uppercase mb-2">Available Balance</p>
       <div className="flex items-baseline gap-2 mb-8">
-        <span className="text-6xl md:text-8xl font-black tracking-tighter text-white">
+        <span className="text-6xl md:text-8xl font-black tracking-tighter text-white lg:text-5xl">
           {loading ? "..." : Number(balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
         <span className="text-2xl font-bold text-[#E53945]">TC</span>
@@ -187,7 +187,7 @@ export default function WalletPage() {
         </button>
       </div>
 
-      <div className="flex items-center justify-between bg-white/[0.02] border border-white/5 rounded-full px-6 py-3 w-full max-w-sm">
+      <div className="flex items-center justify-between bg-white/[0.02] border border-white/5 rounded-full px-6 py-3 w-full max-w-sm lg:max-w-none">
         <div className="flex items-center gap-2">
           <Building2 size={14} className="text-white/50" />
           <span className="text-xs font-medium text-white/70">Payout Method</span>
@@ -199,8 +199,8 @@ export default function WalletPage() {
       </div>
     </div>
 
-    <div className="w-full">
-      <div className="flex items-center justify-center gap-8 border-b border-white/5 mb-2 overflow-x-auto scrollbar-hide">
+    <div className="w-full lg:min-w-0 lg:rounded-3xl lg:border lg:border-white/[0.06] lg:bg-white/[0.02] lg:px-2 lg:py-1">
+      <div className="flex items-center justify-center gap-8 border-b border-white/5 mb-2 overflow-x-auto scrollbar-hide lg:justify-start lg:px-4">
         {(["all", "tips", "subs", "withdrawals"] as const).map((tab) => (
           <button key={tab} onClick={() => setActiveTab(tab)} className={`pb-4 text-xs font-bold uppercase tracking-widest transition-colors border-b-2 cursor-pointer ${activeTab === tab ? "text-white border-[#E53945]" : "text-white/40 border-transparent hover:text-white/70"}`}>
             {tab === "subs" ? "Subs" : tab}

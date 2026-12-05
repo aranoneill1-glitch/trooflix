@@ -70,8 +70,44 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white flex flex-col items-center justify-center px-4 py-10 selection:bg-[#E53945]/30">
-      <div className="w-full max-w-md">
+    <main className="min-h-screen bg-[#050505] text-white flex flex-col items-center justify-center px-4 py-10 selection:bg-[#E53945]/30 lg:min-h-[100dvh] lg:flex-row lg:items-stretch lg:justify-start lg:p-0">
+      {/* Desktop brand panel */}
+      <div className="relative hidden overflow-hidden lg:flex lg:w-[46%] lg:shrink-0">
+        <img
+          src="https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=2000&auto=format&fit=crop"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-[#050505]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-black/40" />
+        <div className="relative z-10 flex w-full flex-col justify-between p-12">
+          <Link href="/" className="text-3xl font-black tracking-tight">
+            <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
+          </Link>
+          <div className="max-w-md">
+            <p className="mb-3 text-xs font-bold tracking-[0.3em] text-red-500">TRUTH WITHOUT CENSORSHIP</p>
+            <h1 className="text-5xl font-black leading-[1.02] tracking-tight">
+              Your platform.
+              <br />
+              Your audience.
+              <br />
+              Your rules.
+            </h1>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/50">
+              Documentaries, films and podcasts from independent creators. Watch free, or build your own channel and get paid.
+            </p>
+            <div className="mt-8 flex items-center gap-3">
+              {["No ads", "No filter", "Creator-owned"].map((label) => (
+                <span key={label} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-white/60 backdrop-blur">
+                  {label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="w-full max-w-md lg:mx-auto lg:flex lg:max-w-lg lg:flex-col lg:justify-center lg:px-10">
         <Link href="/" className="inline-flex items-center gap-2 text-white/55 hover:text-white mb-8 transition text-sm font-semibold">
           <ArrowLeft size={16} /> Back
         </Link>

@@ -45,6 +45,7 @@ import SaveButton from "@/components/SaveButton";
 import LikeButton from "@/components/LikeButton";
 import SearchResults from "@/components/SearchResults";
 import DirectoryHome from "@/components/DirectoryHome";
+import DesktopHome from "@/components/DesktopHome";
 import InstagramHomeFeed from "@/components/InstagramHomeFeed";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import TextOverlayRenderer from "@/components/TextOverlay";
@@ -341,7 +342,9 @@ export default function Home() {
 
       
       <div className="relative z-10">
-      <TopBar />
+      <div className="lg:hidden">
+        <TopBar />
+      </div>
       
       <AnimatePresence>
         {drawerOpen && (
@@ -436,7 +439,7 @@ export default function Home() {
       ) : (
         <>
           <div className="hidden lg:block">
-            <DirectoryHome
+            <DesktopHome
               videos={videos}
               creators={creators}
               featuredVideos={featuredHeroVideos.length > 0 ? featuredHeroVideos : heroPool}

@@ -21,6 +21,7 @@ import { getCachedUser } from "@/lib/cache";
 import { getThemeBackdropStyle } from "@/lib/appTheme";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import InboxRail from "@/components/InboxRail";
 import { motion, AnimatePresence } from "framer-motion";
 
 type Message = {
@@ -449,20 +450,23 @@ export default function ThreadPage() {
   };
 
   return (
-    <main className={`fixed inset-0 h-[100dvh] pt-[calc(env(safe-area-inset-top)+56px)] pb-[72px] text-white flex flex-col overflow-hidden ${profileBackdrop ? "bg-transparent" : "bg-[#09090B]"}`}>
+    <main className={`fixed inset-0 h-[100dvh] pt-[calc(env(safe-area-inset-top)+56px)] pb-[72px] text-white flex flex-col overflow-hidden lg:left-[248px] lg:flex-row lg:pb-0 lg:pt-0 ${profileBackdrop ? "bg-transparent" : "bg-[#09090B]"}`}>
       {bgStyle && (
         <div className="fixed inset-0 z-0" style={bgStyle as any}>
           <div className="absolute inset-0 bg-black/60" />
         </div>
       )}
-      <div className="relative z-10 flex flex-col h-full overflow-hidden">
-      <TopBar />
+      <InboxRail activeUserId={otherId} />
+      <div className="relative z-10 flex h-full flex-col overflow-hidden lg:min-w-0 lg:flex-1">
+      <div className="lg:hidden">
+        <TopBar />
+      </div>
       {/* Header — white bar */}
       <header className={`flex-shrink-0 border-b border-white/10 ${profileBackdrop ? "bg-black/20" : "bg-[#09090B]"}`}>
         <div className="flex items-center gap-3 px-3 py-2.5 md:px-6">
           <button
             onClick={() => router.push("/messages")}
-            className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full bg-[#1c1c1e] border border-white/10 hover:bg-[#262626] transition"
+            className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full bg-[#1c1c1e] border border-white/10 hover:bg-[#262626] transition lg:hidden"
             aria-label="Back"
           >
             <ChevronLeft size={22} className="text-white" />
@@ -539,7 +543,7 @@ export default function ThreadPage() {
 
       {/* Messages */}
       <div className={`flex-1 min-h-0 overflow-y-auto px-4 md:px-6 ${profileBackdrop ? "bg-black/25" : "bg-transparent"}`}>
-        <div className="max-w-2xl w-full mx-auto">
+        <div className="max-w-2xl w-full mx-auto lg:max-w-3xl">
           {loading && (
             <p className="text-white/40 text-center py-12">Loading…</p>
           )}
@@ -700,7 +704,7 @@ export default function ThreadPage() {
 
       {/* Composer */}
       <div className="flex-shrink-0 bg-black border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
-        <div className="max-w-2xl mx-auto px-3 md:px-4 py-2 flex items-center gap-2">
+        <div className="max-w-2xl mx-auto px-3 md:px-4 py-2 flex items-center gap-2 lg:max-w-3xl">
           <input
             ref={fileInputRef}
             type="file"

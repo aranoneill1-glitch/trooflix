@@ -349,7 +349,7 @@ export default function MessagesInbox() {
         style={{ background: profileBackdrop ? "rgba(0,0,0,0.25)" : "#000000",}}
       >
 
-<div className="max-w-3xl mx-auto flex items-center justify-between px-4 md:px-6 py-3">
+<div className="max-w-3xl lg:max-w-4xl mx-auto flex items-center justify-between px-4 md:px-6 py-3">
           
           {/* Glass Pill Tabs */}
           <div className="flex bg-white/[0.12] backdrop-saturate-150 p-1 rounded-full border border-white/20 shadow-[0_8px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.16)]">
@@ -382,7 +382,7 @@ export default function MessagesInbox() {
 
       {/* All / Unread / Requests sub-tabs */}
       <div className={`border-b border-white/5 flex-shrink-0 ${activeTab === "messages" ? "" : "hidden"}`} style={{ background: profileBackdrop ? "rgba(0,0,0,0.25)" : "#000000" }}>
-        <div className="max-w-3xl mx-auto grid grid-cols-3 gap-2 px-4 md:px-6 py-2.5">
+        <div className="max-w-3xl lg:max-w-4xl mx-auto grid grid-cols-3 gap-2 px-4 md:px-6 py-2.5">
           <button
             onClick={() => setFilter("all")}
             className={`w-full flex items-center justify-center py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${filter === "all" ? "bg-white/10 text-white" : "text-white/50 hover:text-white/80"}`}
@@ -416,7 +416,7 @@ export default function MessagesInbox() {
 
       {/* Scrollable list - GREY BACKGROUND APPLIED HERE */}
       <div className={`flex-1 overflow-y-auto pb-24 lg:pb-4 bg-transparent ${activeTab === "calls" ? "hidden" : ""}`}>
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-3xl lg:max-w-4xl mx-auto">
         {loading && (
           <p className="text-white/50 py-12 text-center px-6">Loading…</p>
         )}
@@ -571,7 +571,7 @@ export default function MessagesInbox() {
       {/* ========== CALLS TAB CONTENT ========== */}
       {activeTab === "calls" && (
         <div className={`flex-1 overflow-y-auto pb-24 lg:pb-4 ${profileBackdrop ? "bg-black/25" : "bg-black"}`}>
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-3xl lg:max-w-4xl mx-auto">
             
             {/* Calls Sub-tabs */}
             <div className="grid grid-cols-2 gap-2 px-4 md:px-6 py-2.5 border-b border-white/5">
