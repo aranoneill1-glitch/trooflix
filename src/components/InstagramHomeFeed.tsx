@@ -3,9 +3,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Trash2, User, Volume2, VolumeX } from "lucide-react";
+import { Flame, Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Trash2, User, Volume2, VolumeX } from "lucide-react";
 import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@/components/QuickAccessTour";
 import LikeButton from "@/components/LikeButton";
+import FollowButton from "@/components/FollowButton";
 import CommentSheet from "@/components/CommentSheet";
 import ReportModal from "@/components/ReportModal";
 import ViewCount from "@/components/ViewCount";
@@ -466,33 +467,51 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               </div>
               {/* extended gray section at bottom of same card */}
               <div className="bg-[#1c1c1e] px-3 pt-2.5 pb-2.5 flex flex-col gap-2 rounded-b-2xl border-t border-white/10">
-                <div className="flex items-center gap-4">
-                <LikeButton videoId={video.id} size={24} showCount={true} />
-                <button onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex items-center gap-1.5 text-white active:opacity-60">
-                  <MessageCircle size={24} strokeWidth={1.7} />
-                  {commentCount > 0 && <span className="text-sm font-semibold tabular-nums">{commentCount.toLocaleString()}</span>}
-                </button>
-                <button
-                  onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: video.creatorId || video.uploaderUserId, videoId: video.id } }))}
-                  aria-label="Tip creator"
-                  className="flex items-center gap-1.5 active:opacity-60 text-white"
-                >
-                  <svg width={24} height={24} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white">
-                    <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" />
-                    <circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
-                    <path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
-                    <text x="12" y="15.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text>
-                  </svg>
-                  {Number(tipCounts[String(video.id)] || 0) > 0 && <span className="text-sm font-semibold tabular-nums">{Number(tipCounts[String(video.id)] || 0).toLocaleString()}</span>}
-                </button>
-                <button onClick={() => toggleRepost(video.id)} aria-label={repostedIds.includes(video.id) ? "Remove reshare" : "Reshare"} className={`flex items-center gap-1.5 active:opacity-60 transition ${repostedIds.includes(video.id) ? "text-[#22c55e]" : "text-white"}`}>
-                  <Repeat2 size={23} strokeWidth={1.8} />
-                  {Number(repostCounts[String(video.id)] || 0) > 0 && <span className="text-sm font-semibold tabular-nums">{Number(repostCounts[String(video.id)] || 0).toLocaleString()}</span>}
-                </button>
-                <button onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="text-white active:opacity-60"><Send size={23} strokeWidth={1.7} /></button>
+                <div className="flex items-center justify-between gap-3">
+                {/* left: Boost (flame orange) · Tip (green $) · Comment (blue) — animated */}
+                <div className="flex items-center gap-2">
+                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); toggleRepost(video.id); }} aria-label="Boost" className="flex flex-col items-center gap-0.5 min-w-[56px] text-[#F97316] active:opacity-70 transition">
+                    <span className="w-9 h-9 rounded-full bg-[#F97316]/15 border border-[#F97316]/30 flex items-center justify-center">
+                      <Flame size={20} strokeWidth={2} className="text-[#F97316]" />
+                    </span>
+                    <span className="text-[11px] font-bold text-[#F97316]">Boost</span>
+                  </motion.button>
+
+                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: video.creatorId || video.uploaderUserId, videoId: video.id } }))} aria-label="Tip creator" className="flex flex-col items-center gap-0.5 min-w-[56px] text-[#22C55E] active:opacity-70 transition">
+                    <span className="w-9 h-9 rounded-full bg-[#22C55E]/15 border border-[#22C55E]/30 flex items-center justify-center">
+                      <span className="text-[18px] font-black leading-none text-[#22C55E]">$</span>
+                    </span>
+                    <span className="text-[11px] font-bold text-[#22C55E]">Tip</span>
+                    {Number(tipCounts[String(video.id)] || 0) > 0 && <span className="text-[10px] font-semibold text-[#22C55E] tabular-nums">{Number(tipCounts[String(video.id)] || 0).toLocaleString()}</span>}
+                  </motion.button>
+
+                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex flex-col items-center gap-0.5 min-w-[56px] text-[#3B82F6] active:opacity-70 transition">
+                    <span className="w-9 h-9 rounded-full bg-[#3B82F6]/15 border border-[#3B82F6]/30 flex items-center justify-center">
+                      <MessageCircle size={20} strokeWidth={2} className="text-[#3B82F6]" />
+                    </span>
+                    <span className="text-[11px] font-bold text-[#3B82F6]">Comment</span>
+                    {commentCount > 0 && <span className="text-[10px] font-semibold text-[#3B82F6] tabular-nums">{commentCount.toLocaleString()}</span>}
+                  </motion.button>
                 </div>
 
-                <div>
+                {/* right: 2 circles — Follow (avatar + plus) + Share (paper airplane) */}
+                <div className="flex items-center gap-2 shrink-0">
+                  {/* Follow circle: avatar + plus toggle (existing FollowButton) */}
+                  <motion.div whileTap={{ scale: 0.92 }} className="relative w-10 h-10 shrink-0">
+                    <span className="w-10 h-10 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e] flex items-center justify-center">
+                      {avatar ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : <User size={16} className="text-white/70" />}
+                    </span>
+                    <span className="absolute -bottom-1 -right-1">
+                      <FollowButton creatorId={Number(video.creatorId || 0)} size={14} />
+                    </span>
+                  </motion.div>
+
+                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="w-10 h-10 rounded-full bg-[#1c1c1e] border border-white/10 flex items-center justify-center text-white active:opacity-70 transition">
+                    <Send size={18} strokeWidth={1.8} />
+                  </motion.button>
+                </div>
+              </div>
+              <div>
                   <ViewCount videoId={video.id} />
                   <p className="mt-1 text-[15px] leading-[1.35] text-white">
                     <span className="font-semibold">{name}</span> {video.description || video.title}
