@@ -345,7 +345,7 @@ export default function ShortsFeedPage() {
 
       {/* Shared mobile bottom action bar (always visible) */}
       {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+52px)] z-[260] pointer-events-auto bg-transparent px-4 pb-1 pt-2">
+        <div className="lg:hidden fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+44px)] z-[260] pointer-events-auto bg-transparent px-4 pb-1 pt-2">
           <div className="mx-auto flex w-full max-w-[420px] items-center justify-around px-2 py-0">
             <div className="flex items-center justify-center min-w-0 flex-1 text-white">
               <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={28} showCount={true} stacked={false} />
@@ -379,6 +379,14 @@ export default function ShortsFeedPage() {
               className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
             >
               <Send size={28} strokeWidth={2.2} className="text-white/90" />
+            </button>
+
+            <button
+              onClick={(e) => { e.stopPropagation(); setImmersive((v) => !v); }}
+              aria-label={immersive ? "Exit full screen" : "Full screen"}
+              className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
+            >
+              {immersive ? <Minimize2 size={28} strokeWidth={2.2} className="text-white/90" /> : <Maximize2 size={28} strokeWidth={2.2} className="text-white/90" />}
             </button>
           </div>
         </div>
