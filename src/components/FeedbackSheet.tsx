@@ -83,7 +83,7 @@ export default function FeedbackSheet({ videoId, open, onClose }: { videoId: num
     <AnimatePresence>
       {open && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[600] bg-black/60 flex items-end sm:items-center justify-center" onClick={onClose}>
-          <motion.div initial={{ y: 60 }} animate={{ y: 0 }} exit={{ y: 60 }} onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-lg max-h-[88dvh] bg-[#0f0f12] border border-white/10 rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+          <motion.div initial={{ y: 60 }} animate={{ y: 0 }} exit={{ y: 60 }} onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-lg h-[75dvh] bg-[#0f0f12] border border-white/10 rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
             {/* header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
               <div className="flex items-center gap-2">
