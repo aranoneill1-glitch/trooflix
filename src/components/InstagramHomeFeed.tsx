@@ -476,7 +476,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                   </motion.button>
 
                   <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: video.creatorId || video.uploaderUserId, videoId: video.id } }))} aria-label="Tip creator" className="flex flex-col items-center gap-0.5 min-w-[56px] text-[#22C55E] active:opacity-70 transition">
-                    <span className="text-[24px] leading-none" role="img" aria-label="Tip">💲</span>
+                    <span className="text-[24px] leading-none" role="img" aria-label="Tip"><span style={{ color: "#22C55E" }}>$</span></span>
                     <span className="text-[11px] font-bold text-[#22C55E]">Tip</span>
                     {Number(tipCounts[String(video.id)] || 0) > 0 && <span className="text-[10px] font-semibold text-[#22C55E] tabular-nums">{Number(tipCounts[String(video.id)] || 0).toLocaleString()}</span>}
                   </motion.button>
