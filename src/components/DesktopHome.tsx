@@ -8,22 +8,28 @@
  */
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   Clapperboard,
+  ExternalLink,
   Film,
   Headphones,
   History,
   Info,
+  Link2,
   Play,
-  Plus,
   ShoppingBag,
   Sparkles,
+  User,
   Volume2,
   VolumeX,
 } from "lucide-react";
+import LikeButton from "@/components/LikeButton";
+import SaveButton from "@/components/SaveButton";
 
 type Props = {
   videos: any[];
@@ -97,6 +103,7 @@ function VideoCard({
   video,
   creators,
   onSelect,
+  onContextMenu,
   index,
   showRank,
   progress,
@@ -104,16 +111,59 @@ function VideoCard({
   video: any;
   creators: any[];
   onSelect: (v: any) => void;
+  onContextMenu?: (e: React.MouseEvent, v: any) => void;
   index?: number;
   showRank?: boolean;
   progress?: number;
 }) {
   const creator = findCreator(video, creators);
+  const [preview, setPreview] = useState(false);
+  const hoverTimer = useRef<number | null>(null);
+  const previewRef = useRef<HTMLVideoElement>(null);
+  const canPreview = Boolean(video.videoUrl) && !String(video.videoUrl).includes(".m3u8");
+
+  const startHover = () => {
+    if (!canPreview) return;
+    hoverTimer.current = window.setTimeout(() => setPreview(true), 800);
+  };
+  const endHover = () => {
+    if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+    setPreview(false);
+  };
+
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el) return;
+    if (preview) {
+      el.muted = true;
+      el.play().catch(() => {});
+    } else {
+      try {
+        el.pause();
+      } catch {}
+    }
+  }, [preview]);
+
+  useEffect(
+    () => () => {
+      if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
+    },
+    []
+  );
+
   return (
     <div
       role="button"
       tabIndex={0}
       onClick={() => onSelect(video)}
+      onContextMenu={(e) => {
+        if (!onContextMenu) return;
+        e.preventDefault();
+        onContextMenu(e, video);
+      }}
+      onMouseEnter={startHover}
+      onMouseLeave={endHover}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -132,6 +182,17 @@ function VideoCard({
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-white/[0.06] to-black" />
+        )}
+        {preview && canPreview && (
+          <video
+            ref={previewRef}
+            src={video.videoUrl}
+            muted
+            loop
+            playsInline
+            preload="none"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/10 opacity-80 transition group-hover:opacity-100" />
 
@@ -186,8 +247,7 @@ function VideoCard({
   );
 }
 
-function ShortCard({ video }: { video: any }) {
-  return (
+function ShortCard({ video }: { video: any }) {  return (
     <Link
       href={`/feed?reel=${video.id}`}
       className="group relative block h-[240px] w-[135px] shrink-0 overflow-hidden rounded-xl bg-[#121216] ring-1 ring-white/[0.06] transition hover:ring-white/20"
@@ -213,6 +273,57 @@ function ShortCard({ video }: { video: any }) {
   );
 }
 
+function SpotlightCard({
+  video,
+  creators,
+  onSelect,
+  compact = false,
+}: {
+  video: any;
+  creators: any[];
+  onSelect: (v: any) => void;
+  compact?: boolean;
+}) {
+  const creator = findCreator(video, creators);
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(video)}
+      className={`group relative w-full overflow-hidden rounded-2xl text-left ring-1 ring-white/[0.07] transition hover:ring-white/20 ${
+        compact ? "min-h-[170px]" : "min-h-[320px]"
+      }`}
+    >
+      {(video.posterUrl || video.backdropUrl) && (
+        <img
+          src={video.backdropUrl || video.posterUrl}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 p-5">
+        <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#ff8a91]">
+          {video.category || "Spotlight"}
+        </p>
+        <h3
+          className={`mt-1 line-clamp-2 font-black leading-tight text-white ${
+            compact ? "text-[17px]" : "text-2xl xl:text-3xl"
+          }`}
+        >
+          {video.title}
+        </h3>
+        <p className="mt-1.5 text-[11px] font-medium text-white/45">
+          {creatorName(creator) || "Trooflix"}
+        </p>
+      </div>
+      <span className="absolute right-4 top-4 flex h-9 w-9 translate-y-1 items-center justify-center rounded-full bg-white text-black opacity-0 shadow-xl transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+        <Play size={14} fill="currentColor" className="translate-x-[1px]" />
+      </span>
+    </button>
+  );
+}
+
 export default function DesktopHome({
   videos,
   creators,
@@ -220,11 +331,42 @@ export default function DesktopHome({
   continueWatching = [],
   onVideoSelect,
 }: Props) {
+  const router = useRouter();
   const [heroIndex, setHeroIndex] = useState(0);
   const [muted, setMuted] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [previewing, setPreviewing] = useState(false);
+  const [menu, setMenu] = useState<{ x: number; y: number; video: any } | null>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
+
+  // Close the right-click menu on any outside interaction.
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(null);
+    };
+    window.addEventListener("click", close);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("click", close);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
+
+  const openContextMenu = useCallback((e: React.MouseEvent, video: any) => {
+    const W = 244;
+    const H = 286;
+    setMenu({
+      x: Math.min(e.clientX, window.innerWidth - W - 12),
+      y: Math.min(e.clientY, window.innerHeight - H - 12),
+      video,
+    });
+  }, []);
 
   const heroes = useMemo(() => {
     const seen = new Set();
@@ -467,13 +609,9 @@ export default function DesktopHome({
                   >
                     <Info size={18} /> More info
                   </button>
-                  <button
-                    type="button"
-                    aria-label="Add to my list"
-                    className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white/80 backdrop-blur-md transition hover:bg-white/[0.14] hover:text-white"
-                  >
-                    <Plus size={18} />
-                  </button>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md transition hover:bg-white/[0.14]">
+                    <SaveButton videoId={hero.id} size={18} />
+                  </div>
                   {heroPreview && (
                     <button
                       type="button"
@@ -575,6 +713,7 @@ export default function DesktopHome({
                     key={v.id}
                     video={v}
                     creators={creators}
+                    onContextMenu={openContextMenu}
                     onSelect={onVideoSelect}
                     progress={progress}
                   />
@@ -594,10 +733,25 @@ export default function DesktopHome({
                   video={v}
                   creators={creators}
                   onSelect={onVideoSelect}
+                  onContextMenu={openContextMenu}
                   index={i}
                   showRank
                 />
               ))}
+            </div>
+          </section>
+        )}
+
+        {latestVideos.length > 12 && (
+          <section>
+            <ShelfHead title="Spotlight" icon={Sparkles} />
+            <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+              <SpotlightCard video={latestVideos[12]} creators={creators} onSelect={onVideoSelect} />
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+                {latestVideos.slice(13, 15).map((v: any) => (
+                  <SpotlightCard key={v.id} video={v} creators={creators} onSelect={onVideoSelect} compact />
+                ))}
+              </div>
             </div>
           </section>
         )}
@@ -618,7 +772,7 @@ export default function DesktopHome({
             <ShelfHead title="Podcasts" icon={Headphones} href="/search" />
             <div className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {podcastVideos.map((v: any) => (
-                <VideoCard key={v.id} video={v} creators={creators} onSelect={onVideoSelect} />
+                <VideoCard key={v.id} video={v} creators={creators} onSelect={onVideoSelect} onContextMenu={openContextMenu} />
               ))}
             </div>
           </section>
@@ -629,7 +783,7 @@ export default function DesktopHome({
             <ShelfHead title="Documentaries" icon={Film} href="/search" />
             <div className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {documentaryVideos.map((v: any) => (
-                <VideoCard key={v.id} video={v} creators={creators} onSelect={onVideoSelect} />
+                <VideoCard key={v.id} video={v} creators={creators} onSelect={onVideoSelect} onContextMenu={openContextMenu} />
               ))}
             </div>
           </section>
@@ -662,7 +816,97 @@ export default function DesktopHome({
             </div>
           </Link>
         </section>
+
+        {/* Footer */}
+        <footer className="!mt-16 border-t border-white/[0.06] pb-4 pt-8">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#ff5a64] to-[#c1121f]">
+                <Play size={11} fill="white" className="text-white translate-x-[0.5px]" />
+              </span>
+              <span className="text-[14px] font-black tracking-[-0.04em] text-white">
+                TROO<span className="text-[#ff4d57]">FLIX</span>
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/20">
+                Desktop
+              </span>
+            </div>
+            <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[11px] font-medium text-white/30">
+              <Link href="/guide" className="transition hover:text-white">About</Link>
+              <Link href="/guide" className="transition hover:text-white">Guide</Link>
+              <Link href="/creator-dashboard" className="transition hover:text-white">Creator Studio</Link>
+              <Link href="/merchandise" className="transition hover:text-white">Marketplace</Link>
+              <Link href="/upgrade" className="transition hover:text-white">Plans</Link>
+              <Link href="/terms" className="transition hover:text-white">Terms</Link>
+            </nav>
+            <p className="text-[10px] text-white/20">
+              © {new Date().getFullYear()} Trooflix. All rights reserved.
+            </p>
+          </div>
+        </footer>
       </div>
+
+      {/* Right-click menu */}
+      {menu && (
+        <div
+          className="fixed z-[300] w-[244px] overflow-hidden rounded-xl border border-white/10 bg-[#121216]/95 py-1.5 text-[12.5px] text-white/75 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl"
+          style={{ left: menu.x, top: menu.y }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => {
+              onVideoSelect(menu.video);
+              setMenu(null);
+            }}
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition hover:bg-white/[0.06] hover:text-white"
+          >
+            <Play size={14} /> Play
+          </button>
+          <button
+            onClick={() => {
+              router.push(`/feed?reel=${menu.video.id}&muted=0&playing=1`);
+              setMenu(null);
+            }}
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition hover:bg-white/[0.06] hover:text-white"
+          >
+            <ExternalLink size={14} /> Open in feed
+          </button>
+          {findCreator(menu.video, creators) && (
+            <button
+              onClick={() => {
+                router.push(creatorHref(findCreator(menu.video, creators)));
+                setMenu(null);
+              }}
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <User size={14} /> Go to creator
+            </button>
+          )}
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(`${window.location.origin}/feed?reel=${menu.video.id}`);
+                toast.success("Link copied");
+              } catch {
+                toast.error("Couldn't copy link");
+              }
+              setMenu(null);
+            }}
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition hover:bg-white/[0.06] hover:text-white"
+          >
+            <Link2 size={14} /> Copy link
+          </button>
+          <div className="my-1 h-px bg-white/[0.07]" />
+          <div className="flex items-center gap-2.5 px-3 py-1.5">
+            <SaveButton videoId={menu.video.id} size={14} />
+            <span>My list</span>
+          </div>
+          <div className="flex items-center gap-2.5 px-3 py-1.5">
+            <LikeButton videoId={menu.video.id} size={14} showCount={false} />
+            <span>Like</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

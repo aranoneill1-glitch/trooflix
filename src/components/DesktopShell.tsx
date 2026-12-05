@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Bell,
@@ -38,6 +38,9 @@ import {
 import { clearUserCache, getCachedUser } from "@/lib/cache";
 import { createClient } from "@/utils/supabase/client";
 import { isBareChromeRoute } from "@/lib/chrome";
+import CommandPalette from "@/components/CommandPalette";
+import DesktopVideoModal from "@/components/DesktopVideoModal";
+import { AnimatePresence } from "framer-motion";
 
 type NavItem = {
   label: string;
@@ -98,8 +101,8 @@ export default function DesktopShell() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [authResolved, setAuthResolved] = useState(false);
-  const [query, setQuery] = useState("");
-  const searchRef = useRef<HTMLInputElement>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [activeVideo, setActiveVideo] = useState<any>(null);
 
   // Global chrome should not cover immersive / special surfaces.
   const hidden = isBareChromeRoute(pathname);
@@ -117,16 +120,28 @@ export default function DesktopShell() {
       .finally(() => setAuthResolved(true));
   }, []);
 
-  // ⌘K / Ctrl+K focuses the rail search.
+  // ⌘K / Ctrl+K opens the command palette (desktop only).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (!window.matchMedia("(min-width: 1024px)").matches) return;
+        if (isBareChromeRoute(window.location.pathname)) return;
         e.preventDefault();
-        searchRef.current?.focus();
+        setPaletteOpen((v) => !v);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Global theater overlay: any desktop surface can open a video.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.video) setActiveVideo(detail.video);
+    };
+    window.addEventListener("open-desktop-video", onOpen);
+    return () => window.removeEventListener("open-desktop-video", onOpen);
   }, []);
 
   const handleLogout = async () => {
@@ -137,12 +152,6 @@ export default function DesktopShell() {
     setUser(null);
     router.push("/");
     router.refresh();
-  };
-
-  const submitSearch = (e: FormEvent) => {
-    e.preventDefault();
-    const q = query.trim();
-    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
   };
 
   const initials = useMemo(() => {
@@ -179,23 +188,21 @@ export default function DesktopShell() {
         </span>
       </Link>
 
-      {/* Search */}
-      <form onSubmit={submitSearch} className="relative px-3 pb-1">
-        <div className="group flex h-9 items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.05] px-3 transition focus-within:border-white/20 focus-within:bg-white/[0.08] hover:bg-white/[0.07]">
+      {/* Search → command palette */}
+      <div className="relative px-3 pb-1">
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          aria-label="Search Trooflix"
+          className="group flex h-9 w-full items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.05] px-3 text-left transition hover:border-white/15 hover:bg-white/[0.08]"
+        >
           <Search size={15} className="shrink-0 text-white/35" />
-          <input
-            ref={searchRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Trooflix"
-            aria-label="Search Trooflix"
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-white placeholder:text-white/30 outline-none"
-          />
+          <span className="min-w-0 flex-1 truncate text-[13px] text-white/30">Search Trooflix</span>
           <kbd className="hidden shrink-0 rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 text-[9px] font-semibold text-white/35 xl:block">
             ⌘K
           </kbd>
-        </div>
-      </form>
+        </button>
+      </div>
 
       {/* Navigation */}
       <nav className="relative flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -312,6 +319,13 @@ export default function DesktopShell() {
           <div className="h-[52px] animate-pulse rounded-xl bg-white/[0.04]" />
         )}
       </div>
+
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <AnimatePresence>
+        {activeVideo && (
+          <DesktopVideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
+        )}
+      </AnimatePresence>
     </aside>
   );
 }

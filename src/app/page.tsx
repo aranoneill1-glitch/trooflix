@@ -299,7 +299,10 @@ export default function Home() {
   const handleCardSelect = (item: Video) => {
     if (item.type === "Merchandise") router.push("/merchandise");
     else if (item.type === "Book") router.push("/books");
-    else openReelPlayer(item);
+    else if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) {
+      // Desktop gets the theater overlay; mobile keeps the reel player.
+      window.dispatchEvent(new CustomEvent("open-desktop-video", { detail: { video: item } }));
+    } else openReelPlayer(item);
   };
 
   const handleInstantPlay = (video: Video) => {

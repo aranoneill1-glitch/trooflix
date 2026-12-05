@@ -13,6 +13,7 @@ import CacheWarmer from "@/components/CacheWarmer";
 import DesktopShell from "@/components/DesktopShell";
 import PWAInstallPopup from "@/components/PWAInstallPopup"; // <-- Import
 import AppThemeProvider from "@/components/AppThemeProvider";
+import { Toaster } from "sonner";
 
 const geist = Geist({ subsets: ["latin"] });
 
@@ -81,6 +82,7 @@ export default function RootLayout({
         <GlobalLiveInvite />
         <TipModal />
         <UnlockCreatorToolsPopup />
+        <Toaster theme="dark" position="bottom-right" toastOptions={{ style: { background: "#141419", border: "1px solid rgba(255,255,255,0.1)", color: "#fff" } }} />
         <script
           dangerouslySetInnerHTML={{
             __html: `
