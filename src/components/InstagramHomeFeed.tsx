@@ -468,29 +468,29 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 />
               </div>
               {/* extended gray section at bottom of same card */}
-              <div className="bg-white px-3 pt-2.5 pb-2.5 flex flex-col gap-2 rounded-b-2xl border-t border-white/10">
+              <div className="bg-[#1c1c1e] px-3 pt-2.5 pb-2.5 flex flex-col gap-2 rounded-b-2xl border-t border-white/10">
                 <div className="flex items-center gap-4">
                 <LikeButton videoId={video.id} size={23} showCount={true} />
 
-                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex items-center gap-1.5 text-black active:opacity-60">
+                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex items-center gap-1.5 text-white active:opacity-60">
                   <MessageCircle size={23} strokeWidth={1.7} />
                   {commentCount > 0 && <span className="text-sm font-semibold tabular-nums">{commentCount.toLocaleString()}</span>}
                 </motion.button>
 
-                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setFeedbackVideo(video.id); }} aria-label="Feedback" className="text-black active:opacity-70 transition">
+                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setFeedbackVideo(video.id); }} aria-label="Feedback" className="text-white active:opacity-70 transition">
                   <Lightbulb size={23} strokeWidth={1.7} />
                 </motion.button>
 
-                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: video.creatorId || video.uploaderUserId, videoId: video.id } }))} aria-label="Tip creator" className="flex items-center gap-1.5 active:opacity-60 text-black">
-                  <svg width={23} height={23} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-black"><circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" /><circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" /><path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" /><text x="12" y="15.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text></svg>
+                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: video.creatorId || video.uploaderUserId, videoId: video.id } }))} aria-label="Tip creator" className="flex items-center gap-1.5 active:opacity-60 text-white">
+                  <svg width={23} height={23} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white"><circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" /><circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" /><path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" /><text x="12" y="15.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text></svg>
                   {Number(tipCounts[String(video.id)] || 0) > 0 && <span className="text-sm font-semibold tabular-nums">{Number(tipCounts[String(video.id)] || 0).toLocaleString()}</span>}
                 </motion.button>
 
-                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="text-black active:opacity-60"><Send size={23} strokeWidth={1.7} /></motion.button>
+                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="text-white active:opacity-60"><Send size={23} strokeWidth={1.7} /></motion.button>
               </div>
               <div>
                   <ViewCount videoId={video.id} />
-                  <p className="mt-1 text-[15px] leading-[1.35] text-black">
+                  <p className="mt-1 text-[15px] leading-[1.35] text-white">
                     <span className="font-semibold">{name}</span> {video.description || video.title}
                   </p>
                 </div>
