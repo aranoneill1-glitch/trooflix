@@ -435,7 +435,8 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               ref={(el) => { if (el) postRefs.current.set(video.id, el); else postRefs.current.delete(video.id); }}
               className="pb-3 mx-3 my-2"
             >
-              <div className="overflow-hidden bg-black relative rounded-2xl border border-white/10 shadow-lg">
+              <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg bg-black">
+              <div className="overflow-hidden bg-black relative rounded-t-2xl">
                 <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-3 bg-gradient-to-b from-black/70 via-black/20 to-transparent pointer-events-none">
                   <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="pointer-events-auto flex items-center gap-2.5 min-w-0">
                     <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full shadow-lg bg-white/10">
@@ -463,8 +464,9 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                   onRegister={registerMedia}
                 />
               </div>
-
-              <div className="flex items-center gap-4 px-3 pt-2.5">
+              {/* extended gray section at bottom of same card */}
+              <div className="bg-[#1c1c1e] px-3 pt-2.5 pb-2.5 flex flex-col gap-2 rounded-b-2xl border-t border-white/10">
+                <div className="flex items-center gap-4">
                 <LikeButton videoId={video.id} size={24} showCount={true} />
                 <button onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex items-center gap-1.5 text-white active:opacity-60">
                   <MessageCircle size={24} strokeWidth={1.7} />
@@ -488,13 +490,15 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                   {Number(repostCounts[String(video.id)] || 0) > 0 && <span className="text-sm font-semibold tabular-nums">{Number(repostCounts[String(video.id)] || 0).toLocaleString()}</span>}
                 </button>
                 <button onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="text-white active:opacity-60"><Send size={23} strokeWidth={1.7} /></button>
-              </div>
+                </div>
 
-              <div className="px-3 pt-1.5">
-                <ViewCount videoId={video.id} />
-                <p className="mt-1 text-[15px] leading-[1.35] text-white">
-                  <span className="font-semibold">{name}</span> {video.description || video.title}
-                </p>
+                <div>
+                  <ViewCount videoId={video.id} />
+                  <p className="mt-1 text-[15px] leading-[1.35] text-white">
+                    <span className="font-semibold">{name}</span> {video.description || video.title}
+                  </p>
+                </div>
+              </div>
               </div>
             </article>
             </React.Fragment>

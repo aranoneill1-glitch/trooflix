@@ -1,5 +1,4 @@
 "use client";
-import { DEFAULT_BACKDROP_IMAGE } from "@/lib/appTheme";
 
 if (typeof window !== "undefined") {
   window.onerror = function(msg, url, line, col, err) {
@@ -339,7 +338,7 @@ export default function Home() {
     <>
         <main className="min-h-screen text-white overflow-x-hidden pb-20 lg:pb-0 relative bg-black">
       {/* Home background: 31st Abstract theme image for everybody */}
-      <div aria-hidden className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundImage: `url(${DEFAULT_BACKDROP_IMAGE})`, backgroundSize: "cover", backgroundPosition: "center" }} />
+
       
       <div className="relative z-10">
       <TopBar />
