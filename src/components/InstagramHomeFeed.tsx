@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Flame, Headphones, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Trash2, User, Volume2, VolumeX } from "lucide-react";
+import { Headphones, Lightbulb, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Trash2, User, Volume2, VolumeX } from "lucide-react";
 import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@/components/QuickAccessTour";
 import LikeButton from "@/components/LikeButton";
 import FollowButton from "@/components/FollowButton";
@@ -469,33 +469,24 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               </div>
               {/* extended gray section at bottom of same card */}
               <div className="bg-[#1c1c1e] px-3 pt-2.5 pb-2.5 flex flex-col gap-2 rounded-b-2xl border-t border-white/10">
-                <div className="flex items-center justify-between gap-3">
-                {/* left: Boost (flame orange) · Tip (green $) · Comment (blue) — animated */}
-                <div className="flex items-center gap-2">
-                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); toggleRepost(video.id); }} aria-label="Boost" className="flex flex-col items-center gap-1 min-w-[56px] text-[#F97316] active:opacity-70 transition">
-                    <svg width={28} height={28} viewBox="0 0 24 24" fill="url(#trooBoostGrad)" aria-hidden="true"><defs><linearGradient id="trooBoostGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FDE047"/><stop offset="100%" stopColor="#F97316"/></linearGradient></defs><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                    <span className="text-[11px] font-semibold tracking-tight text-[#F97316]">Boost</span>
-                  </motion.button>
+                <div className="flex items-center gap-4">
+                <LikeButton videoId={video.id} size={23} showCount={true} />
 
-                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: video.creatorId || video.uploaderUserId, videoId: video.id } }))} aria-label="Tip creator" className="flex flex-col items-center gap-1 min-w-[56px] text-[#22C55E] active:opacity-70 transition">
-                    <svg width={28} height={28} viewBox="0 0 24 24" fill="url(#trooTipGrad)" aria-hidden="true"><defs><linearGradient id="trooTipGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#4ADE80"/><stop offset="100%" stopColor="#16A34A"/></linearGradient></defs><circle cx="12" cy="12" r="10"/><path d="M12 6.5v11M14.5 9.2c0-1.1-1.1-1.9-2.5-1.9s-2.5.8-2.5 1.9c0 2.4 5 1.3 5 3.7 0 1.1-1.1 1.9-2.5 1.9s-2.5-.8-2.5-1.9" fill="none" stroke="#0a0a0a" strokeWidth="1.5" strokeLinecap="round"/></svg>
-                    <span className="text-[11px] font-semibold tracking-tight text-[#22C55E]">Tip</span>
-                    {Number(tipCounts[String(video.id)] || 0) > 0 && <span className="text-[10px] font-semibold text-[#22C55E] tabular-nums">{Number(tipCounts[String(video.id)] || 0).toLocaleString()}</span>}
-                  </motion.button>
+                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex items-center gap-1.5 text-white active:opacity-60">
+                  <MessageCircle size={23} strokeWidth={1.7} />
+                  {commentCount > 0 && <span className="text-sm font-semibold tabular-nums">{commentCount.toLocaleString()}</span>}
+                </motion.button>
 
-                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setSheetVideo(video.id); }} aria-label="Comments" className="flex flex-col items-center gap-1 min-w-[56px] text-[#3B82F6] active:opacity-70 transition">
-                    <svg width={28} height={28} viewBox="0 0 24 24" fill="#3B82F6" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
-                    <span className="text-[11px] font-semibold tracking-tight text-[#3B82F6]">Comment</span>
-                    {commentCount > 0 && <span className="text-[10px] font-semibold text-[#3B82F6] tabular-nums">{commentCount.toLocaleString()}</span>}
-                  </motion.button>
+                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setFeedbackVideo(video.id); }} aria-label="Feedback" className="text-white active:opacity-70 transition">
+                  <Lightbulb size={23} strokeWidth={1.7} />
+                </motion.button>
 
-                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setFeedbackVideo(video.id); }} aria-label="Feedback" className="flex flex-col items-center gap-1 min-w-[56px] text-[#F59E0B] active:opacity-70 transition">
-                    <svg width={28} height={28} viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.46c.6.52 1 1.25 1 2.04V16h6v-.5c0-.79.4-1.52 1-2.04A6 6 0 0 0 12 3z"/></svg>
-                    <span className="text-[11px] font-semibold tracking-tight text-[#F59E0B]">Feedback</span>
-                  </motion.button>
-                </div>
+                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: video.creatorId || video.uploaderUserId, videoId: video.id } }))} aria-label="Tip creator" className="flex items-center gap-1.5 active:opacity-60 text-white">
+                  <svg width={23} height={23} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white"><circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" /><circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" /><path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" /><text x="12" y="15.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text></svg>
+                  {Number(tipCounts[String(video.id)] || 0) > 0 && <span className="text-sm font-semibold tabular-nums">{Number(tipCounts[String(video.id)] || 0).toLocaleString()}</span>}
+                </motion.button>
 
-
+                <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { if (navigator.share) navigator.share({ title: video.title, url: window.location.href }).catch(() => {}); }} aria-label="Share" className="text-white active:opacity-60"><Send size={23} strokeWidth={1.7} /></motion.button>
               </div>
               <div>
                   <ViewCount videoId={video.id} />
