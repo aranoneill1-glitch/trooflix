@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Clock, Filter } from "lucide-react";
 import Link from "next/link";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { extractHashtags, videoHashtags } from "@/lib/hashtags";
 import TopBar from "@/components/TopBar";
 import { createClient } from "@/utils/supabase/client";
 import VerifiedBadge from "@/components/VerifiedBadge";
@@ -251,8 +252,11 @@ function SearchContent() {
         const searchableText = [
           v.title, v.description, v.category, v.type, creatorName,
           Array.isArray(v.tags) ? v.tags.join(" ") : v.tags, v.keywords, v.cast, v.studio
-        ].filter(Boolean).join(" ");
+        ].filter(Boolean).join(" ") + " " + videoHashtags(v).join(" ");
         let score = scoreMatch(searchableText, query, searchTerms);
+        // hashtag exact match boost: query `#gta` or `gta` matching a #gta tag
+        const qTag = extractHashtags(query.includes("#") ? query : "#" + query)[0];
+        if (qTag && videoHashtags(v).includes(qTag)) score += 40;
         if (score > 0) {
           if (normalize(v.title || "").includes(normalize(query))) score += 12;
           if (normalize(v.title || "").startsWith(normalize(query))) score += 8;
