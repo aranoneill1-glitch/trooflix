@@ -8,6 +8,7 @@ import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@
 import LikeButton from "@/components/LikeButton";
 import FollowButton from "@/components/FollowButton";
 import CommentSheet from "@/components/CommentSheet";
+import FeedbackSheet from "@/components/FeedbackSheet";
 import ReportModal from "@/components/ReportModal";
 import ViewCount from "@/components/ViewCount";
 import { getCachedUser } from "@/lib/cache";
@@ -186,6 +187,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   const [deletedIds, setDeletedIds] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
   const [likedLocal, setLikedLocal] = useState<number[]>([]);
+  const [feedbackVideo, setFeedbackVideo] = useState<number | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
   const postRefs = useRef<Map<number, HTMLElement>>(new Map());
   const [activeType, setActiveType] = useState<MainType | null>(null);
@@ -486,6 +488,11 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                     <span className="text-[11px] font-bold text-[#3B82F6]">Comment</span>
                     {commentCount > 0 && <span className="text-[10px] font-semibold text-[#3B82F6] tabular-nums">{commentCount.toLocaleString()}</span>}
                   </motion.button>
+
+                  <motion.button whileTap={{ scale: 0.9 }} whileHover={{ scale: 1.05 }} onClick={() => { haptic(); setFeedbackVideo(video.id); }} aria-label="Feedback" className="flex flex-col items-center gap-0.5 min-w-[56px] text-[#F59E0B] active:opacity-70 transition">
+                    <span className="text-[24px] leading-none" role="img" aria-label="Feedback">💡</span>
+                    <span className="text-[11px] font-bold text-[#F59E0B]">Feedback</span>
+                  </motion.button>
                 </div>
 
 
@@ -509,6 +516,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       )}
 
       <CommentSheet videoId={sheetVideo} open={sheetVideo !== null} onClose={() => setSheetVideo(null)} />
+      <FeedbackSheet videoId={feedbackVideo} open={feedbackVideo !== null} onClose={() => setFeedbackVideo(null)} />
       {postMenu && (
         <div className="fixed inset-0 z-[600] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center pb-[calc(env(safe-area-inset-bottom)+76px)] sm:pb-0" onClick={() => setPostMenu(null)}>
           <div className="w-full sm:max-w-sm bg-white/[0.08] backdrop-blur-2xl border border-white/15 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]" onClick={(e) => e.stopPropagation()}>
