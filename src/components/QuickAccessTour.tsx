@@ -8,7 +8,7 @@ export const QUICK_TOUR_SEEN_KEY = "trooflix:quickTourSeen";
 export const QUICK_TOUR_REPLAY_EVENT = "trooflix:replay-quick-tour";
 
 const STEP_COPY: Record<QuickTileKey, { title: string; body: string }> = {
-  categories: { title: "Categories", body: "Browse everything by genre. Tap to filter your home feed." },
+  categories: { title: "Categories", body: "Browse everything by genre from the Search page." },
   market: { title: "Market", body: "Shop premium merch and books from your favorite creators." },
   troocoins: { title: "TrooCoins", body: "Earn and spend TrooCoins. Tip creators and unlock perks." },
   trooflix: { title: "Trooflix", body: "New here? Learn how Trooflix works in 30 seconds." },
@@ -112,9 +112,10 @@ export default function QuickAccessTour({ open, onClose }: { open: boolean; onCl
           aria-label="Quick access tour"
         >
           {/* Click-anywhere backdrop */}
-          <div className="absolute inset-0" onClick={finish} />
+          <div className={`absolute inset-0 ${rect ? "" : "bg-black/70 backdrop-blur-sm"}`} onClick={finish} />
 
           {/* Spotlight cutout: giant shadow dims everything except the target */}
+          {rect && (
           <AnimatePresence>
             <motion.div
               key={current.key}
@@ -127,6 +128,7 @@ export default function QuickAccessTour({ open, onClose }: { open: boolean; onCl
               }}
             />
           </AnimatePresence>
+          )}
 
           {/* Tooltip card */}
           <AnimatePresence mode="wait">

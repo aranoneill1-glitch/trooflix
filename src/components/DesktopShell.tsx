@@ -34,13 +34,14 @@ import {
   User,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
 import { clearUserCache, getCachedUser } from "@/lib/cache";
 import { createClient } from "@/utils/supabase/client";
 import { isBareChromeRoute } from "@/lib/chrome";
 import CommandPalette from "@/components/CommandPalette";
 import DesktopVideoModal from "@/components/DesktopVideoModal";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 type NavItem = {
   label: string;
@@ -54,6 +55,14 @@ type NavSection = {
   label: string;
   items: NavItem[];
 };
+
+const SHORTCUTS: [string, string][] = [
+  ["⌘ K", "Command palette"],
+  ["?", "Keyboard shortcuts"],
+  ["Esc", "Close overlays"],
+  ["Right-click", "Card actions"],
+  ["Hover", "Preview a video"],
+];
 
 const SECTIONS: NavSection[] = [
   {
@@ -102,6 +111,7 @@ export default function DesktopShell() {
   const [user, setUser] = useState<any>(null);
   const [authResolved, setAuthResolved] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [activeVideo, setActiveVideo] = useState<any>(null);
 
   // Global chrome should not cover immersive / special surfaces.
@@ -128,7 +138,16 @@ export default function DesktopShell() {
         if (isBareChromeRoute(window.location.pathname)) return;
         e.preventDefault();
         setPaletteOpen((v) => !v);
+        return;
       }
+      if (e.key === "Escape") setShortcutsOpen(false);
+      if (e.key !== "?" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+      if (isBareChromeRoute(window.location.pathname)) return;
+      e.preventDefault();
+      setShortcutsOpen((v) => !v);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -168,6 +187,7 @@ export default function DesktopShell() {
   }
 
   return (
+    <>
     <aside
       aria-label="Desktop navigation"
       className="hidden lg:flex fixed inset-y-0 left-0 z-[100] w-[248px] flex-col border-r border-white/[0.06] bg-[#070709]/95 backdrop-blur-2xl"
@@ -261,6 +281,12 @@ export default function DesktopShell() {
             Upload, go live and grow your audience.
           </p>
         </Link>
+
+        <p className="mt-4 px-3 text-[10px] font-medium text-white/20">
+          Press{" "}
+          <kbd className="rounded border border-white/[0.08] bg-white/[0.04] px-1 py-0.5 text-[9px] text-white/35">?</kbd>{" "}
+          for shortcuts
+        </p>
       </nav>
 
       {/* Account */}
@@ -319,13 +345,60 @@ export default function DesktopShell() {
           <div className="h-[52px] animate-pulse rounded-xl bg-white/[0.04]" />
         )}
       </div>
+    </aside>
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <AnimatePresence>
+        {shortcutsOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[520] flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm"
+            onClick={() => setShortcutsOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.99 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0b0b0e]/95 text-white shadow-[0_50px_140px_-20px_rgba(0,0,0,0.95)] backdrop-blur-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+                <h2 className="text-[14px] font-bold">Keyboard shortcuts</h2>
+                <button
+                  onClick={() => setShortcutsOpen(false)}
+                  aria-label="Close"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-white/40 transition hover:bg-white/10 hover:text-white"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+              <div className="p-2">
+                {SHORTCUTS.map(([keys, label]) => (
+                  <div
+                    key={keys}
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5 text-[13px] text-white/60 transition hover:bg-white/[0.04]"
+                  >
+                    <span>{label}</span>
+                    <kbd className="rounded-md border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-white/50">
+                      {keys}
+                    </kbd>
+                  </div>
+                ))}
+              </div>
+              <div className="border-t border-white/[0.08] px-5 py-3 text-[10px] text-white/25">
+                Trooflix Desktop · press ? anytime
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {activeVideo && (
           <DesktopVideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
         )}
       </AnimatePresence>
-    </aside>
+    </>
   );
 }

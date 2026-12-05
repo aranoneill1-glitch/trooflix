@@ -13,9 +13,6 @@ import ReportModal from "@/components/ReportModal";
 import ViewCount from "@/components/ViewCount";
 import { getCachedUser } from "@/lib/cache";
 
-import { X as XIcon } from "lucide-react";
-import { normalizeMainType, type MainType } from "@/lib/videoTypes";
-
 type Props = {
   videos: any[];
   creators: any[];
@@ -190,8 +187,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   const [feedbackVideo, setFeedbackVideo] = useState<number | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
   const postRefs = useRef<Map<number, HTMLElement>>(new Map());
-  const [activeType, setActiveType] = useState<MainType | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
   const mediaRefs = useRef<Map<number, HTMLVideoElement | null>>(new Map());
   const registerMedia = React.useCallback((id: number, el: HTMLVideoElement | null) => {
@@ -205,8 +200,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
     try {
       sessionStorage.setItem("trooflix:feedReturn", JSON.stringify({
         scrollY: window.scrollY,
-        activeType,
-        activeCategory,
       }));
     } catch {}
     const el = mediaRefs.current.get(id);
@@ -216,11 +209,9 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   };
 
   useEffect(() => {
-    let saved: { scrollY?: number; activeType?: MainType | null; activeCategory?: string | null } | null = null;
+    let saved: { scrollY?: number } | null = null;
     try { saved = JSON.parse(sessionStorage.getItem("trooflix:feedReturn") || "null"); } catch {}
     if (saved) {
-      if (saved.activeType !== undefined) setActiveType(saved.activeType ?? null);
-      if (saved.activeCategory !== undefined) setActiveCategory(saved.activeCategory ?? null);
       try { sessionStorage.removeItem("trooflix:feedReturn"); } catch {}
       const y = Number(saved.scrollY) || 0;
       const restore = () => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
@@ -231,9 +222,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   }, []);
 
   const posts: Post[] = useMemo(() => {
-    let usable = videos.filter((v: any) => (v.videoUrl || v.bitchuteUrl) && v.type?.toLowerCase() !== "tweet" && !deletedIds.includes(v.id));
-    if (activeType) usable = usable.filter((v: any) => normalizeMainType(v) === activeType);
-    if (activeCategory) usable = usable.filter((v: any) => String(v.category || "") === activeCategory);
+    const usable = videos.filter((v: any) => (v.videoUrl || v.bitchuteUrl) && v.type?.toLowerCase() !== "tweet" && !deletedIds.includes(v.id));
     return usable.slice().sort((a: any, b: any) => b.id - a.id).slice(0, 40).map((video: any) => {
       const creator = creators.find((c: any) =>
         (video.creatorId && c.id === video.creatorId) ||
@@ -241,7 +230,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       ) || null;
       return { video, creator, commentCount: commentCounts[video.id] || 0 };
     });
-  }, [videos, creators, commentCounts, activeType, activeCategory, deletedIds]);
+  }, [videos, creators, commentCounts, deletedIds]);
 
   const activeIndex = posts.findIndex((p) => p.video.id === activeId);
 
@@ -384,15 +373,6 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   return (
     <div className="pb-24">
       <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
-      {/* Category pills now live on the Search page. */}
-      {(activeType || activeCategory) && (
-        <div className="pb-3 border-b border-white/[0.06]">
-          <button onClick={() => { setActiveType(null); setActiveCategory(null); }} className="mt-3 mx-3 inline-flex items-center gap-1 text-[11px] text-white/45">
-            <XIcon size={12} /> Clear filter
-          </button>
-        </div>
-      )}
-
       {/* Posts */}
       <div className="space-y-5 py-3">
         {posts.map(({ video, creator, commentCount }, index) => {

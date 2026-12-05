@@ -228,6 +228,14 @@ function SearchContent() {
     }
   };
 
+  // Desktop: open the theater overlay instead of navigating into the reel feed.
+  const openTheaterIfDesktop = (e: React.MouseEvent, video: any) => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent("open-desktop-video", { detail: { video } }));
+  };
+
   const searchTerms = useMemo(() => normalize(query).split(/\s+/).filter(Boolean), [query]);
 
   const scoredProfiles = useMemo(() => {
@@ -443,7 +451,7 @@ function SearchContent() {
                           const isPreview = (row % 2 === 0 ? col === 2 : col === 0) && Boolean(video.videoUrl);
                           const thumb = video.posterUrl || video.backdropUrl || "";
                           return (
-                            <Link key={video.id} href={href} onClick={() => saveRecentSearch(query)} className="flex flex-col group">
+                            <Link key={video.id} href={href} onClick={(e) => { saveRecentSearch(query); openTheaterIfDesktop(e, video); }} className="flex flex-col group">
                               <div className="relative aspect-[3/5] rounded-none lg:rounded-xl overflow-hidden bg-[#1c1c1e] mb-2 md:mb-3 border-0 lg:border border-white/5 shadow-none lg:shadow-lg">
                                 {isPreview ? (
                                   <GridPreviewVideo src={video.videoUrl} poster={thumb} />
@@ -536,7 +544,7 @@ function SearchContent() {
                         const isPreview = (row % 2 === 0 ? col === 2 : col === 0) && Boolean(video.videoUrl);
                         const thumb = video.posterUrl || video.backdropUrl || "";
                         return (
-                          <Link key={video.id} href={href} className="relative aspect-[3/5] overflow-hidden bg-[#141418] block">
+                          <Link key={video.id} href={href} onClick={(e) => openTheaterIfDesktop(e, video)} className="relative aspect-[3/5] overflow-hidden bg-[#141418] block">
                             {isPreview ? (
                               <GridPreviewVideo src={video.videoUrl} poster={thumb} />
                             ) : thumb ? (
