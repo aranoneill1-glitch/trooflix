@@ -173,27 +173,31 @@ export default function TopBar({ onMenu }: Props) {
         <nav
           className={`relative flex items-center gap-3 px-4 md:px-6 h-[56px] lg:gap-4 lg:px-8 lg:bg-[#070709]/70 lg:backdrop-blur-xl transition-colors duration-300 ${barInvisible ? "" : "bg-[#09090B]/10 backdrop-blur-xl backdrop-saturate-150"}`}
         >
-        <button
-          type="button"
-          onClick={() => { try { window.location.reload(); } catch {} }}
-          className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0 lg:hidden"
-          aria-label="Refresh page"
-          title="Refresh page"
-        >
-          <RotateCw size={18} strokeWidth={2.2} />
-        </button>
+        {!isSearchPage && (
+          <button
+            type="button"
+            onClick={() => { try { window.location.reload(); } catch {} }}
+            className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0 lg:hidden"
+            aria-label="Refresh page"
+            title="Refresh page"
+          >
+            <RotateCw size={18} strokeWidth={2.2} />
+          </button>
+        )}
         {searchOpen ? (
           <>
-            <button
-              type="button"
-              onClick={closeSearch}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
-              aria-label={isSearchPage ? "Close search" : "Back"}
-            >
-              <ArrowLeft size={20} />
-            </button>
+            {!isSearchPage && (
+              <button
+                type="button"
+                onClick={closeSearch}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0"
+                aria-label="Back"
+              >
+                <ArrowLeft size={20} />
+              </button>
+            )}
             <form
-              className="flex-1 min-w-0"
+              className="flex-1 min-w-0 lg:max-w-2xl"
               onSubmit={(e) => { e.preventDefault(); submitSearch(searchQuery); }}
             >
               <div className="relative">
