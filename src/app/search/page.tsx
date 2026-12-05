@@ -9,6 +9,7 @@ import { extractHashtags, videoHashtags } from "@/lib/hashtags";
 import TopBar from "@/components/TopBar";
 import { createClient } from "@/utils/supabase/client";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import { ALL_CATEGORIES, normalizeMainType, type MainType } from "@/lib/videoTypes";
 
 const PRIMARY_CATEGORIES = [
   { name: "Documentaries", color: "bg-[#E13377]/60", image: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=600&auto=format&fit=crop" },
@@ -164,6 +165,8 @@ function SearchContent() {
   const [query, setQuery] = useState(initialQuery);
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [activeType, setActiveType] = useState<MainType | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   const [allVideos, setAllVideos] = useState<any[]>([]);
   const [allProfiles, setAllProfiles] = useState<any[]>([]);
@@ -275,6 +278,32 @@ function SearchContent() {
 
   const filteredProfiles = scoredProfiles;
   const hasDisplayMedia = (v: any) => Boolean(v?.posterUrl || v?.backdropUrl || v?.videoUrl);
+  const matchesPill = (v: any) =>
+    activeType
+      ? normalizeMainType(v) === activeType
+      : activeCategory
+        ? String(v.category || "") === activeCategory
+        : true;
+
+  // Newest landscape video (non-short) for the autoplay hero card.
+  const latestLandscape = useMemo(() => {
+    return allVideos
+      .filter(
+        (v: any) =>
+          v.videoUrl &&
+          !String(v.videoUrl).includes(".m3u8") &&
+          !isShortVideo(v) &&
+          normalize(v.type) !== "tweet" &&
+          matchesPill(v)
+      )
+      .sort((a: any, b: any) => {
+        const at = a.createdAt ? new Date(a.createdAt).getTime() : Number(a.id) || 0;
+        const bt = b.createdAt ? new Date(b.createdAt).getTime() : Number(b.id) || 0;
+        return bt - at;
+      })[0] || null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allVideos, activeType, activeCategory]);
+
   const filteredVideos = useMemo(() => {
     const base =
       activeFilter === "all" ? scoredVideos :
@@ -282,8 +311,12 @@ function SearchContent() {
       activeFilter === "shorts" ? shortsResults :
       activeFilter === "podcasts" ? podcastsResults :
       activeFilter === "videos" ? videosResults : [];
-    return base.filter(hasDisplayMedia);
-  }, [activeFilter, scoredVideos, liveResults, shortsResults, podcastsResults, videosResults]);
+    return base.filter(hasDisplayMedia).filter((v: any) => {
+      if (activeType) return normalizeMainType(v) === activeType;
+      if (activeCategory) return String(v.category || "") === activeCategory;
+      return true;
+    });
+  }, [activeFilter, scoredVideos, liveResults, shortsResults, podcastsResults, videosResults, activeType, activeCategory]);
 
   const showCreators = activeFilter === "all" || activeFilter === "creators";
   const showVideos = activeFilter !== "creators";
@@ -315,6 +348,36 @@ function SearchContent() {
         <div className="w-full max-w-[1600px] mx-auto px-4 lg:px-10 pt-[calc(env(safe-area-inset-top)+56px)] lg:pt-20 pb-[calc(env(safe-area-inset-bottom)+80px)]">
 
           {/* Search input lives in TopBar on /search */}
+          {/* Category pills */}
+          <div className="-mx-4 mb-5 overflow-x-auto scrollbar-hide px-4">
+            <div className="flex gap-2.5 pb-1">
+              {ALL_CATEGORIES.map((c) => {
+                const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      if (c.kind === "main") {
+                        setActiveType((prev) => (prev === c.mainType ? null : c.mainType!));
+                        setActiveCategory(null);
+                      } else {
+                        setActiveCategory((prev) => (prev === c.label ? null : c.label));
+                        setActiveType(null);
+                      }
+                    }}
+                    className="shrink-0"
+                  >
+                    <div className={`relative h-10 rounded-full overflow-hidden border-2 transition-all duration-200 flex items-center justify-center px-4 ${active ? "border-[#E53945] shadow-[0_8px_24px_rgba(229,57,69,0.35)] scale-[1.02]" : "border-white/10 hover:border-white/25"}`}>
+                      <img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                      <div className={`absolute inset-0 ${active ? "bg-black/35" : "bg-black/45"}`} />
+                      <span className="relative z-10 whitespace-nowrap text-[12px] font-extrabold text-white">{c.label}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {query.trim().length > 0 ? (
             <div className="w-full">
@@ -407,6 +470,29 @@ function SearchContent() {
             </div>
           ) : (
             <div className="space-y-6 lg:space-y-8">
+              {/* Latest 16:9 video — autoplaying card, no controls */}
+              {latestLandscape && (
+                <section className="-mx-4 lg:mx-0">
+                  <Link
+                    href={`/feed?reel=${latestLandscape.id}&muted=0&playing=1`}
+                    aria-label={`Watch ${latestLandscape.title}`}
+                    className="relative block aspect-video w-full overflow-hidden bg-[#141418] lg:rounded-2xl lg:ring-1 lg:ring-white/10"
+                  >
+                    <video
+                      key={latestLandscape.id}
+                      src={latestLandscape.videoUrl}
+                      poster={latestLandscape.posterUrl || latestLandscape.backdropUrl}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  </Link>
+                </section>
+              )}
+
               {recentSearches.length > 0 && (
                 <section>
                   <div className="flex items-center justify-between mb-3">
@@ -436,6 +522,7 @@ function SearchContent() {
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-[2px] lg:gap-2">
                     {[...allVideos]
                       .filter(v => normalize(v.type) !== "tweet" && hasDisplayMedia(v))
+                      .filter(matchesPill)
                       .sort((a: any, b: any) => {
                         const at = a.createdAt ? new Date(a.createdAt).getTime() : Number(a.id) || 0;
                         const bt = b.createdAt ? new Date(b.createdAt).getTime() : Number(b.id) || 0;

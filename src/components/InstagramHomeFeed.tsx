@@ -14,7 +14,7 @@ import ViewCount from "@/components/ViewCount";
 import { getCachedUser } from "@/lib/cache";
 
 import { X as XIcon } from "lucide-react";
-import { ALL_CATEGORIES, normalizeMainType, type MainType } from "@/lib/videoTypes";
+import { normalizeMainType, type MainType } from "@/lib/videoTypes";
 
 type Props = {
   videos: any[];
@@ -384,44 +384,14 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   return (
     <div className="pb-24">
       <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
-      {/* Quick access — below the fixed top bar */}
-      <div className="pb-3 border-b border-white/[0.06]">
-        <div className="mt-1.5 px-3">
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
-              {ALL_CATEGORIES.map((c) => {
-                  const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
-                  return (
-                    <button
-                      key={c.id}
-                      onClick={() => {
-                        haptic();
-                        if (c.kind === "main") {
-                          setActiveType(prev => prev === c.mainType ? null : c.mainType!);
-                          setActiveCategory(null);
-                        } else {
-                          setActiveCategory(prev => prev === c.label ? null : c.label);
-                          setActiveType(null);
-                        }
-                      }}
-                      className="shrink-0"
-                    >
-                      <div className={`relative h-11 rounded-full overflow-hidden border-2 transition-all duration-200 flex items-center justify-center px-4 ${active ? "border-[#E53945] shadow-[0_8px_24px_rgba(229,57,69,0.35)] scale-[1.02]" : "border-white/10 hover:border-white/25"}`}>
-                        <img src={c.image} alt={c.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                        <div className={`absolute inset-0 ${active ? "bg-black/35" : "bg-black/45"}`} />
-                        <span className={`relative z-10 text-[12px] font-extrabold whitespace-nowrap text-white`}>{c.label}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-        {(activeType || activeCategory) && (
+      {/* Category pills now live on the Search page. */}
+      {(activeType || activeCategory) && (
+        <div className="pb-3 border-b border-white/[0.06]">
           <button onClick={() => { setActiveType(null); setActiveCategory(null); }} className="mt-3 mx-3 inline-flex items-center gap-1 text-[11px] text-white/45">
             <XIcon size={12} /> Clear filter
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Posts */}
       <div className="space-y-5 py-3">
