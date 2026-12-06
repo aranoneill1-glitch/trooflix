@@ -303,6 +303,53 @@ export default function ShortsFeedPage() {
 
   const activeCreator = activeVideo ? creators.find(c => String(c.id) === String(activeVideo.creatorId)) : null;
 
+  // Mobile bottom actions - rendered inside the black bottom tab of the shorts player.
+  const mobileBottomActions = activeVideo && !immersive ? (
+    <>
+      <div className="flex items-center justify-center min-w-0 flex-1 text-white">
+        <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={26} showCount={true} stacked={false} />
+      </div>
+
+      <button
+        onClick={() => setCommentSheetVideoId(activeVideo.id)}
+        aria-label="Open comments"
+        className="flex items-center justify-center gap-1.5 min-w-0 flex-1 text-white hover:text-white/90 transition"
+      >
+        <MessageCircle size={26} strokeWidth={2.2} className="text-white/90" />
+        <span className="text-[12px] font-extrabold tracking-tight">{(commentCounts[activeVideo.id] ?? (commentCounts as any)[String(activeVideo.id)] ?? 0) || 0}</span>
+      </button>
+
+      <button
+        onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: activeVideo.creatorId, videoId: activeVideo.id } }))}
+        aria-label="Tip creator"
+        className="flex items-center justify-center gap-1.5 min-w-0 flex-1 text-white hover:text-white/90 transition"
+      >
+        <svg width={26} height={26} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white/90">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+          <circle cx="12" cy="12" r="6.6" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
+          <path d="M10.2 5.8L9.4 3.9M13.8 5.8L14.6 3.9M10.2 18.2L9.4 20.1M13.8 18.2L14.6 20.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.9" />
+          <text x="12" y="15" textAnchor="middle" fontSize="7.2" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text>
+        </svg>
+        {Number(tipCounts[String(activeVideo.id)] || 0) > 0 && <span className="text-[12px] font-extrabold tracking-tight">{Number(tipCounts[String(activeVideo.id)] || 0).toLocaleString()}</span>}
+      </button>
+
+      <button
+        aria-label="Send"
+        className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
+      >
+        <Send size={26} strokeWidth={2.2} className="text-white/90" />
+      </button>
+
+      <button
+        onClick={(e) => { e.stopPropagation(); setImmersive((v) => !v); }}
+        aria-label={immersive ? "Exit full screen" : "Full screen"}
+        className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
+      >
+        {immersive ? <Minimize2 size={26} strokeWidth={2.2} className="text-white/90" /> : <Maximize2 size={26} strokeWidth={2.2} className="text-white/90" />}
+      </button>
+    </>
+  ) : null;
+
   return (
     <main className="h-[100dvh] w-full bg-[#050505] overflow-hidden flex flex-col lg:flex-row">
       <Link href="/" aria-label="Return to Home" className="hidden lg:inline-flex fixed left-4 top-[calc(env(safe-area-inset-top)+22px)] z-[100] h-11 w-11 items-center justify-center text-white drop-shadow-lg transition hover:scale-110 lg:left-[264px]">
@@ -327,6 +374,7 @@ export default function ShortsFeedPage() {
               onToggleImmersive={() => setImmersive((v) => !v)}
               initialSeek={initialSeek?.id === Number(video.id) ? initialSeek : null}
               onInitialSeekApplied={() => setInitialSeek((prev) => (prev?.id === Number(video.id) ? null : prev))}
+              bottomActions={mobileBottomActions}
             />
           );
         })}
@@ -343,54 +391,7 @@ export default function ShortsFeedPage() {
         />
       </div>
 
-      {/* Shared mobile bottom action bar (always visible) */}
-      {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+44px)] z-[260] pointer-events-auto bg-transparent px-4 pb-1 pt-2">
-          <div className="mx-auto flex w-full max-w-[420px] items-center justify-around px-2 py-0">
-            <div className="flex items-center justify-center min-w-0 flex-1 text-white">
-              <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={28} showCount={true} stacked={false} />
-            </div>
-
-            <button
-              onClick={() => setCommentSheetVideoId(activeVideo.id)}
-              aria-label="Open comments"
-              className="flex items-center justify-center gap-1.5 min-w-0 flex-1 text-white hover:text-white/90 transition"
-            >
-              <MessageCircle size={28} strokeWidth={2.2} className="text-white/90" />
-              <span className="text-[13px] font-extrabold tracking-tight">{(commentCounts[activeVideo.id] ?? (commentCounts as any)[String(activeVideo.id)] ?? 0) || 0}</span>
-            </button>
-
-            <button
-              onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: activeVideo.creatorId, videoId: activeVideo.id } }))}
-              aria-label="Tip creator"
-              className="flex items-center justify-center gap-1.5 min-w-0 flex-1 text-white hover:text-white/90 transition"
-            >
-              <svg width={28} height={28} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white/90">
-                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-                <circle cx="12" cy="12" r="6.6" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
-                <path d="M10.2 5.8L9.4 3.9M13.8 5.8L14.6 3.9M10.2 18.2L9.4 20.1M13.8 18.2L14.6 20.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.9" />
-                <text x="12" y="15" textAnchor="middle" fontSize="7.2" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text>
-              </svg>
-              {Number(tipCounts[String(activeVideo.id)] || 0) > 0 && <span className="text-[13px] font-extrabold tracking-tight">{Number(tipCounts[String(activeVideo.id)] || 0).toLocaleString()}</span>}
-            </button>
-
-            <button
-              aria-label="Send"
-              className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
-            >
-              <Send size={28} strokeWidth={2.2} className="text-white/90" />
-            </button>
-
-            <button
-              onClick={(e) => { e.stopPropagation(); setImmersive((v) => !v); }}
-              aria-label={immersive ? "Exit full screen" : "Full screen"}
-              className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
-            >
-              {immersive ? <Minimize2 size={28} strokeWidth={2.2} className="text-white/90" /> : <Maximize2 size={28} strokeWidth={2.2} className="text-white/90" />}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Shared mobile bottom action bar (rendered inside the black tab) */}
 
       {/* DESKTOP VIEW */}
       <div className="hidden lg:flex w-full h-full items-center bg-[#050505] overflow-hidden">
@@ -667,7 +668,7 @@ function fmtTime(s: number): string {
   return `${m}:${String(sec).padStart(2, "0")}`;
 }
 
-function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void }) {
+function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive, bottomActions }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void; bottomActions?: React.ReactNode }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isActive, setIsActive] = useState(false);
@@ -1292,10 +1293,10 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       </div>
 
-      <div className={`lg:hidden fixed inset-x-0 bottom-0 z-[261] pointer-events-none pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+30px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "#000" }}>
+      <div className={`lg:hidden fixed inset-x-0 bottom-0 z-[261] pointer-events-none pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "#000" }}>
         <div 
           ref={progressBarRef}
-          className="relative w-full h-4 bg-transparent cursor-pointer touch-none pointer-events-auto z-[262]"
+          className="relative w-full min-h-4 bg-transparent cursor-pointer touch-none pointer-events-auto z-[262]"
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
@@ -1330,6 +1331,12 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(Math.max(0, dur - curTime))}</span>
           </div>
         </div>
+
+        {bottomActions && (
+          <div className="pointer-events-auto mx-auto flex w-full max-w-[420px] items-center justify-around px-2 pt-1">
+            {bottomActions}
+          </div>
+        )}
       </div>
     </div>
   );

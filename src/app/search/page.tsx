@@ -445,7 +445,7 @@ function SearchContent() {
                         {filteredVideos.map((video, i) => {
                           const short = isShortVideo(video);
                           const live = isLiveVideo(video);
-                          const href = `/feed?reel=${video.id}&muted=0&playing=1`;
+                          const href = `/feed?reel=${video.id}&muted=1&playing=1`;
                           const row = Math.floor(i / 3);
                           const col = i % 3;
                           const isPreview = (row % 2 === 0 ? col === 2 : col === 0) && Boolean(video.videoUrl);
@@ -482,7 +482,7 @@ function SearchContent() {
               {latestLandscape && (
                 <section className="-mx-4 lg:mx-0">
                   <Link
-                    href={`/feed?reel=${latestLandscape.id}&muted=0&playing=1`}
+                    href={`/feed?reel=${latestLandscape.id}&muted=1&playing=1`}
                     aria-label={`Watch ${latestLandscape.title}`}
                     className="relative block aspect-video w-full overflow-hidden bg-[#141418] lg:rounded-2xl lg:ring-1 lg:ring-white/10"
                   >
@@ -538,7 +538,7 @@ function SearchContent() {
                       })
                       .map((video, i) => {
                         const short = isShortVideo(video);
-                        const href = `/feed?reel=${video.id}&muted=0&playing=1`;
+                        const href = `/feed?reel=${video.id}&muted=1&playing=1`;
                         const row = Math.floor(i / 3);
                         const col = i % 3;
                         const isPreview = (row % 2 === 0 ? col === 2 : col === 0) && Boolean(video.videoUrl);
