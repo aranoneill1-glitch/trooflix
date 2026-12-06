@@ -188,6 +188,13 @@ export default function Home() {
     getCachedVideos()
       .then((data) => {
         const all = Array.isArray(data) ? data : [];
+        if (all.length > 0) return all;
+        // Empty could be a stale/failed cache - retry once before showing the empty feed.
+        return getCachedVideos({ force: true })
+          .then((retry) => (Array.isArray(retry) ? retry : []))
+          .catch(() => all);
+      })
+      .then((all) => {
         setVideos(all);
         setLoaded(true);
       })

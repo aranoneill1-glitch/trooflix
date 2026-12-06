@@ -112,13 +112,13 @@ const VIDEOS_TTL_MS = 60_000; // 60s
   }
 })();
 
-async function fetchVideos(): Promise<Video[]> {
+async function fetchVideos(): Promise<Video[] | null> {
   try {
     const r = await fetch("/api/videos", { cache: "no-store" });
     const d = await r.json();
     return Array.isArray(d) ? d : [];
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -129,12 +129,15 @@ export async function getCachedVideos(opts: { force?: boolean } = {}): Promise<V
 
   videosInflight = (async () => {
     const v = await fetchVideos();
-    cachedVideos = v;
-    videosFetchedAt = Date.now();
-    lsSet("videos", v);
+    // Never cache a failed fetch - an empty list would hide the feed until the TTL expires.
+    if (v) {
+      cachedVideos = v;
+      videosFetchedAt = Date.now();
+      lsSet("videos", v);
+      videosListeners.forEach((fn) => fn(v));
+    }
     videosInflight = null;
-    videosListeners.forEach((fn) => fn(v));
-    return v;
+    return v || cachedVideos || [];
   })();
 
   return videosInflight;
