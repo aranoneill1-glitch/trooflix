@@ -367,11 +367,10 @@ export default function ShortsFeedPage() {
 
   const activeCreator = activeVideo ? creators.find(c => String(c.id) === String(activeVideo.creatorId)) : null;
 
-  const shareActive = async () => {
-    if (!activeVideo) return;
-    const url = `${window.location.origin}/feed?reel=${activeVideo.id}`;
+  const shareVideo = async (v: Video) => {
+    const url = `${window.location.origin}/feed?reel=${v.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: activeVideo.title, url });
+      if (navigator.share) await navigator.share({ title: v.title, url });
       else {
         await navigator.clipboard.writeText(url);
         toast.success("Link copied");
@@ -379,63 +378,87 @@ export default function ShortsFeedPage() {
     } catch {}
   };
 
-  // Mobile action buttons - circular glass controls, Collaborate style.
+  // Mobile overlay per reel (avatar + description + circular actions).
+  // It lives inside each slide so it moves with the swipe.
   const circle = "flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/15 bg-white/[0.1] text-white transition active:scale-90";
   const actionWrap = "flex w-14 flex-col items-center gap-1";
   const actionLabel = "h-3.5 text-[10px] font-semibold tabular-nums text-white/70";
-  const mobileBottomActions = activeVideo && !immersive ? (
-    <>
-      <div className={actionWrap}>
-        <div className={circle}>
-          <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={24} showCount={false} stacked={false} />
+
+  const renderBottomOverlay = (v: Video) => {
+    const creator = creators.find((c) => String(c.id) === String(v.creatorId));
+    const views = viewCounts[v.id] ?? Number(v.views || 0);
+    return (
+      <div className="absolute inset-x-0 bottom-0 z-30 px-5 pb-[env(safe-area-inset-bottom)]">
+        <div className="flex items-center gap-3 px-1">
+          <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
+            {creator?.photoUrl ? (
+              <img src={creator.photoUrl} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center text-[12px] font-bold text-white/60">
+                {(creator?.name || "T")[0]}
+              </span>
+            )}
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-[14px] font-black text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+              <span className="truncate">{creator?.name || "Trooflix Creator"}</span>
+              <span className="shrink-0 text-[10.5px] font-semibold text-white/50">
+                · {compactNum(views)} views
+              </span>
+            </p>
+            <p className="line-clamp-2 text-[12.5px] leading-snug text-white/70 drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">{v.description || v.title}</p>
+          </div>
         </div>
-        <span className={actionLabel}>{compactNum(likeCounts[activeVideo.id] || 0)}</span>
-      </div>
 
-      <div className={actionWrap}>
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={() => setCommentSheetVideoId(activeVideo.id)}
-          aria-label="Open comments"
-          className={circle}
-        >
-          <MessageCircle size={23} strokeWidth={1.8} />
-        </motion.button>
-        <span className={actionLabel}>{compactNum(Number(commentCounts[activeVideo.id] ?? (commentCounts as any)[String(activeVideo.id)] ?? 0) || 0)}</span>
-      </div>
+        <div className="mt-4 flex items-start justify-center gap-4">
+          <div className={actionWrap}>
+            <div className={circle}>
+              <LikeButton key={v.id} videoId={v.id} size={24} showCount={false} stacked={false} />
+            </div>
+            <span className={actionLabel}>{compactNum(likeCounts[v.id] || 0)}</span>
+          </div>
 
-      <div className={actionWrap}>
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: activeVideo.creatorId, videoId: activeVideo.id } }))}
-          aria-label="Tip creator"
-          className={circle}
-        >
-          <svg width={23} height={23} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white">
-            <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" />
-            <circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
-            <path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
-            <text x="12" y="15.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text>
-          </svg>
-        </motion.button>
-        <span className={actionLabel}>{compactNum(Number(tipCounts[String(activeVideo.id)] || 0))}</span>
-      </div>
+          <div className={actionWrap}>
+            <motion.button whileTap={{ scale: 0.9 }} onClick={() => setCommentSheetVideoId(v.id)} aria-label="Open comments" className={circle}>
+              <MessageCircle size={23} strokeWidth={1.8} />
+            </motion.button>
+            <span className={actionLabel}>{compactNum(Number(commentCounts[v.id] ?? (commentCounts as any)[String(v.id)] ?? 0) || 0)}</span>
+          </div>
 
-      <div className={actionWrap}>
-        <motion.button whileTap={{ scale: 0.9 }} onClick={shareActive} aria-label="Share" className={circle}>
-          <Send size={22} strokeWidth={1.8} />
-        </motion.button>
-        <span className={actionLabel} />
-      </div>
+          <div className={actionWrap}>
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: v.creatorId, videoId: v.id } }))}
+              aria-label="Tip creator"
+              className={circle}
+            >
+              <svg width={23} height={23} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white">
+                <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" />
+                <circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
+                <path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
+                <text x="12" y="15.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text>
+              </svg>
+            </motion.button>
+            <span className={actionLabel}>{compactNum(Number(tipCounts[String(v.id)] || 0))}</span>
+          </div>
 
-      <div className={actionWrap}>
-        <motion.button whileTap={{ scale: 0.9 }} onClick={() => setImmersive(true)} aria-label="Full screen" className={circle}>
-          <Maximize2 size={22} strokeWidth={1.8} />
-        </motion.button>
-        <span className={actionLabel} />
+          <div className={actionWrap}>
+            <motion.button whileTap={{ scale: 0.9 }} onClick={() => shareVideo(v)} aria-label="Share" className={circle}>
+              <Send size={22} strokeWidth={1.8} />
+            </motion.button>
+            <span className={actionLabel} />
+          </div>
+
+          <div className={actionWrap}>
+            <motion.button whileTap={{ scale: 0.9 }} onClick={() => setImmersive(true)} aria-label="Full screen" className={circle}>
+              <Maximize2 size={22} strokeWidth={1.8} />
+            </motion.button>
+            <span className={actionLabel} />
+          </div>
+        </div>
       </div>
-    </>
-  ) : null;
+    );
+  };
 
   return (
     <main className="h-[100dvh] w-full bg-[#050505] overflow-hidden flex flex-col lg:flex-row">
@@ -444,7 +467,7 @@ export default function ShortsFeedPage() {
       </Link>
       
       {/* MOBILE VIEW */}
-      <div className={`lg:hidden w-full h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide relative bg-black ${immersive ? "pb-0" : "pb-[62px]"}`}>
+      <div className="lg:hidden w-full h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide relative bg-black">
         {videos.map((video, index) => {
           const creator = creators.find((c) => String(c.id) === String(video.creatorId)) || null;
           return (
@@ -463,6 +486,7 @@ export default function ShortsFeedPage() {
               onInitialSeekApplied={() => setInitialSeek((prev) => (prev?.id === Number(video.id) ? null : prev))}
               onPlayback={handlePlayback}
               onOpenComments={setCommentSheetVideoId}
+              bottomSlot={renderBottomOverlay(video)}
             />
           );
         })}
@@ -492,32 +516,7 @@ export default function ShortsFeedPage() {
         </div>
       )}
 
-      {/* Mobile overlay: creator card + circular actions */}
-      {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[261] px-5 pb-[env(safe-area-inset-bottom)]">
-          <div className="flex items-center gap-3 px-1">
-            <Link href={activeCreator?.slug ? `/profile/${activeCreator.slug}` : "#"} className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
-              {activeCreator?.photoUrl ? (
-                <img src={activeCreator.photoUrl} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="flex h-full w-full items-center justify-center text-[12px] font-bold text-white/60">
-                  {(activeCreator?.name || "T")[0]}
-                </span>
-              )}
-            </Link>
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 text-[14px] font-black text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
-                <span className="truncate">{activeCreator?.name || "Trooflix Creator"}</span>
-                <span className="shrink-0 text-[10.5px] font-semibold text-white/50">
-                  · {compactNum(viewCounts[activeVideo.id] ?? Number(activeVideo.views || 0))} views
-                </span>
-              </p>
-              <p className="line-clamp-2 text-[12.5px] leading-snug text-white/70 drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">{activeVideo.description || activeVideo.title}</p>
-            </div>
-          </div>
-          <div className="mt-4 flex items-start justify-center gap-4">{mobileBottomActions}</div>
-        </div>
-      )}
+      {/* Mobile overlay is rendered inside each reel (moves with the swipe). */}
 
       {/* DESKTOP VIEW */}
       <div className="hidden lg:flex w-full h-full items-center bg-[#050505] overflow-hidden">
@@ -801,7 +800,7 @@ function compactNum(n: number): string {
   return String(Math.round(n));
 }
 
-function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive, onPlayback, onOpenComments }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void; onPlayback?: (d: { curTime: number; dur: number; progress: number }) => void; onOpenComments?: (videoId: number) => void }) {
+function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive, onPlayback, onOpenComments, bottomSlot }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void; onPlayback?: (d: { curTime: number; dur: number; progress: number }) => void; onOpenComments?: (videoId: number) => void; bottomSlot?: React.ReactNode }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isActive, setIsActive] = useState(false);
@@ -1442,6 +1441,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       </button>
       )}
 
+      {!immersive && bottomSlot}
 
     </div>
   );
