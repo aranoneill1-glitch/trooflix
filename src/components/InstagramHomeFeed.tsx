@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Headphones, Lightbulb, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Trash2, User, Volume2, VolumeX } from "lucide-react";
+import { Flag, Headphones, Lightbulb, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShieldOff, Trash2, User, Volume2, VolumeX, X } from "lucide-react";
 import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@/components/QuickAccessTour";
 import LikeButton from "@/components/LikeButton";
 import FollowButton from "@/components/FollowButton";
@@ -457,35 +457,42 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       <CommentSheet videoId={sheetVideo} open={sheetVideo !== null} onClose={() => setSheetVideo(null)} />
       <FeedbackSheet videoId={feedbackVideo} open={feedbackVideo !== null} onClose={() => setFeedbackVideo(null)} />
       {postMenu && (
-        <div className="fixed inset-0 z-[600] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center pb-[calc(env(safe-area-inset-bottom)+76px)] sm:pb-0" onClick={() => setPostMenu(null)}>
-          <div className="w-full sm:max-w-sm bg-white/[0.08] backdrop-blur-2xl border border-white/15 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]" onClick={(e) => e.stopPropagation()}>
-            <div className="px-5 py-4 border-b border-white/10">
-              <p className="text-sm font-semibold text-white">Post options</p>
-              <p className="text-xs text-white/45 truncate">{postMenu.creatorName}</p>
-            </div>
-            {currentUserId && postMenu.targetUserId === currentUserId && (
+        <div className="fixed inset-0 z-[600] bg-black/60" onClick={() => setPostMenu(null)}>
+          <div
+            className="fixed inset-x-0 bottom-0 z-[601] rounded-t-3xl border-t border-white/10 bg-[#101014]/95 p-6 pb-[calc(env(safe-area-inset-bottom)+24px)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20" />
+            <p className="mb-4 text-center text-sm font-bold text-white/70">{postMenu.creatorName}</p>
+            <div className="space-y-2">
+              {currentUserId && postMenu.targetUserId === currentUserId && (
+                <button
+                  onClick={handleDeleteVideo}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-[14px] font-semibold text-red-400 transition hover:bg-red-500/10"
+                >
+                  <Trash2 size={18} /> Delete video
+                </button>
+              )}
               <button
-                onClick={handleDeleteVideo}
-                className="w-full flex items-center gap-3 text-left px-5 py-3.5 text-sm font-medium text-red-400 hover:bg-white/[0.06] transition border-b border-white/10"
+                onClick={() => { setReportVideoId(postMenu.videoId); setPostMenu(null); }}
+                className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-[14px] font-semibold text-white/80 transition hover:bg-white/[0.06]"
               >
-                <Trash2 size={16} />
-                Delete video
+                <Flag size={18} className="text-orange-400" /> Report
               </button>
-            )}
-            <button
-              onClick={() => { setReportVideoId(postMenu.videoId); setPostMenu(null); }}
-              className="w-full text-left px-5 py-3.5 text-sm font-medium text-white hover:bg-white/[0.06] transition border-b border-white/10"
-            >
-              Report
-            </button>
-            <button
-              onClick={handleBlockUser}
-              disabled={!postMenu.targetUserId || postMenu.targetUserId === currentUserId}
-              className="w-full text-left px-5 py-3.5 text-sm font-medium text-[#FF5A5F] hover:bg-white/[0.06] transition disabled:opacity-40 border-b border-white/10"
-            >
-              Block user
-            </button>
-            <button onClick={() => setPostMenu(null)} className="w-full text-center px-5 py-3.5 text-sm font-semibold text-white/75 hover:bg-white/[0.06] transition">Cancel</button>
+              <button
+                onClick={handleBlockUser}
+                disabled={!postMenu.targetUserId || postMenu.targetUserId === currentUserId}
+                className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-[14px] font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-40"
+              >
+                <ShieldOff size={18} /> Block user
+              </button>
+              <button
+                onClick={() => setPostMenu(null)}
+                className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-[14px] font-semibold text-white/50 transition hover:bg-white/[0.06]"
+              >
+                <X size={18} /> Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}
