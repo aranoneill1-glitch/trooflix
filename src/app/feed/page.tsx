@@ -494,7 +494,7 @@ export default function ShortsFeedPage() {
 
       {/* Mobile overlay: creator card + circular actions */}
       {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[261] px-5 pb-[calc(env(safe-area-inset-bottom)+10px)]">
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[261] px-5 pb-[env(safe-area-inset-bottom)]">
           <div className="flex items-center gap-3 px-1">
             <Link href={activeCreator?.slug ? `/profile/${activeCreator.slug}` : "#"} className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
               {activeCreator?.photoUrl ? (
