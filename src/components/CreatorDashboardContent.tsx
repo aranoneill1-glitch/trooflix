@@ -568,7 +568,7 @@ export function CreatorDashboardContent({
           </div>
         )}
 
-        <div className={`relative z-10 mx-auto w-full max-w-5xl px-4 pb-6 lg:max-w-none lg:px-10 xl:px-16 ${hideChrome ? "pt-3" : "pt-[calc(env(safe-area-inset-top)+76px)]"}`}>
+        <div className={`relative z-10 mx-auto w-full max-w-5xl px-4 pb-6 lg:max-w-none lg:px-10 xl:px-16 ${hideChrome ? "pt-3" : "pt-[calc(env(safe-area-inset-top)+66px)]"}`}>
           
           {(isDashboardView || showMyTrooFlix) && (
             <StudioWidgets
@@ -947,7 +947,7 @@ export function CreatorDashboardContent({
               clearUserCache();
               window.location.href = "/";
             }}
-            className="mt-8 flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-4 text-[13px] font-bold text-white/60 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+            className="mt-8 mx-auto flex w-full max-w-[340px] items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.09] py-3 text-[13px] font-bold text-white/80 transition hover:border-white/25 hover:bg-white/[0.14] hover:text-white"
           >
             <LogOut size={16} /> Sign out
           </button>
