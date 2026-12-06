@@ -1264,35 +1264,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
 
   return (
     <div data-reels-ui="v2-progress-pill" className="relative w-full h-[100dvh] snap-start snap-always bg-black flex items-center justify-center overflow-hidden">
-      <div className={`absolute top-0 left-0 right-0 z-[200] pt-[calc(env(safe-area-inset-top)+24px)] pb-4 px-4 flex items-center justify-between pointer-events-none transition-opacity duration-150 ${immersive ? "opacity-0" : "opacity-100"}`}>
-        
-        <div className="pointer-events-auto">
-        <div className="flex items-center gap-2.5 min-w-0">
-            <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="shrink-0">
-              <div className="w-11 h-11 rounded-full overflow-hidden border border-white/20 bg-[#1c1c1e] shadow-lg">
-                {finalPhoto ? (
-                  <img src={finalPhoto} alt={finalName} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-sm font-black text-white bg-gradient-to-br from-[#E53945] to-[#8a1e26]">
-                    {finalName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-            </Link>
-            <div className="min-w-0 flex items-center gap-2">
-              <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="text-white text-[15px] font-semibold drop-shadow-md truncate max-w-[140px]">
-                {finalName}
-              </Link>
-              <button
-                onClick={handleFollow}
-                disabled={isSubmittingFollow}
-                className={`shrink-0 px-3 py-1 text-xs font-bold rounded-md transition border ${isFollowing ? "bg-white/10 border-white/20 text-white" : "bg-white/20 border-white/30 text-white hover:bg-white/30"} ${isSubmittingFollow ? "opacity-50 cursor-wait" : ""}`}
-              >
-                {isFollowing ? "Following" : "Follow"}
-              </button>
-            </div>
-          </div>
-        </div>
+      <div className={`absolute top-0 left-0 right-0 z-[200] pt-[calc(env(safe-area-inset-top)+24px)] pb-4 px-4 flex items-center justify-end pointer-events-none transition-opacity duration-150 ${immersive ? "opacity-0" : "opacity-100"}`}>
         <div className="pointer-events-auto"><button onClick={handleClose} aria-label="Close" className="w-10 h-10 flex items-center justify-center rounded-full bg-black/40 text-white"><X size={24} strokeWidth={2.2} /></button></div>
       </div>
       <video
@@ -1449,9 +1421,36 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       </button>
       )}
 
-      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+62px)] lg:bottom-[74px] z-30 flex items-end justify-between gap-3 pointer-events-none transition-opacity duration-150 ${isActive ? "opacity-100" : "opacity-0"}`}>
-        <div className="flex flex-col gap-2 min-w-0 max-w-[85%] pointer-events-auto">
-
+      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+76px)] lg:bottom-[74px] z-30 flex items-end justify-between gap-3 pointer-events-none transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
+        <div className="flex flex-col gap-1.5 min-w-0 max-w-[88%] pointer-events-auto">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="shrink-0">
+              <div className="w-9 h-9 rounded-full overflow-hidden border border-white/25 bg-[#1c1c1e] shadow-lg">
+                {finalPhoto ? (
+                  <img src={finalPhoto} alt={finalName} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-[11px] font-black text-white bg-gradient-to-br from-[#E53945] to-[#8a1e26]">
+                    {finalName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+              </div>
+            </Link>
+            <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="text-white text-[14px] font-semibold drop-shadow-md truncate">
+              {finalName}
+            </Link>
+            <button
+              onClick={handleFollow}
+              disabled={isSubmittingFollow}
+              className={`shrink-0 px-2.5 py-0.5 text-[11px] font-bold rounded-md transition border ${isFollowing ? "bg-white/10 border-white/20 text-white" : "bg-white/20 border-white/30 text-white hover:bg-white/30"} ${isSubmittingFollow ? "opacity-50 cursor-wait" : ""}`}
+            >
+              {isFollowing ? "Following" : "Follow"}
+            </button>
+          </div>
+          {video.description && (
+            <p className="text-white/85 text-[13px] leading-snug line-clamp-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+              {video.description}
+            </p>
+          )}
         </div>
       </div>
 
