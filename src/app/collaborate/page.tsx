@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { ArrowLeft, Flag, Flame, MessageCircle, MoreHorizontal, Settings2, ShieldOff, Sparkles, Users, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Flag, Flame, MessageCircle, MoreHorizontal, Settings2, ShieldOff, Sparkles, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { getCachedUser } from "@/lib/cache";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import { CollabMark } from "@/components/collaborate/CollabUI";
 
 type Card = {
   user_id: string;
@@ -19,8 +20,15 @@ type Card = {
   verification_tick?: string | null;
 };
 
+const NAV = [
+  { label: "Discovery", href: "/collaborate" },
+  { label: "Connections", href: "/collaborate/connections" },
+  { label: "My Profile", href: "/collaborate/profile" },
+];
+
 export default function CollaboratePage() {
   const router = useRouter();
+  const pathname = usePathname();
   const [me, setMe] = useState<any>(null);
   const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState<any>(null);
@@ -31,13 +39,15 @@ export default function CollaboratePage() {
   const [matchCount, setMatchCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [fireBurst, setFireBurst] = useState(false);
 
   const x = useMotionValue(0);
-  const rotate = useTransform(x, [-320, 0, 320], [-11, 0, 11]);
-  const likeOpacity = useTransform(x, [30, 140], [0, 1]);
-  const passOpacity = useTransform(x, [-140, -30], [1, 0]);
+  const rotate = useTransform(x, [-320, 0, 320], [-9, 0, 9]);
+  const likeGlow = useTransform(x, [20, 200], [0, 0.6]);
+  const passGlow = useTransform(x, [-200, -20], [0.35, 0]);
 
   const card = deck[index];
+  const nextCard = deck[index + 1];
 
   useEffect(() => {
     getCachedUser()
@@ -58,29 +68,36 @@ export default function CollaboratePage() {
     x.set(0);
   }, [index, x]);
 
-  const commit = (action: "like" | "pass") => {
+  const commit = async (action: "like" | "pass") => {
     if (!card || busy) return;
     setBusy(true);
     setMenuOpen(false);
-    animate(x, action === "like" ? 720 : -720, { duration: 0.24, ease: "easeOut" });
-    fetch("/api/collaborate/action", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ targetUserId: card.user_id, action }),
-    })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.matched && d?.match) {
-          setMatch({ user: card, matchId: d.match.id });
-          setMatchCount((c) => c + 1);
-        }
-      })
-      .catch(() => {});
-    window.setTimeout(() => {
+    const swiped = card;
+    animate(x, action === "like" ? 760 : -760, { duration: 0.24, ease: "easeOut" });
+    if (action === "like") {
+      setFireBurst(true);
+      window.setTimeout(() => setFireBurst(false), 800);
+    }
+    try {
+      const r = await fetch("/api/collaborate/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetUserId: swiped.user_id, action }),
+      });
+      if (!r.ok) throw new Error("Action failed");
+      const d = await r.json().catch(() => null);
       x.set(0);
       setIndex((i) => i + 1);
+      if (d?.matched && d?.match) {
+        setMatch({ user: swiped, matchId: d.match.id });
+        setMatchCount((c) => c + 1);
+      }
+    } catch {
+      toast.error("Couldn't save that - try again");
+      animate(x, 0, { type: "spring", stiffness: 300, damping: 30 });
+    } finally {
       setBusy(false);
-    }, 250);
+    }
   };
 
   const skipCard = () => {
@@ -93,11 +110,12 @@ export default function CollaboratePage() {
     if (!card || !me) return;
     setMenuOpen(false);
     try {
-      await fetch("/api/users/block", {
+      const r = await fetch("/api/users/block", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ blockerId: me.id, blockedId: card.user_id }),
       });
+      if (!r.ok) throw new Error();
       toast.success("Creator blocked");
       skipCard();
     } catch {
@@ -110,7 +128,7 @@ export default function CollaboratePage() {
     setReportOpen(false);
     setMenuOpen(false);
     try {
-      await fetch("/api/reports", {
+      const r = await fetch("/api/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -120,6 +138,7 @@ export default function CollaboratePage() {
           reason,
         }),
       });
+      if (!r.ok) throw new Error();
       toast.success("Report sent - thanks for flagging it");
       skipCard();
     } catch {
@@ -143,7 +162,7 @@ export default function CollaboratePage() {
   if (!me) {
     return (
       <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-black px-6 text-center text-white">
-        <Users size={44} className="text-white/20" />
+        <span className="text-[#E53945]"><CollabMark size={52} /></span>
         <h1 className="text-2xl font-black">Collaborate</h1>
         <p className="max-w-xs text-sm text-white/50">Sign in to meet creators and build something together.</p>
         <Link href="/login" className="rounded-full bg-[#E53945] px-8 py-3 text-sm font-bold text-white">Sign in</Link>
@@ -152,161 +171,261 @@ export default function CollaboratePage() {
   }
 
   return (
-    <main className="relative h-[100dvh] w-full overflow-hidden bg-black text-white">
-      {/* Desktop ambient backdrop */}
+    <main className="relative h-[100dvh] w-full overflow-hidden bg-[#050506] text-white">
+      {/* Desktop ambient photography */}
       {card?.photo_url && (
         <div className="pointer-events-none absolute inset-0 hidden lg:block">
-          <img src={card.photo_url} alt="" className="h-full w-full scale-110 object-cover opacity-30 blur-3xl" />
-          <div className="absolute inset-0 bg-black/60" />
+          <img src={card.photo_url} alt="" className="h-full w-full scale-125 object-cover opacity-[0.18] blur-[90px]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050506]/70 via-[#050506]/80 to-[#050506]" />
+          <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_40%,transparent,rgba(5,5,6,0.85))]" />
         </div>
       )}
 
-      {/* Card layer */}
-      <div className="absolute inset-0 lg:flex lg:items-center lg:justify-center">
-        {card ? (
-          <motion.div
-            key={card.user_id}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.75}
-            style={{ x, rotate }}
-            onDragEnd={(_, info) => {
-              if (info.offset.x > 110 || info.velocity.x > 520) commit("like");
-              else if (info.offset.x < -110 || info.velocity.x < -520) commit("pass");
-              else animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
-            }}
-            className="relative h-full w-full cursor-grab touch-pan-y overflow-hidden bg-[#101014] active:cursor-grabbing lg:h-[calc(100%-190px)] lg:w-[460px] lg:rounded-[32px] lg:ring-1 lg:ring-white/10"
+      {/* Floating glass header */}
+      <header className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-40 lg:inset-x-auto lg:top-6 lg:left-1/2 lg:w-[min(94%,1150px)] lg:-translate-x-1/2">
+        <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-black/30 p-1.5 backdrop-blur-2xl backdrop-saturate-150">
+          <button
+            onClick={() => router.push("/creator-dashboard")}
+            aria-label="Back"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
           >
-            {card.photo_url ? (
-              <img src={card.photo_url} alt={card.display_name} draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1c1c1e] to-black text-6xl font-black text-white/20">
-                {card.display_name?.[0] || "T"}
-              </div>
-            )}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/90" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 to-transparent" />
+            <ArrowLeft size={18} />
+          </button>
+          <Link href="/collaborate" className="flex items-center gap-2 rounded-full px-2.5 py-1.5 text-white">
+            <span className="text-[#E53945]"><CollabMark size={17} /></span>
+            <span className="text-[11px] font-black uppercase tracking-[0.22em]">Collaborate</span>
+          </Link>
 
-            {/* Swipe stamps */}
-            <motion.div style={{ opacity: likeOpacity }} className="pointer-events-none absolute left-6 top-24 rotate-[-12deg] rounded-lg border-4 border-[#E53945] px-3 py-1 text-2xl font-black uppercase tracking-widest text-[#E53945]">
-              Interested
-            </motion.div>
-            <motion.div style={{ opacity: passOpacity }} className="pointer-events-none absolute right-6 top-24 rotate-[12deg] rounded-lg border-4 border-white/70 px-3 py-1 text-2xl font-black uppercase tracking-widest text-white/70">
-              Pass
-            </motion.div>
+          <div className="ml-auto hidden items-center gap-0.5 lg:flex">
+            {NAV.map((n) => {
+              const active = pathname === n.href;
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className={`rounded-full px-4 py-2 text-[12px] font-semibold transition ${
+                    active ? "bg-white/[0.09] text-white" : "text-white/45 hover:bg-white/[0.05] hover:text-white"
+                  }`}
+                >
+                  {n.label}
+                </Link>
+              );
+            })}
+          </div>
 
-            {/* Creator info */}
-            <div className="absolute inset-x-0 bottom-0 px-5 pb-36 lg:pb-8">
-              <button type="button" onClick={openProfile} className="flex max-w-full items-center gap-2 text-left">
-                <span className="truncate text-[34px] font-black leading-tight tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)] lg:text-3xl">
-                  {card.display_name}
+          <div className="ml-auto flex items-center gap-0.5 lg:ml-2">
+            <Link href="/collaborate/connections" aria-label="My connections" className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden">
+              <MessageCircle size={17} />
+              {matchCount > 0 && (
+                <span className="absolute right-0 top-0 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#E53945] px-1 text-[9px] font-bold text-white">
+                  {matchCount}
                 </span>
-                {card.verification_tick && card.verification_tick !== "none" && (
-                  <VerifiedBadge size={22} variant={card.verification_tick as any} />
-                )}
+              )}
+            </Link>
+            <Link href="/collaborate/profile" aria-label="My Collaborate profile" className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden">
+              <Settings2 size={17} />
+            </Link>
+            {card && (
+              <button onClick={() => setMenuOpen(true)} aria-label="More options" className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white">
+                <MoreHorizontal size={17} />
               </button>
-              {card.username && <p className="mt-0.5 text-sm font-medium text-white/50">@{card.username}</p>}
+            )}
+          </div>
+        </div>
+      </header>
 
-              <div className="mt-3 flex flex-wrap gap-2">
+      {/* Stage */}
+      <div className="relative z-10 flex h-full flex-col lg:mx-auto lg:max-w-[1160px] lg:flex-row lg:items-center lg:gap-14 lg:px-10">
+        {/* Card area */}
+        <div className="absolute inset-0 lg:relative lg:h-[min(74vh,650px)] lg:w-[420px] lg:shrink-0">
+          {/* Next card peeking behind */}
+          {nextCard && (
+            <div className="pointer-events-none absolute inset-0 scale-[0.945] translate-y-3 overflow-hidden rounded-none opacity-45 lg:rounded-[34px]">
+              {nextCard.photo_url ? (
+                <img src={nextCard.photo_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <div className="h-full w-full bg-[#101014]" />
+              )}
+              <div className="absolute inset-0 bg-black/40" />
+            </div>
+          )}
+
+          {card ? (
+            <motion.div
+              key={card.user_id}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.75}
+              style={{ x, rotate }}
+              onDragEnd={(_, info) => {
+                if (busy) {
+                  animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
+                  return;
+                }
+                if (info.offset.x > 110 || info.velocity.x > 520) commit("like");
+                else if (info.offset.x < -110 || info.velocity.x < -520) commit("pass");
+                else animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
+              }}
+              className="relative h-full w-full cursor-grab touch-pan-y overflow-hidden bg-[#0c0c0f] ring-1 ring-white/[0.06] active:cursor-grabbing lg:rounded-[34px] lg:shadow-[0_50px_120px_-40px_rgba(0,0,0,0.95)]"
+            >
+              {card.photo_url ? (
+                <img
+                  src={card.photo_url}
+                  alt={card.display_name}
+                  draggable={false}
+                  className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1c1c1e] to-black text-6xl font-black text-white/20">
+                  {card.display_name?.[0] || "T"}
+                </div>
+              )}
+
+              {/* Cinematic gradients */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/[0.04] to-black/80" />
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_8%,transparent_45%,rgba(0,0,0,0.5))]" />
+
+              {/* Swipe feedback: red glow right, white fade left */}
+              <motion.div style={{ opacity: likeGlow }} className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_80%_at_85%_45%,rgba(229,57,69,0.55),transparent_65%)]" />
+              <motion.div style={{ opacity: passGlow }} className="pointer-events-none absolute inset-0 bg-white" />
+
+              {/* Small photo credit / hint */}
+              <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+74px)] flex justify-center lg:top-20">
+                <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-white/45 backdrop-blur-md">
+                  Swipe to discover
+                </span>
+              </div>
+            </motion.div>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center px-6 pb-40 pt-24 lg:pb-0">
+              <div className="w-full max-w-sm rounded-[28px] border border-white/10 bg-white/[0.03] p-7 text-center backdrop-blur-2xl">
+                {profile ? (
+                  <>
+                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/10">
+                      <Sparkles size={24} className="text-[#E53945]" />
+                    </div>
+                    <h2 className="text-xl font-black">You&apos;re all caught up</h2>
+                    <p className="mt-2 text-sm text-white/45">No new creators right now. Check back soon or manage your connections.</p>
+                    <div className="mt-5 flex flex-col gap-2">
+                      <Link href="/collaborate/connections" className="rounded-full bg-white px-5 py-3 text-[13px] font-bold text-black">My connections</Link>
+                      <Link href="/collaborate/profile" className="rounded-full border border-white/15 bg-white/[0.05] px-5 py-3 text-[13px] font-bold text-white">Edit my profile</Link>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E53945]/15 ring-1 ring-[#E53945]/30">
+                      <Users size={24} className="text-[#E53945]" />
+                    </div>
+                    <h2 className="text-xl font-black">Create your Collaborate profile</h2>
+                    <p className="mt-2 text-sm text-white/45">Meet creators. Share ideas. Make something great together.</p>
+                    <Link href="/collaborate/profile" className="mt-5 inline-flex rounded-full bg-[#E53945] px-7 py-3 text-sm font-bold text-white">Set it up</Link>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Info panel + actions */}
+        {card && (
+          <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] lg:relative lg:inset-auto lg:flex-1 lg:px-0 lg:pb-0">
+            <div className="rounded-[26px] border border-white/10 bg-black/35 p-5 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150 lg:bg-white/[0.035] lg:p-8">
+              <div className="flex items-center justify-between gap-3">
+                <button type="button" onClick={openProfile} className="group flex min-w-0 items-center gap-2.5 text-left">
+                  <span className="truncate text-[30px] font-black leading-none tracking-[-0.03em] lg:text-[40px]">
+                    {card.display_name}
+                  </span>
+                  {card.verification_tick && card.verification_tick !== "none" && (
+                    <VerifiedBadge size={20} variant={card.verification_tick as any} />
+                  )}
+                  <ChevronRight size={18} className="shrink-0 text-white/25 transition group-hover:translate-x-0.5 group-hover:text-white/60" />
+                </button>
+              </div>
+              {card.username && <p className="mt-1.5 text-[13px] font-medium text-white/40">@{card.username}</p>}
+
+              <div className="mt-3.5 flex flex-wrap gap-2">
                 {card.tags.map((tag) => (
-                  <span key={tag} className="rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md">
+                  <span key={tag} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-semibold text-white/85 backdrop-blur-md">
                     {tag}
                   </span>
                 ))}
               </div>
 
-              <p className="mt-4 line-clamp-4 max-w-md text-[13.5px] leading-relaxed text-white/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
+              <p className="mt-3.5 line-clamp-3 text-[13px] leading-relaxed text-white/55 lg:line-clamp-5 lg:text-[14px]">
                 {card.bio}
               </p>
             </div>
-          </motion.div>
-        ) : profile ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-b from-[#121216] to-black px-8 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/10">
-              <Sparkles size={26} className="text-[#E53945]" />
+
+            <div className="mt-5 flex items-center justify-center gap-6 lg:mt-8 lg:justify-start lg:gap-7">
+              <button
+                onClick={() => commit("pass")}
+                disabled={busy}
+                aria-label="Pass"
+                className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-white/70 backdrop-blur-xl transition hover:bg-white/[0.13] hover:text-white active:scale-90 disabled:opacity-40"
+              >
+                <X size={26} strokeWidth={2.2} />
+              </button>
+
+              <button
+                onClick={() => commit("like")}
+                disabled={busy}
+                aria-label="Interested"
+                className="group relative flex h-[74px] w-[74px] items-center justify-center rounded-full bg-white text-[#0a0a0c] shadow-[0_20px_55px_-12px_rgba(255,255,255,0.4)] transition hover:scale-[1.04] active:scale-90 disabled:opacity-40"
+              >
+                <span className="pointer-events-none absolute -inset-3 rounded-full bg-[#E53945]/25 opacity-0 blur-2xl transition group-hover:opacity-100" />
+                <Flame size={32} fill="currentColor" className="relative" />
+              </button>
+
+              <button
+                onClick={() => router.push(`/messages/${card.user_id}`)}
+                aria-label="Message"
+                className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-white/70 backdrop-blur-xl transition hover:bg-white/[0.13] hover:text-white active:scale-90"
+              >
+                <MessageCircle size={24} strokeWidth={1.9} />
+              </button>
             </div>
-            <h2 className="text-2xl font-black">You&apos;re all caught up</h2>
-            <p className="max-w-xs text-sm text-white/45">
-              No new creators right now. Check your connections or come back when more creators join.
+
+            <p className="mt-5 hidden text-[11px] font-medium text-white/20 lg:block">
+              Drag the card or use the buttons - left to pass, right to show interest.
             </p>
-            <div className="mt-2 flex gap-3">
-              <Link href="/collaborate/connections" className="rounded-full bg-white px-5 py-2.5 text-[13px] font-bold text-black">My connections</Link>
-              <Link href="/collaborate/profile" className="rounded-full border border-white/15 bg-white/[0.06] px-5 py-2.5 text-[13px] font-bold text-white">Edit profile</Link>
-            </div>
           </div>
-        ) : null}
+        )}
       </div>
 
-      {/* Header */}
-      <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-4">
-        <button onClick={() => router.push("/creator-dashboard")} aria-label="Back" className="flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md ring-1 ring-white/10">
-          <ArrowLeft size={19} />
-        </button>
-        <div className="flex items-center gap-2 rounded-full bg-black/35 px-4 py-2 backdrop-blur-md ring-1 ring-white/10">
-          <Flame size={15} className="text-[#E53945]" fill="currentColor" />
-          <span className="text-[12px] font-black uppercase tracking-[0.18em]">Collaborate</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/collaborate/connections" aria-label="My connections" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md ring-1 ring-white/10">
-            <MessageCircle size={18} />
-            {matchCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#E53945] px-1 text-[10px] font-bold text-white">
-                {matchCount}
-              </span>
-            )}
-          </Link>
-          <Link href="/collaborate/profile" aria-label="My Collaborate profile" className="flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md ring-1 ring-white/10">
-            <Settings2 size={18} />
-          </Link>
-          {card && (
-            <button onClick={() => setMenuOpen(true)} aria-label="More options" className="flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md ring-1 ring-white/10">
-              <MoreHorizontal size={18} />
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Action buttons */}
-      {card && (
-        <div className="absolute inset-x-0 bottom-0 z-30 flex items-center justify-center gap-7 pb-[calc(env(safe-area-inset-bottom)+26px)] pt-4">
-          <button
-            onClick={() => commit("pass")}
-            disabled={busy}
-            aria-label="Pass"
-            className="flex h-[64px] w-[64px] items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/80 backdrop-blur-xl transition active:scale-90 hover:bg-white/[0.18] disabled:opacity-50"
+      {/* Fire burst on interest */}
+      <AnimatePresence>
+        {fireBurst && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="pointer-events-none fixed inset-0 z-[300] flex items-center justify-center"
           >
-            <X size={28} strokeWidth={2.4} />
-          </button>
-          <button
-            onClick={() => commit("like")}
-            disabled={busy}
-            aria-label="Interested"
-            className="flex h-[80px] w-[80px] items-center justify-center rounded-full bg-white text-black shadow-[0_20px_50px_-12px_rgba(255,255,255,0.5)] transition active:scale-90 hover:bg-white/95 disabled:opacity-50"
-          >
-            <Flame size={34} fill="currentColor" />
-          </button>
-          <button
-            onClick={() => router.push(`/messages/${card.user_id}`)}
-            aria-label="Message"
-            className="flex h-[64px] w-[64px] items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/80 backdrop-blur-xl transition active:scale-90 hover:bg-white/[0.18]"
-          >
-            <MessageCircle size={26} strokeWidth={2} />
-          </button>
-        </div>
-      )}
-
-      {/* Create-profile prompt (no Collaborate profile yet) */}
-      {!profile && (
-        <div className="absolute inset-x-0 top-1/2 z-40 mx-5 -translate-y-1/2 rounded-3xl border border-white/10 bg-black/70 p-6 text-center backdrop-blur-2xl lg:mx-auto lg:w-[420px]">
-          <h2 className="text-xl font-black">Create your Collaborate profile</h2>
-          <p className="mt-2 text-sm text-white/50">
-            Meet creators. Share ideas. Make something great together.
-          </p>
-          <Link href="/collaborate/profile" className="mt-5 inline-flex rounded-full bg-[#E53945] px-7 py-3 text-sm font-bold text-white">
-            Set it up
-          </Link>
-        </div>
-      )}
+            <motion.div
+              initial={{ scale: 0.3, y: 60, opacity: 0 }}
+              animate={{ scale: [0.3, 1.4, 1], y: -30, opacity: [0, 1, 0] }}
+              transition={{ duration: 0.75, ease: "easeOut" }}
+              className="text-[#E53945] drop-shadow-[0_0_60px_rgba(229,57,69,0.8)]"
+            >
+              <Flame size={170} fill="currentColor" />
+            </motion.div>
+            {[...Array(9)].map((_, i) => (
+              <motion.span
+                key={i}
+                initial={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
+                animate={{
+                  opacity: [0, 1, 0],
+                  x: Math.cos((i / 9) * Math.PI * 2) * (70 + (i % 3) * 30),
+                  y: Math.sin((i / 9) * Math.PI * 2) * (70 + (i % 3) * 30) - 20,
+                  scale: [0.5, 1.1, 0.4],
+                }}
+                transition={{ duration: 0.7, delay: 0.04 * i, ease: "easeOut" }}
+                className="absolute h-2 w-2 rounded-full bg-[#ff6b4a] shadow-[0_0_12px_rgba(255,107,74,0.9)]"
+              />
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Options sheet */}
       <AnimatePresence>
@@ -318,7 +437,7 @@ export default function CollaboratePage() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 320 }}
-              className="fixed inset-x-0 bottom-0 z-[401] rounded-t-3xl border-t border-white/10 bg-[#101014]/95 p-6 pb-[calc(env(safe-area-inset-bottom)+24px)] backdrop-blur-2xl lg:left-1/2 lg:w-[420px] lg:-translate-x-1/2 lg:rounded-3xl lg:bottom-6"
+              className="fixed inset-x-0 bottom-0 z-[401] rounded-t-3xl border-t border-white/10 bg-[#101014]/95 p-6 pb-[calc(env(safe-area-inset-bottom)+24px)] backdrop-blur-2xl lg:bottom-6 lg:left-1/2 lg:w-[420px] lg:-translate-x-1/2 lg:rounded-3xl"
             >
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20 lg:hidden" />
               <p className="mb-4 text-center text-sm font-bold text-white/70">{card.display_name}</p>
@@ -370,7 +489,7 @@ export default function CollaboratePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[600] flex flex-col items-center justify-center overflow-hidden bg-black/92 px-6 text-center backdrop-blur-2xl"
+            className="fixed inset-0 z-[600] flex flex-col items-center justify-center overflow-hidden bg-black/90 px-6 text-center backdrop-blur-2xl"
           >
             <div className="pointer-events-none absolute inset-0">
               {[...Array(18)].map((_, i) => (
@@ -381,7 +500,7 @@ export default function CollaboratePage() {
                   transition={{ duration: 1.8 + (i % 3) * 0.4, delay: 0.15 + (i % 6) * 0.12, repeat: Infinity, repeatDelay: 0.6 }}
                   className="absolute rounded-full"
                   style={{
-                    left: `${8 + (i * 89) % 88}%`,
+                    left: `${8 + ((i * 89) % 88)}%`,
                     top: `${55 + (i % 5) * 8}%`,
                     width: 6 + (i % 3) * 3,
                     height: 6 + (i % 3) * 3,
@@ -425,7 +544,7 @@ export default function CollaboratePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
               onClick={() => router.push(`/messages/${match.user.user_id}`)}
-              className="mt-7 rounded-full bg-white px-9 py-4 text-[13px] font-black uppercase tracking-[0.14em] text-black shadow-[0_20px_50px_-12px_rgba(255,255,255,0.45)] transition active:scale-95 hover:bg-white/90"
+              className="mt-7 rounded-full bg-white px-9 py-4 text-[13px] font-black uppercase tracking-[0.14em] text-black shadow-[0_20px_50px_-12px_rgba(255,255,255,0.45)] transition hover:bg-white/90 active:scale-95"
             >
               Start conversation
             </motion.button>
