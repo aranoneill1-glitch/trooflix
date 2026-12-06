@@ -46,6 +46,55 @@ export default function ShortsFeedPage() {
   const [viewCounts, setViewCounts] = useState<Record<number, number>>({});
   const [commentCounts, setCommentCounts] = useState<Record<number, number>>({});
   const [tipCounts, setTipCounts] = useState<Record<string, number>>({});
+  // Persistent mobile bottom bar (progress + actions) - lives here so swiping
+  // between reels never remounts or flickers it.
+  const [barProgress, setBarProgress] = useState(0);
+  const [barCur, setBarCur] = useState(0);
+  const [barDur, setBarDur] = useState(0);
+  const [barDragging, setBarDragging] = useState(false);
+  const [barScrubX, setBarScrubX] = useState(0);
+  const [barScrubTime, setBarScrubTime] = useState(0);
+  const mobileProgressRef = useRef<HTMLDivElement>(null);
+  const barPreviewRef = useRef<HTMLVideoElement>(null);
+  const barDraggingRef = useRef(false);
+  const handlePlayback = (d: { curTime: number; dur: number; progress: number }) => {
+    if (barDraggingRef.current) return;
+    setBarCur(d.curTime);
+    setBarDur(d.dur);
+    setBarProgress(d.progress);
+  };
+  const seekFromClientX = (clientX: number) => {
+    const rect = mobileProgressRef.current?.getBoundingClientRect();
+    if (!rect || !rect.width) return;
+    const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+    const pct = (x / rect.width) * 100;
+    setBarProgress(pct);
+    setBarScrubX(pct);
+    setBarScrubTime((pct / 100) * (barDur || 0));
+    window.dispatchEvent(new CustomEvent("feed-seek", { detail: { pct } }));
+  };
+  const onBarDown = (e: React.PointerEvent) => {
+    barDraggingRef.current = true;
+    setBarDragging(true);
+    window.dispatchEvent(new Event("feed-seek-start"));
+    seekFromClientX(e.clientX);
+  };
+  const onBarMove = (e: React.PointerEvent) => {
+    if (barDraggingRef.current) seekFromClientX(e.clientX);
+  };
+  const onBarUp = () => {
+    if (!barDraggingRef.current) return;
+    barDraggingRef.current = false;
+    setBarDragging(false);
+    window.dispatchEvent(new Event("feed-seek-end"));
+  };
+  useEffect(() => {
+    if (barDragging && barPreviewRef.current) {
+      try {
+        barPreviewRef.current.currentTime = barScrubTime;
+      } catch {}
+    }
+  }, [barDragging, barScrubTime]);
   const [composerUser, setComposerUser] = useState<{ id: string; email: string } | null>(null);
   const [composerAvatar, setComposerAvatar] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
@@ -386,7 +435,7 @@ export default function ShortsFeedPage() {
               onToggleImmersive={() => setImmersive((v) => !v)}
               initialSeek={initialSeek?.id === Number(video.id) ? initialSeek : null}
               onInitialSeekApplied={() => setInitialSeek((prev) => (prev?.id === Number(video.id) ? null : prev))}
-              bottomActions={mobileBottomActions}
+              onPlayback={handlePlayback}
             />
           );
         })}
@@ -403,7 +452,46 @@ export default function ShortsFeedPage() {
         />
       </div>
 
-      {/* Shared mobile bottom action bar (rendered inside the black tab) */}
+      {/* Persistent mobile bottom bar - one instance for the whole feed */}
+      {activeVideo && !immersive && (
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[261] pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)]" style={{ background: "#000" }}>
+          <div className="flex items-center gap-3 px-3">
+            <div
+              ref={mobileProgressRef}
+              className="relative h-4 flex-1 bg-transparent cursor-pointer touch-none z-[262]"
+              onPointerDown={onBarDown}
+              onPointerMove={onBarMove}
+              onPointerUp={onBarUp}
+              onPointerCancel={onBarUp}
+            >
+              <div
+                className={`absolute bottom-6 -translate-x-1/2 pointer-events-none z-[260] transition-opacity duration-75 ${barDragging ? "opacity-100" : "opacity-0"}`}
+                style={{ left: `${Math.min(92, Math.max(8, barScrubX))}%` }}
+              >
+                <div className="rounded-lg overflow-hidden border border-white/20 bg-black shadow-2xl w-[70px]">
+                  <div className="relative w-full aspect-[9/16] bg-black">
+                    <video
+                      ref={barPreviewRef}
+                      src={activeVideo.videoUrl || undefined}
+                      muted
+                      playsInline
+                      preload="auto"
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="text-[10px] font-semibold text-white text-center py-0.5 bg-black/90">{fmtTime(barScrubTime)}</div>
+                </div>
+              </div>
+              <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 overflow-hidden rounded-full bg-white/25">
+                <div className="absolute inset-y-0 left-0 rounded-full bg-white" style={{ width: `${barProgress}%` }} />
+              </div>
+            </div>
+            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(Math.max(0, barDur - barCur))}</span>
+          </div>
+
+          <div className="flex items-center gap-5 px-3 pt-1">{mobileBottomActions}</div>
+        </div>
+      )}
 
       {/* DESKTOP VIEW */}
       <div className="hidden lg:flex w-full h-full items-center bg-[#050505] overflow-hidden">
@@ -680,10 +768,15 @@ function fmtTime(s: number): string {
   return `${m}:${String(sec).padStart(2, "0")}`;
 }
 
-function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive, bottomActions }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void; bottomActions?: React.ReactNode }) {
+function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive, onPlayback }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void; onPlayback?: (d: { curTime: number; dur: number; progress: number }) => void }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isActive, setIsActive] = useState(false);
+  const onPlaybackRef = useRef(onPlayback);
+  onPlaybackRef.current = onPlayback;
+  const isActiveRef = useRef(isActive);
+  isActiveRef.current = isActive;
+  const lastReportRef = useRef(0);
   const onSetActiveRef = useRef(onSetActive);
   const isMutedRef = useRef(isMuted);
   const initialSeekRef = useRef(initialSeek);
@@ -1007,17 +1100,57 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
 
   useEffect(() => {
     const animate = () => {
-      if (videoRef.current && !isDragging && !videoRef.current.paused) {
-        const p = (videoRef.current.currentTime / videoRef.current.duration) * 100;
-        setProgress(p || 0);
-        setCurTime(videoRef.current.currentTime || 0);
-        setDur(videoRef.current.duration || 0);
+      const v = videoRef.current;
+      if (v) {
+        // Report playback to the persistent bottom bar (throttled).
+        const now = performance.now();
+        if (isActiveRef.current && now - lastReportRef.current >= 250) {
+          lastReportRef.current = now;
+          const p = v.duration ? (v.currentTime / v.duration) * 100 : 0;
+          onPlaybackRef.current?.({ curTime: v.currentTime || 0, dur: v.duration || 0, progress: p || 0 });
+        }
+        if (!isDragging && !v.paused) {
+          const p = (v.currentTime / v.duration) * 100;
+          setProgress(p || 0);
+          setCurTime(v.currentTime || 0);
+          setDur(v.duration || 0);
+        }
       }
       requestRef.current = requestAnimationFrame(animate);
     };
     requestRef.current = requestAnimationFrame(animate);
     return () => { if (requestRef.current) cancelAnimationFrame(requestRef.current); };
   }, [isDragging]);
+
+  // Scrubbing from the persistent bottom bar.
+  useEffect(() => {
+    if (!isActive) return;
+    let wasPlaying = false;
+    const onStart = () => {
+      const v = videoRef.current;
+      if (!v) return;
+      wasPlaying = !v.paused;
+      v.pause();
+    };
+    const onSeek = (e: Event) => {
+      const v = videoRef.current;
+      const pct = (e as CustomEvent).detail?.pct;
+      if (!v || typeof pct !== "number" || !v.duration) return;
+      v.currentTime = (pct / 100) * v.duration;
+    };
+    const onEnd = () => {
+      const v = videoRef.current;
+      if (v && wasPlaying) v.play().catch(() => {});
+    };
+    window.addEventListener("feed-seek-start", onStart);
+    window.addEventListener("feed-seek", onSeek);
+    window.addEventListener("feed-seek-end", onEnd);
+    return () => {
+      window.removeEventListener("feed-seek-start", onStart);
+      window.removeEventListener("feed-seek", onSeek);
+      window.removeEventListener("feed-seek-end", onEnd);
+    };
+  }, [isActive]);
 
   const showControlsTemporarily = () => {
     setControlsVisible(true);
@@ -1313,50 +1446,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
       </div>
 
-      <div className={`lg:hidden fixed inset-x-0 bottom-0 z-[261] pointer-events-none pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "#000" }}>
-        <div className="flex items-center gap-3 px-3">
-        <div 
-          ref={progressBarRef}
-          className="relative h-4 flex-1 bg-transparent cursor-pointer touch-none pointer-events-auto z-[262]"
-          onPointerDown={handleDragStart}
-          onPointerMove={handleDragMove}
-          onPointerUp={handleDragEnd}
-          onPointerCancel={handleDragEnd}
-        >
-          <div
-            className={`absolute bottom-6 -translate-x-1/2 pointer-events-none z-[260] transition-opacity duration-75 ${isDragging ? "opacity-100" : "opacity-0"}`}
-            style={{ left: `${Math.min(92, Math.max(8, scrubX))}%` }}
-          >
-            <div className="rounded-lg overflow-hidden border border-white/20 bg-black shadow-2xl w-[70px]">
-              <div className="relative w-full aspect-[9/16] bg-black">
-                <video
-                  ref={previewVideoRef}
-                  src={shouldLoad ? videoSrc : undefined}
-                  muted
-                  playsInline
-                  preload="auto"
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-              </div>
-              <div className="text-[10px] font-semibold text-white text-center py-0.5 bg-black/90">
-                {(() => { const s = Math.max(0, scrubTime || 0); const m = Math.floor(s/60); const sec = Math.floor(s%60); return `${m}:${String(sec).padStart(2,'0')}`; })()}
-              </div>
-            </div>
-          </div>
-          {/* Bare progress line - starts level with the like button */}
-          <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 overflow-hidden rounded-full bg-white/25">
-            <div className="absolute inset-y-0 left-0 rounded-full bg-white" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-        <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(Math.max(0, dur - curTime))}</span>
-        </div>
-
-        {bottomActions && (
-          <div className="pointer-events-auto flex w-full items-center gap-5 px-3 pt-1">
-            {bottomActions}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
