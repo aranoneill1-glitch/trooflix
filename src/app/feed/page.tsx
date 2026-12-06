@@ -1447,7 +1447,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             </button>
           </div>
           {video.description && (
-            <p className="text-white/85 text-[13px] leading-snug line-clamp-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+            <p className="text-white/90 text-[14px] font-bold leading-snug line-clamp-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               {video.description}
             </p>
           )}
