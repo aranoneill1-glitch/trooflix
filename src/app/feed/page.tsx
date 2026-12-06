@@ -89,6 +89,12 @@ export default function ShortsFeedPage() {
     window.dispatchEvent(new Event("feed-seek-end"));
   };
   useEffect(() => {
+    // Reset the bar when the active reel changes so it never sweeps backwards.
+    setBarProgress(0);
+    setBarCur(0);
+    setBarDur(0);
+  }, [activeVideo?.id]);
+  useEffect(() => {
     if (barDragging && barPreviewRef.current) {
       try {
         barPreviewRef.current.currentTime = barScrubTime;
@@ -483,7 +489,10 @@ export default function ShortsFeedPage() {
                 </div>
               </div>
               <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 overflow-hidden rounded-full bg-white/25">
-                <div className="absolute inset-y-0 left-0 rounded-full bg-white" style={{ width: `${barProgress}%` }} />
+                <div
+                  className={`absolute inset-y-0 left-0 rounded-full bg-white will-change-[width] ${barDragging ? "transition-none" : "transition-[width] duration-[250ms] ease-linear"}`}
+                  style={{ width: `${barProgress}%` }}
+                />
               </div>
             </div>
             <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(Math.max(0, barDur - barCur))}</span>
