@@ -442,6 +442,7 @@ export default function ShortsFeedPage() {
               initialSeek={initialSeek?.id === Number(video.id) ? initialSeek : null}
               onInitialSeekApplied={() => setInitialSeek((prev) => (prev?.id === Number(video.id) ? null : prev))}
               onPlayback={handlePlayback}
+              onOpenComments={setCommentSheetVideoId}
             />
           );
         })}
@@ -455,6 +456,7 @@ export default function ShortsFeedPage() {
           videoId={commentSheetVideoId}
           open={commentSheetVideoId !== null}
           onClose={() => setCommentSheetVideoId(null)}
+          caption={activeVideo ? { name: activeCreator?.name || "Trooflix Creator", avatar: activeCreator?.photoUrl || null, text: activeVideo.description || activeVideo.title } : undefined}
         />
       </div>
 
@@ -777,7 +779,7 @@ function fmtTime(s: number): string {
   return `${m}:${String(sec).padStart(2, "0")}`;
 }
 
-function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive, onPlayback }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void; onPlayback?: (d: { curTime: number; dur: number; progress: number }) => void }) {
+function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute, onSetActive, shouldLoad = true, initialSeek = null, onInitialSeekApplied, immersive = false, onToggleImmersive, onPlayback, onOpenComments }: { video: Video, creator: Creator | null, onViewCounted: () => void, isMuted: boolean, onToggleMute: () => void, onSetActive: () => void, shouldLoad?: boolean, initialSeek?: { id: number; t: number; playing: boolean } | null, onInitialSeekApplied?: () => void; immersive?: boolean; onToggleImmersive?: () => void; onPlayback?: (d: { curTime: number; dur: number; progress: number }) => void; onOpenComments?: (videoId: number) => void }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isActive, setIsActive] = useState(false);
@@ -1447,7 +1449,10 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
             </button>
           </div>
           {video.description && (
-            <p className="text-white/90 text-[14px] font-bold leading-snug line-clamp-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+            <p
+              onClick={() => onOpenComments?.(video.id)}
+              className="text-white/90 text-[14px] font-bold leading-snug line-clamp-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] cursor-pointer active:opacity-70 transition-opacity"
+            >
               {video.description}
             </p>
           )}

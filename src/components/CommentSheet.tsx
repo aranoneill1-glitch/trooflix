@@ -13,9 +13,10 @@ type Props = {
   open: boolean;
   onClose: () => void;
   hideComposer?: boolean;
+  caption?: { name: string; avatar?: string | null; text: string };
 };
 
-export default function CommentSheet({ videoId, open, onClose, hideComposer = false }: Props) {
+export default function CommentSheet({ videoId, open, onClose, hideComposer = false, caption }: Props) {
   const [count, setCount] = useState(0);
   const [sortState, setSortState] = useState<{sort: string, setter: ((s: any) => void) | null}>({ sort: "newest", setter: null });
   const [refreshKey, setRefreshKey] = useState(0);
@@ -240,6 +241,23 @@ export default function CommentSheet({ videoId, open, onClose, hideComposer = fa
 
             {/* Scrollable body — reuse existing Comments component */}
             <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 mt-4">
+              {caption?.text && (
+                <div className="mb-4 flex items-start gap-3 border-b border-white/10 pb-4">
+                  <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/10">
+                    {caption.avatar ? (
+                      <img src={caption.avatar} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-[11px] font-bold text-white/60">
+                        {(caption.name || "T")[0].toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-white">{caption.name}</p>
+                    <p className="mt-0.5 whitespace-pre-wrap text-[13px] leading-relaxed text-white/65">{caption.text}</p>
+                  </div>
+                </div>
+              )}
               <Comments 
                 videoId={videoId} 
                 hideComposer={true}
