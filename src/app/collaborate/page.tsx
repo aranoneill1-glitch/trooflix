@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowRight, ChevronRight, Flag, Flame, MessageCircle, MoreHorizontal, Settings2, ShieldOff, Sparkles, Users, X } from "lucide-react";
 import { toast } from "sonner";
@@ -41,6 +41,7 @@ export default function CollaboratePage() {
   const [reportOpen, setReportOpen] = useState(false);
   const [fireBurst, setFireBurst] = useState(false);
   const [entered, setEntered] = useState(false);
+  const [swiping, setSwiping] = useState(false);
 
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-320, 0, 320], [-9, 0, 9]);
@@ -49,6 +50,7 @@ export default function CollaboratePage() {
 
   const card = deck[index];
   const nextCard = deck[index + 1];
+  const advanceToken = useRef(0);
 
   useEffect(() => {
     getCachedUser()
@@ -72,36 +74,47 @@ export default function CollaboratePage() {
     x.set(0);
   }, [index, x]);
 
-  const commit = async (action: "like" | "pass") => {
+  const commit = (action: "like" | "pass") => {
     if (!card || busy) return;
     setBusy(true);
     setMenuOpen(false);
+    setSwiping(true);
     const swiped = card;
-    animate(x, action === "like" ? 760 : -760, { duration: 0.24, ease: "easeOut" });
+
+    // Fly the card out, then immediately put the next creator in place.
+    animate(x, action === "like" ? 760 : -760, { duration: 0.22, ease: "easeOut" });
     if (action === "like") {
       setFireBurst(true);
       window.setTimeout(() => setFireBurst(false), 800);
     }
-    try {
-      const r = await fetch("/api/collaborate/action", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetUserId: swiped.user_id, action }),
-      });
-      if (!r.ok) throw new Error("Action failed");
-      const d = await r.json().catch(() => null);
+    window.setTimeout(() => {
       x.set(0);
       setIndex((i) => i + 1);
-      if (d?.matched && d?.match) {
-        setMatch({ user: swiped, matchId: d.match.id });
-        setMatchCount((c) => c + 1);
-      }
-    } catch {
-      toast.error("Couldn't save that - try again");
-      animate(x, 0, { type: "spring", stiffness: 300, damping: 30 });
-    } finally {
+      setSwiping(false);
       setBusy(false);
-    }
+    }, 230);
+
+    // Persist in the background; roll back only if nothing else was swiped since.
+    const token = ++advanceToken.current;
+    fetch("/api/collaborate/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetUserId: swiped.user_id, action }),
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error("Action failed");
+        return r.json();
+      })
+      .then((d) => {
+        if (d?.matched && d?.match) {
+          setMatch({ user: swiped, matchId: d.match.id });
+          setMatchCount((c) => c + 1);
+        }
+      })
+      .catch(() => {
+        toast.error("Couldn't save that swipe");
+        if (advanceToken.current === token) setIndex((i) => Math.max(0, i - 1));
+      });
   };
 
   const skipCard = () => {
@@ -161,6 +174,35 @@ export default function CollaboratePage() {
     } catch {}
     setEntered(true);
   };
+
+  const infoBody = card ? (
+    <>
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={openProfile} className="group flex min-w-0 items-center gap-2.5 text-left">
+          <span className="truncate text-[26px] font-black leading-none tracking-[-0.03em] lg:text-[40px]">
+            {card.display_name}
+          </span>
+          {card.verification_tick && card.verification_tick !== "none" && (
+            <VerifiedBadge size={20} variant={card.verification_tick as any} />
+          )}
+          <ChevronRight size={18} className="shrink-0 text-white/25 transition group-hover:translate-x-0.5 group-hover:text-white/60" />
+        </button>
+      </div>
+      {card.username && <p className="mt-1.5 text-[13px] font-medium text-white/40">@{card.username}</p>}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {card.tags.map((tag) => (
+          <span key={tag} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-semibold text-white/85 backdrop-blur-md">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <p className="mt-3 line-clamp-3 text-[13px] leading-relaxed text-white/55 lg:line-clamp-5 lg:text-[14px]">
+        {card.bio}
+      </p>
+    </>
+  ) : null;
 
   if (!ready) {
     return (
@@ -309,7 +351,7 @@ export default function CollaboratePage() {
         <div className="absolute inset-0 lg:relative lg:h-[min(74vh,650px)] lg:w-[420px] lg:shrink-0">
           {/* Next card peeking behind */}
           {nextCard && (
-            <div className="pointer-events-none absolute inset-0 scale-[0.945] translate-y-3 overflow-hidden rounded-none opacity-45 lg:rounded-[34px]">
+            <div className={`pointer-events-none absolute inset-0 overflow-hidden rounded-none transition-all duration-200 lg:rounded-[34px] ${swiping ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-[0.945] opacity-45"}`}>
               {nextCard.photo_url ? (
                 <img src={nextCard.photo_url} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -364,6 +406,13 @@ export default function CollaboratePage() {
                   Swipe to discover
                 </span>
               </div>
+
+              {/* Creator info travels with the card on mobile */}
+              <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-[calc(env(safe-area-inset-bottom)+116px)] lg:hidden">
+                <div className="rounded-[26px] border border-white/10 bg-black/35 p-5 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150">
+                  {infoBody}
+                </div>
+              </div>
             </motion.div>
           ) : (
             <div className="flex h-full w-full items-center justify-center px-6 pb-40 pt-24 lg:pb-0">
@@ -398,31 +447,8 @@ export default function CollaboratePage() {
         {/* Info panel + actions */}
         {card && (
           <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] lg:relative lg:inset-auto lg:flex-1 lg:px-0 lg:pb-0">
-            <div className="rounded-[26px] border border-white/10 bg-black/35 p-5 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150 lg:bg-white/[0.035] lg:p-8">
-              <div className="flex items-center justify-between gap-3">
-                <button type="button" onClick={openProfile} className="group flex min-w-0 items-center gap-2.5 text-left">
-                  <span className="truncate text-[30px] font-black leading-none tracking-[-0.03em] lg:text-[40px]">
-                    {card.display_name}
-                  </span>
-                  {card.verification_tick && card.verification_tick !== "none" && (
-                    <VerifiedBadge size={20} variant={card.verification_tick as any} />
-                  )}
-                  <ChevronRight size={18} className="shrink-0 text-white/25 transition group-hover:translate-x-0.5 group-hover:text-white/60" />
-                </button>
-              </div>
-              {card.username && <p className="mt-1.5 text-[13px] font-medium text-white/40">@{card.username}</p>}
-
-              <div className="mt-3.5 flex flex-wrap gap-2">
-                {card.tags.map((tag) => (
-                  <span key={tag} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-semibold text-white/85 backdrop-blur-md">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <p className="mt-3.5 line-clamp-3 text-[13px] leading-relaxed text-white/55 lg:line-clamp-5 lg:text-[14px]">
-                {card.bio}
-              </p>
+            <div className="hidden rounded-[26px] border border-white/10 bg-white/[0.035] p-8 lg:block">
+              {infoBody}
             </div>
 
             <div className="mt-5 flex items-center justify-center gap-6 lg:mt-8 lg:justify-start lg:gap-7">
