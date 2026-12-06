@@ -182,7 +182,7 @@ export default function CollaborateProfilePage() {
         <p className="text-[24px] font-black leading-none tracking-tight text-white">{displayName || "Your name"}</p>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {tags.map((t) => (
-            <span key={t} className="rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-1 text-[10px] font-semibold text-white/90 backdrop-blur">{t}</span>
+            <span key={t} className="rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-1 text-[10px] font-semibold text-white/90">{t}</span>
           ))}
           {tags.length === 0 && <span className="text-[11px] text-white/35">Your three categories appear here</span>}
         </div>
@@ -369,7 +369,7 @@ export default function CollaborateProfilePage() {
 
       <AnimatePresence>
         {preview && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[500] flex items-center justify-center bg-black/85 p-6 backdrop-blur-md lg:hidden" onClick={() => setPreview(false)}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[500] flex items-center justify-center bg-black/85 p-6 lg:hidden" onClick={() => setPreview(false)}>
             <motion.div initial={{ scale: 0.94, y: 12 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96 }} className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
               {previewCard}
               <div className="mt-4 flex items-center justify-center gap-3">

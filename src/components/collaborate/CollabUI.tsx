@@ -21,8 +21,7 @@ export function CollabMark({ size = 18 }: { size?: number }) {
 }
 
 /** Translucent glass surface. */
-export const glass =
-  "border border-white/10 bg-black/30 backdrop-blur-2xl backdrop-saturate-150";
+export const glass = "border border-white/10 bg-black/40";
 
 /** Small uppercase section label. */
 export function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {

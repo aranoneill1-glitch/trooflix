@@ -228,7 +228,7 @@ export default function CollaboratePage() {
 
       <div className="mt-3 flex flex-wrap gap-2">
         {card.tags.map((tag) => (
-          <span key={tag} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-semibold text-white/85 backdrop-blur-md">
+          <span key={tag} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-semibold text-white/85">
             {tag}
           </span>
         ))}
@@ -261,12 +261,12 @@ export default function CollaboratePage() {
 
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden bg-[#050506] text-white">
-      {/* Desktop ambient photography */}
+      {/* Desktop ambient photography (no blur - a soft dark wash instead) */}
       {card?.photo_url && (
         <div className="pointer-events-none absolute inset-0 hidden lg:block">
-          <img src={card.photo_url} alt="" className="h-full w-full scale-125 object-cover opacity-[0.18] blur-[90px]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050506]/70 via-[#050506]/80 to-[#050506]" />
-          <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_40%,transparent,rgba(5,5,6,0.85))]" />
+          <img src={card.photo_url} alt="" className="h-full w-full scale-125 object-cover opacity-[0.10]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050506]/80 via-[#050506]/90 to-[#050506]" />
+          <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_40%,transparent,rgba(5,5,6,0.9))]" />
         </div>
       )}
 
@@ -306,7 +306,7 @@ export default function CollaboratePage() {
             <Link href="/collaborate/connections" aria-label="My connections" className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden">
               <MessageCircle size={17} />
               {matchCount > 0 && (
-                <span className="absolute right-0 top-0 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#E53945] px-1 text-[9px] font-bold text-white">
+                <span className="absolute right-0 top-0 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#E53945] px-1 text-[10px] font-black leading-none text-white ring-2 ring-black">
                   {matchCount}
                 </span>
               )}
@@ -444,14 +444,14 @@ export default function CollaboratePage() {
 
               {/* Creator info travels with the card on mobile */}
               <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-[calc(env(safe-area-inset-bottom)+116px)] lg:hidden">
-                <div className="rounded-[26px] border border-white/10 bg-black/35 p-5 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150">
+                <div className="rounded-[26px] border border-white/10 bg-black/35 p-5 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)]">
                   {infoBody}
                 </div>
               </div>
             </motion.div>
           ) : (
             <div className="flex h-full w-full items-center justify-center px-6 pb-40 pt-24 lg:pb-0">
-              <div className="w-full max-w-sm rounded-[28px] border border-white/10 bg-white/[0.03] p-7 text-center backdrop-blur-2xl">
+              <div className="w-full max-w-sm rounded-[28px] border border-white/10 bg-white/[0.03] p-7 text-center">
                 {profile ? (
                   <>
                     <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/10">
@@ -491,7 +491,7 @@ export default function CollaboratePage() {
                 onClick={() => commit("pass")}
                 disabled={busy}
                 aria-label="Pass"
-                className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-white/70 backdrop-blur-xl transition hover:bg-white/[0.13] hover:text-white active:scale-90 disabled:opacity-40"
+                className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-white/70 transition hover:bg-white/[0.13] hover:text-white active:scale-90 disabled:opacity-40"
               >
                 <X size={26} strokeWidth={2.2} />
               </button>
@@ -502,14 +502,14 @@ export default function CollaboratePage() {
                 aria-label="Interested"
                 className="group relative flex h-[74px] w-[74px] items-center justify-center rounded-full bg-white text-[#0a0a0c] shadow-[0_20px_55px_-12px_rgba(255,255,255,0.4)] transition hover:scale-[1.04] active:scale-90 disabled:opacity-40"
               >
-                <span className="pointer-events-none absolute -inset-3 rounded-full bg-[#E53945]/25 opacity-0 blur-2xl transition group-hover:opacity-100" />
+                <span className="pointer-events-none absolute -inset-3 rounded-full bg-[#E53945]/25 opacity-0 transition group-hover:opacity-100" />
                 <Flame size={32} fill="currentColor" className="relative" />
               </button>
 
               <button
                 onClick={() => router.push(`/messages/${card.user_id}`)}
                 aria-label="Message"
-                className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-white/70 backdrop-blur-xl transition hover:bg-white/[0.13] hover:text-white active:scale-90"
+                className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-white/70 transition hover:bg-white/[0.13] hover:text-white active:scale-90"
               >
                 <MessageCircle size={24} strokeWidth={1.9} />
               </button>
@@ -561,13 +561,13 @@ export default function CollaboratePage() {
       <AnimatePresence>
         {menuOpen && card && (
           <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-[400] bg-black/60 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-[400] bg-black/60" />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 320 }}
-              className="fixed inset-x-0 bottom-0 z-[401] rounded-t-3xl border-t border-white/10 bg-[#101014]/95 p-6 pb-[calc(env(safe-area-inset-bottom)+24px)] backdrop-blur-2xl lg:bottom-6 lg:left-1/2 lg:w-[420px] lg:-translate-x-1/2 lg:rounded-3xl"
+              className="fixed inset-x-0 bottom-0 z-[401] rounded-t-3xl border-t border-white/10 bg-[#101014]/95 p-6 pb-[calc(env(safe-area-inset-bottom)+24px)] lg:bottom-6 lg:left-1/2 lg:w-[420px] lg:-translate-x-1/2 lg:rounded-3xl"
             >
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20 lg:hidden" />
               <p className="mb-4 text-center text-sm font-bold text-white/70">{card.display_name}</p>
@@ -591,7 +591,7 @@ export default function CollaboratePage() {
       <AnimatePresence>
         {reportOpen && card && (
           <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setReportOpen(false)} className="fixed inset-0 z-[410] bg-black/60 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setReportOpen(false)} className="fixed inset-0 z-[410] bg-black/60" />
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -619,7 +619,7 @@ export default function CollaboratePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[600] flex flex-col items-center justify-center overflow-hidden bg-black/90 px-6 text-center backdrop-blur-2xl"
+            className="fixed inset-0 z-[600] flex flex-col items-center justify-center overflow-hidden bg-black/90 px-6 text-center"
           >
             <div className="pointer-events-none absolute inset-0">
               {[...Array(18)].map((_, i) => (
