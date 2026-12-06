@@ -266,17 +266,17 @@ export default function CollaboratePage() {
 
       {/* Floating glass header */}
       <header className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-[300] lg:inset-x-0 lg:top-6">
-        <div className="mx-auto flex items-center gap-1 rounded-full border border-white/10 bg-black/40 p-1.5 lg:w-[min(94%,1150px)]">
+        <div className="mx-auto flex items-center gap-1 p-1.5 lg:w-[min(94%,1150px)]">
           <button
             onClick={() => router.push("/creator-dashboard")}
             aria-label="Back"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft size={18} />
           </button>
-          <Link href="/collaborate" className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-3 py-1 text-white/45">
-            <span><CollabMark size={12} /></span>
-            <span className="text-[9px] font-bold uppercase tracking-[0.2em]">Collaborate</span>
+          <Link href="/collaborate" className="flex items-center gap-1.5 px-2 text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]">
+            <span><CollabMark size={13} /></span>
+            <span className="text-[10px] font-black uppercase tracking-[0.22em]">Collaborate</span>
           </Link>
 
           <div className="ml-auto hidden items-center gap-0.5 lg:flex">
@@ -297,7 +297,7 @@ export default function CollaboratePage() {
           </div>
 
           <div className="ml-auto flex items-center gap-0.5 lg:ml-2">
-            <Link href="/collaborate/connections" aria-label="My connections" className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden">
+            <Link href="/collaborate/connections" aria-label="My connections" className="relative flex h-9 w-9 items-center justify-center rounded-full text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition hover:bg-white/10 hover:text-white lg:hidden">
               <MessageCircle size={17} />
               {matchCount > 0 && (
                 <span className="absolute right-0 top-0 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#E53945] px-1 text-[10px] font-black leading-none text-white ring-2 ring-black">
@@ -305,11 +305,11 @@ export default function CollaboratePage() {
                 </span>
               )}
             </Link>
-            <Link href="/collaborate/profile" aria-label="My Collaborate profile" className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden">
+            <Link href="/collaborate/profile" aria-label="My Collaborate profile" className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition hover:bg-white/10 hover:text-white lg:hidden">
               <Settings2 size={17} />
             </Link>
             {card && (
-              <button onClick={() => setMenuOpen(true)} aria-label="More options" className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white">
+              <button onClick={() => setMenuOpen(true)} aria-label="More options" className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition hover:bg-white/10 hover:text-white">
                 <MoreHorizontal size={17} />
               </button>
             )}
