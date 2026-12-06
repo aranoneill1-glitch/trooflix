@@ -313,6 +313,7 @@ export default function NotificationBell({ hideTrigger = false, open, onOpenChan
                           if (n.type === "order_placed" || n.type === "order_shipped") return "/orders";
                           if (n.type === "purchase") return "/orders?tab=sold";
                           if (n.type === "subscription_received" || n.type === "subscription") return "/creator-dashboard/subscriptions";
+                          if (n.type === "system" && /match/i.test(n.title || "")) return "/collaborate/connections";
                           if (n.type === "subscription_started") return "/subscriptions";
                           if (n.type === "tip_received" || n.type === "tip_sent" || n.type === "tip") return "/wallet";
                           if ((n.type === "like" || n.type === "comment" || n.type === "repost") && n.post_id) return "/feed?reel=" + n.post_id;

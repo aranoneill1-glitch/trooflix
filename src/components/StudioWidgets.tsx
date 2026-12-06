@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Lock, LogOut } from "lucide-react";
+import { Lock, LogOut, Users } from "lucide-react";
 
 export function DashboardHeartIcon({ size = 24, className, style }: { size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }) {
   return (
@@ -63,7 +63,7 @@ export default function StudioWidgets({
   onLogout?: () => void;
 }) {
   const allItems = [
-    { id: "profile" as const, label: "Profile", icon: ProfileIcon, href: "/creator-dashboard?studioTab=profile" },
+    { id: "collaborate" as const, label: "Collaborate", icon: Users, href: "/collaborate", tagline: "Meet creators. Share ideas. Make something great together." },
     { id: "dashboard" as const, label: "Dashboard", icon: DashboardHeartIcon, href: "/creator-dashboard?studioTab=dashboard" },
     { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet" },
     replaceChatWithLogout
@@ -93,11 +93,13 @@ export default function StudioWidgets({
                   compact ? "h-[58px] w-[58px] rounded-[18px]" : "h-[66px] w-[66px] sm:h-[72px] sm:w-[72px] rounded-[20px]",
                   selected
                     ? "bg-white/[0.12] border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-                    : "bg-white/[0.06] border border-white/10 hover:bg-white/[0.1] hover:border-white/20",
+                    : item.id === "collaborate"
+                      ? "border border-[#E53945]/40 bg-[#E53945]/15 shadow-[0_10px_30px_-14px_rgba(229,57,69,0.85)] hover:bg-[#E53945]/25 hover:border-[#E53945]/60"
+                      : "bg-white/[0.06] border border-white/10 hover:bg-white/[0.1] hover:border-white/20",
                   "active:scale-[0.97]",
                 ].join(" ")}
               >
-                <div className={`relative z-10 ${selected ? "text-white" : "text-white/85"}`}>
+                <div className={`relative z-10 ${selected ? "text-white" : item.id === "collaborate" ? "text-[#ff6b74]" : "text-white/85"}`}>
                   <Icon size={compact ? 26 : 30} strokeWidth={1.9} />
                 </div>
                 {selected && <div className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-[3px] rounded-full bg-[#E53945]" />}
@@ -110,6 +112,11 @@ export default function StudioWidgets({
               <span className={`mt-2.5 block text-center text-[11px] sm:text-[12px] font-medium tracking-tight ${selected ? "text-white" : "text-white/70"}`}>
                 {item.label}
               </span>
+              {(item as any).tagline && !compact && (
+                <span className="mt-1 block max-w-[88px] text-center text-[8.5px] font-medium leading-[1.3] text-white/40">
+                  {(item as any).tagline}
+                </span>
+              )}
             </>
           );
 
@@ -121,9 +128,9 @@ export default function StudioWidgets({
             );
           }
 
-          if ((item.id === "profile" || item.id === "dashboard") && onViewChange) {
+          if (item.id === "dashboard" && onViewChange) {
             return (
-              <button key={item.id} type="button" onClick={() => onViewChange(item.id)} className="group flex flex-col items-center">
+              <button key={item.id} type="button" onClick={() => onViewChange("dashboard")} className="group flex flex-col items-center">
                 {inner}
               </button>
             );

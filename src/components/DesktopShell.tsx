@@ -91,6 +91,7 @@ const SECTIONS: NavSection[] = [
     label: "Creator",
     items: [
       { label: "Creator Studio", href: "/creator-dashboard", icon: Sparkles },
+      { label: "Collaborate", href: "/collaborate", icon: Users },
       { label: "Upload", href: "/creator-dashboard/upload", icon: Upload },
       { label: "Go Live", href: "/creator-dashboard/live", icon: Radio, badge: "live" },
     ],
