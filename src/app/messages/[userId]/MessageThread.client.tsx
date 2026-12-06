@@ -450,7 +450,7 @@ export default function ThreadPage() {
   };
 
   return (
-    <main className={`fixed inset-0 h-[100dvh] pt-[calc(env(safe-area-inset-top)+56px)] pb-[calc(env(safe-area-inset-bottom)+52px)] text-white flex flex-col overflow-hidden lg:left-[248px] lg:flex-row lg:pb-0 lg:pt-0 ${profileBackdrop ? "bg-transparent" : "bg-[#09090B]"}`}>
+    <main className={`fixed inset-0 h-[100dvh] pt-[calc(env(safe-area-inset-top)+56px)] pb-[calc(env(safe-area-inset-bottom)+61px)] text-white flex flex-col overflow-hidden lg:left-[248px] lg:flex-row lg:pb-0 lg:pt-0 ${profileBackdrop ? "bg-transparent" : "bg-[#09090B]"}`}>
       {bgStyle && (
         <div className="fixed inset-0 z-0" style={bgStyle as any}>
           <div className="absolute inset-0 bg-black/60" />
