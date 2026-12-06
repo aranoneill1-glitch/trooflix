@@ -180,18 +180,15 @@ export default function TipModal() {
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center mb-6">
                   <h3 className="text-xl font-black flex items-center gap-2"><Gift className="text-[#E53945]" /> Send a Tip</h3>
+                  <span className="ml-auto mr-3 text-[11px] font-bold text-white/50">
+                    Balance <span className="text-sm font-black text-[#E53945]">{coinBalance !== null ? `$${coinBalance.toFixed(2)}` : "..."}</span>
+                  </span>
                   <button onClick={() => status !== "loading" && setIsOpen(false)} className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition"><X size={18} /></button>
                 </div>
 
-                <div className="flex items-center justify-between mb-6">
-                  <p className="text-sm text-white/50">1 Coin = $1.00. Support goes directly to the creator.</p>
-                  <div className="shrink-0 ml-3 px-3 py-1.5 rounded-full bg-[#E53945]/10 border border-[#E53945]/20">
-                    <span className="text-[11px] font-bold text-white/50">Balance </span>
-                    <span className="text-sm font-black text-[#E53945]">{coinBalance !== null ? `$${coinBalance.toFixed(2)}` : "..."}</span>
-                  </div>
-                </div>
+                <p className="text-sm text-white/50 mb-6">Support goes directly to the creator.</p>
                 <div className="grid grid-cols-2 gap-3 mb-4">
                   {[0.5, 1, 2.5, 5].map(amt => (
                     <button key={amt} disabled={status === "loading"} onClick={() => sendTip(amt)} className="flex flex-col items-center justify-center p-4 rounded-xl border border-white/10 hover:border-[#E53945] hover:bg-[#E53945]/10 transition group disabled:opacity-50">
