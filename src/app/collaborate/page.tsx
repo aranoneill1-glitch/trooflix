@@ -121,6 +121,44 @@ export default function CollaboratePage() {
     setMenuOpen(false);
   };
 
+  // Swipe right = undo the last swipe.
+  const undo = async () => {
+    if (index === 0 || busy) return;
+    setBusy(true);
+    setMenuOpen(false);
+    const prev = deck[(index - 1) % deck.length];
+    try {
+      const r = await fetch("/api/collaborate/undo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetUserId: prev.user_id }),
+      });
+      const d = await r.json().catch(() => null);
+      if (d?.matched) {
+        toast("You already matched with " + prev.display_name, { description: "Find them in My Connections." });
+        animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
+        setBusy(false);
+        return;
+      }
+      if (!d?.undone) {
+        toast.error("Nothing to undo");
+        animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
+        setBusy(false);
+        return;
+      }
+      animate(x, 760, { duration: 0.18, ease: "easeOut" });
+      window.setTimeout(() => {
+        x.set(0);
+        setIndex((i) => Math.max(0, i - 1));
+        setBusy(false);
+      }, 190);
+    } catch {
+      toast.error("Couldn't undo that");
+      animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
+      setBusy(false);
+    }
+  };
+
   const blockCreator = async () => {
     if (!card || !me) return;
     setMenuOpen(false);
@@ -233,7 +271,7 @@ export default function CollaboratePage() {
       )}
 
       {/* Floating glass header */}
-      <header className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-40 lg:inset-x-0 lg:top-6">
+      <header className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-[300] lg:inset-x-0 lg:top-6">
         <div className="mx-auto flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#0a0a0d] p-1.5 lg:w-[min(94%,1150px)]">
           <button
             onClick={() => router.push("/creator-dashboard")}
@@ -372,7 +410,7 @@ export default function CollaboratePage() {
                   animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
                   return;
                 }
-                if (info.offset.x > 110 || info.velocity.x > 520) commit("like");
+                if (info.offset.x > 110 || info.velocity.x > 520) undo();
                 else if (info.offset.x < -110 || info.velocity.x < -520) commit("pass");
                 else {
                   x.stop();
@@ -399,13 +437,13 @@ export default function CollaboratePage() {
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_8%,transparent_45%,rgba(0,0,0,0.5))]" />
 
               {/* Swipe feedback: red glow right, white fade left */}
-              <motion.div style={{ opacity: likeGlow }} className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_80%_at_85%_45%,rgba(229,57,69,0.55),transparent_65%)]" />
+              <motion.div style={{ opacity: likeGlow }} className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_80%_at_85%_45%,rgba(255,255,255,0.32),transparent_65%)]" />
               <motion.div style={{ opacity: passGlow }} className="pointer-events-none absolute inset-0 bg-white" />
 
               {/* Small photo credit / hint */}
               <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+74px)] flex justify-center lg:top-20">
                 <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-white/45">
-                  Swipe to discover
+                  Swipe left to pass · right to go back
                 </span>
               </div>
 
@@ -483,7 +521,7 @@ export default function CollaboratePage() {
             </div>
 
             <p className="mt-5 hidden text-[11px] font-medium text-white/20 lg:block">
-              Drag the card or use the buttons - left to pass, right to show interest.
+              Drag the card or use the buttons - left to pass, right to go back.
             </p>
           </div>
         )}
