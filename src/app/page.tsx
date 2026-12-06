@@ -51,6 +51,7 @@ import MobileBottomNav from "@/components/MobileBottomNav";
 import TextOverlayRenderer from "@/components/TextOverlay";
 import CommentSheet from "@/components/CommentSheet";
 import { getAllProgress } from "@/lib/progress";
+import { getThemeBackdropStyle } from "@/lib/appTheme";
 import { 
   getCachedCreators, 
   getCachedUser, 
@@ -111,6 +112,7 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [themeBackdrop, setThemeBackdrop] = useState<string>("");
   const [authResolved, setAuthResolved] = useState(false);
   const [followedCreatorIds, setFollowedCreatorIds] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -173,6 +175,10 @@ export default function Home() {
           fetch(`/api/follows?user_id=${u.id}`)
             .then((r) => r.json())
             .then((d) => setFollowedCreatorIds(d.ids || []))
+            .catch(() => {});
+          fetch(`/api/profile?user_id=${u.id}`)
+            .then((r) => r.json())
+            .then((d) => setThemeBackdrop(d.profile?.backdrop_url || ""))
             .catch(() => {});
         }
       })
@@ -335,15 +341,18 @@ export default function Home() {
     }
   };
 
-  // Home feed uses the built-in Sunset theme for everyone
-  const themeBgStyle = null;
+  const themeBgStyle = themeBackdrop ? getThemeBackdropStyle(themeBackdrop) : null;
 
   return (
     <>
         <main className="min-h-screen text-white overflow-x-hidden pb-20 lg:pb-0 relative bg-black">
-      {/* Home background: 31st Abstract theme image for everybody */}
+      {/* Personal app theme backdrop */}
+      {themeBgStyle && (
+        <div className="fixed inset-0 z-0" style={themeBgStyle as any}>
+          <div className="absolute inset-0 bg-black/60" />
+        </div>
+      )}
 
-      
       <div className="relative z-10">
       <div className="lg:hidden">
         <TopBar />
