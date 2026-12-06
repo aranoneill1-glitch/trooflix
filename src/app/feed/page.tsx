@@ -388,7 +388,7 @@ export default function ShortsFeedPage() {
     const creator = creators.find((c) => String(c.id) === String(v.creatorId));
     const views = viewCounts[v.id] ?? Number(v.views || 0);
     return (
-      <div className="absolute inset-x-0 bottom-0 z-30 px-5 pb-[env(safe-area-inset-bottom)]">
+      <div className="absolute inset-x-0 bottom-0 z-30 px-5 pb-[max(env(safe-area-inset-bottom)_-_12px,8px)]">
         <div className="flex items-center gap-3 px-1">
           <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
             {creator?.photoUrl ? (
