@@ -1306,9 +1306,10 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       </div>
 
       <div className={`lg:hidden fixed inset-x-0 bottom-0 z-[261] pointer-events-none pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`} style={{ background: "#000" }}>
+        <div className="flex items-center gap-3 px-3">
         <div 
           ref={progressBarRef}
-          className="relative w-full min-h-4 bg-transparent cursor-pointer touch-none pointer-events-auto z-[262]"
+          className="relative h-4 flex-1 bg-transparent cursor-pointer touch-none pointer-events-auto z-[262]"
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
@@ -1334,14 +1335,12 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               </div>
             </div>
           </div>
-          {/* iOS-native style long pill; time-passed + progress + time-left inside; long pill */}
-          <div className="mx-3 mt-2 mb-1 flex items-center gap-2 rounded-full bg-black/45 backdrop-blur-md border border-white/10 px-3 py-2">
-            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(curTime)}</span>
-            <div className="relative flex-1 h-[6px] rounded-full bg-white/30 overflow-hidden">
-              <div className="absolute inset-y-0 left-0 bg-white rounded-full" style={{ width: `${progress}%` }} />
-            </div>
-            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(Math.max(0, dur - curTime))}</span>
+          {/* Bare progress line - starts level with the like button */}
+          <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 overflow-hidden rounded-full bg-white/25">
+            <div className="absolute inset-y-0 left-0 rounded-full bg-white" style={{ width: `${progress}%` }} />
           </div>
+        </div>
+        <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(Math.max(0, dur - curTime))}</span>
         </div>
 
         {bottomActions && (

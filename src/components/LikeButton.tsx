@@ -254,8 +254,8 @@ export default function LikeButton({
       <svg width="0" height="0" className="absolute pointer-events-none opacity-0">
         <defs>
           <linearGradient id="like-heart-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FF4B72" />
-            <stop offset="100%" stopColor="#E53945" />
+            <stop offset="0%" stopColor="#E53945" />
+            <stop offset="100%" stopColor="#9E0E18" />
           </linearGradient>
         </defs>
       </svg>
