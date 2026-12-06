@@ -440,9 +440,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               </div>
               <div>
                   <ViewCount videoId={video.id} />
-                  <p className="mt-1 text-[15px] leading-[1.35] text-white">
-                    <span className="font-semibold">{name}</span> {video.description || video.title}
-                  </p>
+                  <ExpandableCaption name={name} text={video.description || video.title} />
                 </div>
               </div>
               </div>
@@ -494,5 +492,34 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       <ReportModal open={reportVideoId !== null} onClose={() => setReportVideoId(null)} contentType="post" contentId={reportVideoId ?? 0} />
       <QuickAccessTour open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
+  );
+}
+
+/** Caption clamped to 2 lines; tap to expand, tap again to collapse. */
+function ExpandableCaption({ name, text }: { name: string; text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+  const ref = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      if (!expanded) setCanExpand(el.scrollHeight - el.clientHeight > 2);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [text, expanded]);
+
+  return (
+    <p
+      ref={ref}
+      onClick={() => { if (canExpand || expanded) setExpanded((v) => !v); }}
+      className={`mt-1 text-[15px] leading-[1.35] text-white ${expanded ? "" : "line-clamp-2"} ${canExpand || expanded ? "cursor-pointer" : ""}`}
+    >
+      <span className="font-semibold">{name}</span> {text}
+    </p>
   );
 }
