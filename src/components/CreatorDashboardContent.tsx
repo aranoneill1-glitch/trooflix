@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Video, CheckCircle2, MessageSquare, Eye, Star, Pencil,
-  ShoppingBag, LayoutDashboard, LayoutGrid, List, Package, Palette, Camera, Trash2, X, Radio, Inbox, Plus, Play, Lock, Shield, CreditCard, Mic, Film, Music, Image as ImageIcon, Loader2, Repeat2, BarChart3, Settings, UserCog, Coins, BookOpen, Info
+  ShoppingBag, LayoutDashboard, LayoutGrid, List, Package, Palette, Camera, Trash2, X, Radio, Inbox, Plus, Play, Lock, Shield, CreditCard, Mic, Film, Music, Image as ImageIcon, Loader2, Repeat2, BarChart3, Settings, UserCog, Coins, BookOpen, Info, LogOut
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import ProfileVideoListMeta from "@/components/ProfileVideoListMeta";
@@ -908,11 +908,6 @@ export function CreatorDashboardContent({
                 { id: "edit-profile", label: "Edit Profile", icon: Pencil, from: "#60A5FA", to: "#2563EB", href: "/creator-dashboard/settings" },
                 { id: "theme", label: "Theme", icon: Palette, from: "#C084FC", to: "#7C3AED", href: "/creator-dashboard/theme" },
                 { id: "account-type", label: "Account", icon: UserCog, from: "#A78BFA", to: "#6D28D9", onClick: () => setShowAccountType(true) },
-              ],
-            },
-            {
-              title: "Troocoins",
-              items: [
                 { id: "troocoins", label: "Troocoins", icon: Coins, from: "#F5C518", to: "#CA8A04", href: "/troocoins" },
                 { id: "user-guide", label: "User Guide", icon: BookOpen, from: "#60A5FA", to: "#2563EB", href: "/guide" },
                 { id: "about", label: "About", icon: Info, from: "#94A3B8", to: "#475569", href: "/about" },
@@ -943,6 +938,19 @@ export function CreatorDashboardContent({
               </div>
             </section>
           ))}
+
+          <button
+            type="button"
+            onClick={async () => {
+              if (onLogout) { onLogout(); return; }
+              try { await createClient().auth.signOut(); } catch {}
+              clearUserCache();
+              window.location.href = "/";
+            }}
+            className="mt-8 flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-4 text-[13px] font-bold text-white/60 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+          >
+            <LogOut size={16} /> Sign out
+          </button>
         </div>
 
         {showAccountType && (
