@@ -52,6 +52,13 @@ body {
   outline-offset: 3px;
 }
 
+/* Text fields keep their own focus styling - no red outline ring */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
