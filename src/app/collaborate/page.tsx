@@ -41,7 +41,6 @@ export default function CollaboratePage() {
   const [reportOpen, setReportOpen] = useState(false);
   const [fireBurst, setFireBurst] = useState(false);
   const [entered, setEntered] = useState(false);
-  const [swiping, setSwiping] = useState(false);
 
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-320, 0, 320], [-9, 0, 9]);
@@ -78,10 +77,10 @@ export default function CollaboratePage() {
     if (!card || busy) return;
     setBusy(true);
     setMenuOpen(false);
-    setSwiping(true);
     const swiped = card;
 
     // Fly the card out, then immediately put the next creator in place.
+    x.stop();
     animate(x, action === "like" ? 760 : -760, { duration: 0.22, ease: "easeOut" });
     if (action === "like") {
       setFireBurst(true);
@@ -90,7 +89,6 @@ export default function CollaboratePage() {
     window.setTimeout(() => {
       x.set(0);
       setIndex((i) => i + 1);
-      setSwiping(false);
       setBusy(false);
     }, 230);
 
@@ -236,7 +234,7 @@ export default function CollaboratePage() {
 
       {/* Floating glass header */}
       <header className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-40 lg:inset-x-auto lg:top-6 lg:left-1/2 lg:w-[min(94%,1150px)] lg:-translate-x-1/2">
-        <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-black/45 p-1.5 backdrop-blur-md backdrop-saturate-125">
+        <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#0a0a0d]/90 p-1.5">
           <button
             onClick={() => router.push("/creator-dashboard")}
             aria-label="Back"
@@ -351,13 +349,12 @@ export default function CollaboratePage() {
         <div className="absolute inset-0 lg:relative lg:h-[min(74vh,650px)] lg:w-[420px] lg:shrink-0">
           {/* Next card peeking behind */}
           {nextCard && (
-            <div className={`pointer-events-none absolute inset-0 overflow-hidden rounded-none transition-all duration-200 lg:rounded-[34px] ${swiping ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-[0.945] opacity-45"}`}>
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-none lg:rounded-[34px]">
               {nextCard.photo_url ? (
                 <img src={nextCard.photo_url} alt="" className="h-full w-full object-cover" />
               ) : (
                 <div className="h-full w-full bg-[#101014]" />
               )}
-              <div className="absolute inset-0 bg-black/40" />
             </div>
           )}
 
@@ -367,15 +364,20 @@ export default function CollaboratePage() {
               drag="x"
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.75}
+              dragMomentum={false}
               style={{ x, rotate }}
               onDragEnd={(_, info) => {
                 if (busy) {
+                  x.stop();
                   animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
                   return;
                 }
                 if (info.offset.x > 110 || info.velocity.x > 520) commit("like");
                 else if (info.offset.x < -110 || info.velocity.x < -520) commit("pass");
-                else animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
+                else {
+                  x.stop();
+                  animate(x, 0, { type: "spring", stiffness: 320, damping: 32 });
+                }
               }}
               className="relative h-full w-full cursor-grab touch-pan-y overflow-hidden bg-[#0c0c0f] ring-1 ring-white/[0.06] active:cursor-grabbing lg:rounded-[34px] lg:shadow-[0_50px_120px_-40px_rgba(0,0,0,0.95)]"
             >
