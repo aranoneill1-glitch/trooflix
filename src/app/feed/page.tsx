@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw, X, Maximize2, Minimize2, Repeat2 } from "lucide-react";
 import LikeButton, { externalLike } from "@/components/LikeButton";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import CommentSheet from "@/components/CommentSheet";
 import Comments from "@/components/Comments";
 import GifPicker from "@/components/GifPicker";
@@ -358,61 +359,55 @@ export default function ShortsFeedPage() {
 
   const activeCreator = activeVideo ? creators.find(c => String(c.id) === String(activeVideo.creatorId)) : null;
 
-  // Mobile bottom actions - rendered inside the black bottom tab of the shorts player.
-  // Styled to match the home feed action row (plain icons, left aligned).
+  const shareActive = async () => {
+    if (!activeVideo) return;
+    const url = `${window.location.origin}/feed?reel=${activeVideo.id}`;
+    try {
+      if (navigator.share) await navigator.share({ title: activeVideo.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied");
+      }
+    } catch {}
+  };
+
+  // Mobile action buttons - circular glass controls, Collaborate style.
+  const circle = "flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.1] text-white transition active:scale-90";
   const mobileBottomActions = activeVideo && !immersive ? (
     <>
-      <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={23} showCount={true} stacked={false} />
+      <div className={circle}>
+        <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={22} showCount={false} stacked={false} />
+      </div>
 
       <motion.button
         whileTap={{ scale: 0.9 }}
-        whileHover={{ scale: 1.05 }}
         onClick={() => setCommentSheetVideoId(activeVideo.id)}
         aria-label="Open comments"
-        className="flex items-center gap-1.5 text-white active:opacity-60"
+        className={circle}
       >
-        <MessageCircle size={23} strokeWidth={1.7} />
-        {(() => {
-          const count = (commentCounts[activeVideo.id] ?? (commentCounts as any)[String(activeVideo.id)] ?? 0) || 0;
-          return count > 0 ? <span className="text-sm font-semibold tabular-nums">{Number(count).toLocaleString()}</span> : null;
-        })()}
+        <MessageCircle size={21} strokeWidth={1.8} />
       </motion.button>
 
       <motion.button
         whileTap={{ scale: 0.9 }}
-        whileHover={{ scale: 1.05 }}
         onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: activeVideo.creatorId, videoId: activeVideo.id } }))}
         aria-label="Tip creator"
-        className="flex items-center gap-1.5 text-white active:opacity-60"
+        className={circle}
       >
-        <svg width={23} height={23} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white">
+        <svg width={21} height={21} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white">
           <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" />
           <circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
           <path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
           <text x="12" y="15.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text>
         </svg>
-        {Number(tipCounts[String(activeVideo.id)] || 0) > 0 && (
-          <span className="text-sm font-semibold tabular-nums">{Number(tipCounts[String(activeVideo.id)] || 0).toLocaleString()}</span>
-        )}
       </motion.button>
 
-      <motion.button
-        whileTap={{ scale: 0.9 }}
-        whileHover={{ scale: 1.05 }}
-        aria-label="Send"
-        className="text-white active:opacity-60"
-      >
-        <Send size={23} strokeWidth={1.7} />
+      <motion.button whileTap={{ scale: 0.9 }} onClick={shareActive} aria-label="Share" className={circle}>
+        <Send size={20} strokeWidth={1.8} />
       </motion.button>
 
-      <motion.button
-        whileTap={{ scale: 0.9 }}
-        whileHover={{ scale: 1.05 }}
-        onClick={() => setImmersive((v) => !v)}
-        aria-label={immersive ? "Exit full screen" : "Full screen"}
-        className="text-white active:opacity-60"
-      >
-        {immersive ? <Minimize2 size={23} strokeWidth={1.7} /> : <Maximize2 size={23} strokeWidth={1.7} />}
+      <motion.button whileTap={{ scale: 0.9 }} onClick={() => setImmersive(true)} aria-label="Full screen" className={circle}>
+        <Maximize2 size={20} strokeWidth={1.8} />
       </motion.button>
     </>
   ) : null;
@@ -460,47 +455,27 @@ export default function ShortsFeedPage() {
         />
       </div>
 
-      {/* Persistent mobile bottom bar - one instance for the whole feed */}
+      {/* Mobile overlay: creator card + circular actions */}
       {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[261] pt-2 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)]" style={{ background: "#000" }}>
-          <div className="flex items-center gap-3 px-3">
-            <div
-              ref={mobileProgressRef}
-              className="relative h-4 flex-1 bg-transparent cursor-pointer touch-none z-[262]"
-              onPointerDown={onBarDown}
-              onPointerMove={onBarMove}
-              onPointerUp={onBarUp}
-              onPointerCancel={onBarUp}
-            >
-              <div
-                className={`absolute bottom-6 -translate-x-1/2 pointer-events-none z-[260] transition-opacity duration-75 ${barDragging ? "opacity-100" : "opacity-0"}`}
-                style={{ left: `${Math.min(92, Math.max(8, barScrubX))}%` }}
-              >
-                <div className="rounded-lg overflow-hidden border border-white/20 bg-black shadow-2xl w-[70px]">
-                  <div className="relative w-full aspect-[9/16] bg-black">
-                    <video
-                      ref={barPreviewRef}
-                      src={activeVideo.videoUrl || undefined}
-                      muted
-                      playsInline
-                      preload="auto"
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="text-[10px] font-semibold text-white text-center py-0.5 bg-black/90">{fmtTime(barScrubTime)}</div>
-                </div>
-              </div>
-              <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 overflow-hidden rounded-full bg-white/25">
-                <div
-                  className={`absolute inset-y-0 left-0 rounded-full bg-white will-change-[width] ${barDragging ? "transition-none" : "transition-[width] duration-[250ms] ease-linear"}`}
-                  style={{ width: `${barProgress}%` }}
-                />
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[261] px-5 pb-[calc(env(safe-area-inset-bottom)+18px)]">
+          <div className="rounded-[26px] border border-white/10 bg-black/40 p-4">
+            <div className="flex items-center gap-3">
+              <Link href={activeCreator?.slug ? `/profile/${activeCreator.slug}` : "#"} className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
+                {activeCreator?.photoUrl ? (
+                  <img src={activeCreator.photoUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center text-[12px] font-bold text-white/60">
+                    {(activeCreator?.name || "T")[0]}
+                  </span>
+                )}
+              </Link>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-black text-white">{activeCreator?.name || "Trooflix Creator"}</p>
+                <p className="line-clamp-2 text-[12.5px] leading-snug text-white/55">{activeVideo.description || activeVideo.title}</p>
               </div>
             </div>
-            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-white/85">{fmtTime(Math.max(0, barDur - barCur))}</span>
           </div>
-
-          <div className="flex items-center gap-5 px-3 pt-1">{mobileBottomActions}</div>
+          <div className="mt-4 flex items-center justify-center gap-4">{mobileBottomActions}</div>
         </div>
       )}
 
@@ -1423,41 +1398,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       </button>
       )}
 
-      <div className={`absolute left-4 right-4 lg:right-[80px] bottom-[calc(env(safe-area-inset-bottom)+76px)] lg:bottom-[74px] z-30 flex items-end justify-between gap-3 pointer-events-none transition-opacity duration-150 ${isActive && !immersive ? "opacity-100" : "opacity-0"}`}>
-        <div className="flex flex-col gap-1.5 min-w-0 max-w-[88%] pointer-events-auto">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="shrink-0">
-              <div className="w-9 h-9 rounded-full overflow-hidden border border-white/25 bg-[#1c1c1e] shadow-lg">
-                {finalPhoto ? (
-                  <img src={finalPhoto} alt={finalName} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-[11px] font-black text-white bg-gradient-to-br from-[#E53945] to-[#8a1e26]">
-                    {finalName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-            </Link>
-            <Link href={finalSlug ? `/profile/${finalSlug}` : "#"} className="text-white text-[14px] font-semibold drop-shadow-md truncate">
-              {finalName}
-            </Link>
-            <button
-              onClick={handleFollow}
-              disabled={isSubmittingFollow}
-              className={`shrink-0 px-2.5 py-0.5 text-[11px] font-bold rounded-md transition border ${isFollowing ? "bg-white/10 border-white/20 text-white" : "bg-white/20 border-white/30 text-white hover:bg-white/30"} ${isSubmittingFollow ? "opacity-50 cursor-wait" : ""}`}
-            >
-              {isFollowing ? "Following" : "Follow"}
-            </button>
-          </div>
-          {video.description && (
-            <p
-              onClick={() => onOpenComments?.(video.id)}
-              className="text-white/90 text-[14px] font-bold leading-snug line-clamp-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] cursor-pointer active:opacity-70 transition-opacity"
-            >
-              {video.description}
-            </p>
-          )}
-        </div>
-      </div>
 
     </div>
   );
