@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { ArrowLeft, ChevronRight, Flag, Flame, MessageCircle, MoreHorizontal, Settings2, ShieldOff, Sparkles, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Flag, Flame, MessageCircle, MoreHorizontal, Settings2, ShieldOff, Sparkles, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { getCachedUser } from "@/lib/cache";
 import VerifiedBadge from "@/components/VerifiedBadge";
@@ -40,6 +40,7 @@ export default function CollaboratePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [fireBurst, setFireBurst] = useState(false);
+  const [entered, setEntered] = useState(false);
 
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-320, 0, 320], [-9, 0, 9]);
@@ -60,6 +61,9 @@ export default function CollaboratePage() {
         setProfile(d.profile || null);
         setDeck(Array.isArray(d.deck) ? d.deck : []);
         setMatchCount(Number(d.matchCount) || 0);
+        try {
+          if (sessionStorage.getItem("trooflix:collabIntroSeen") === "1") setEntered(true);
+        } catch {}
       })
       .catch(() => setReady(true));
   }, []);
@@ -151,6 +155,13 @@ export default function CollaboratePage() {
     else toast.error("This creator has no public profile link yet");
   };
 
+  const enter = () => {
+    try {
+      sessionStorage.setItem("trooflix:collabIntroSeen", "1");
+    } catch {}
+    setEntered(true);
+  };
+
   if (!ready) {
     return (
       <main className="flex min-h-[100dvh] items-center justify-center bg-black">
@@ -233,6 +244,64 @@ export default function CollaboratePage() {
           </div>
         </div>
       </header>
+
+      {/* Opening screen */}
+      <AnimatePresence>
+        {!entered && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{ duration: 0.4 }}
+            className="absolute inset-0 z-30 overflow-hidden bg-[#050506]"
+          >
+            {deck[0]?.photo_url && (
+              <motion.div initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.3, ease: "easeOut" }} className="absolute inset-0">
+                <img src={deck[0].photo_url} alt="" className="h-full w-full object-cover" />
+              </motion.div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-b from-[#050506]/55 via-[#050506]/75 to-[#050506]" />
+            <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_15%,transparent,rgba(5,5,6,0.9))]" />
+
+            <div className="relative z-10 flex h-full flex-col justify-end px-6 pb-[calc(env(safe-area-inset-bottom)+30px)] pt-[calc(env(safe-area-inset-top)+96px)] lg:items-center lg:justify-center lg:text-center">
+              <div className="max-w-xl">
+                <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="text-[10px] font-bold uppercase tracking-[0.32em] text-[#E53945]">
+                  Trooflix Collaborate
+                </motion.p>
+                <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }} className="mt-3 text-[40px] font-black leading-[0.95] tracking-[-0.04em] lg:text-[64px]">
+                  Find people to <span className="text-[#E53945]">collaborate</span> with.
+                </motion.h1>
+                <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-4 text-[14px] leading-relaxed text-white/50 lg:mx-auto lg:max-w-md lg:text-[15px]">
+                  Meet filmmakers, podcasters, editors and artists who want what you bring. Show interest - and when it&apos;s mutual, make something together.
+                </motion.p>
+                <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }} className="mt-7 flex flex-col gap-4 lg:items-center">
+                  <button
+                    onClick={() => (profile ? enter() : router.push("/collaborate/profile"))}
+                    className="group flex items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-[13px] font-black uppercase tracking-[0.14em] text-black shadow-[0_20px_50px_-12px_rgba(255,255,255,0.45)] transition hover:bg-white/90 active:scale-95"
+                  >
+                    {profile ? "Start discovering" : "Create my profile"}
+                    <ArrowRight size={15} className="transition group-hover:translate-x-0.5" />
+                  </button>
+                  <div className="flex items-center justify-center gap-4 text-[12px] font-semibold text-white/40">
+                    <Link href="/collaborate/connections" className="transition hover:text-white">My connections</Link>
+                    {profile && (
+                      <>
+                        <span className="text-white/15">·</span>
+                        <Link href="/collaborate/profile" className="transition hover:text-white">Edit profile</Link>
+                      </>
+                    )}
+                  </div>
+                </motion.div>
+                {deck.length > 0 && (
+                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }} className="mt-7 text-[10px] font-bold uppercase tracking-[0.24em] text-white/25">
+                    {deck.length} creator{deck.length === 1 ? "" : "s"} to discover
+                  </motion.p>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Stage */}
       <div className="relative z-10 flex h-full flex-col lg:mx-auto lg:max-w-[1160px] lg:flex-row lg:items-center lg:gap-14 lg:px-10">
