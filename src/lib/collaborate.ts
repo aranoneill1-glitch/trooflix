@@ -16,6 +16,8 @@ export type CollaborateProfile = {
   bio: string;
   tags: string[];
   active: boolean;
+  /** Seeded demo profile - kept in rotation while testing. */
+  test?: boolean;
   created_at: string;
   updated_at: string;
 };

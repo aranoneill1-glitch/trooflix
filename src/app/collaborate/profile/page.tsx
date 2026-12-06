@@ -193,7 +193,7 @@ export default function CollaborateProfilePage() {
 
   return (
     <main className="min-h-[100dvh] bg-[#050506] pb-24 text-white">
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#050506]/80 backdrop-blur-2xl">
+      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#050506]">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3">
           <button onClick={() => router.push("/collaborate")} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-white/70 transition hover:bg-white/10 hover:text-white">
             <ArrowLeft size={18} />

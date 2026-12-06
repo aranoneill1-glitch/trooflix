@@ -47,8 +47,8 @@ export default function CollaboratePage() {
   const likeGlow = useTransform(x, [20, 200], [0, 0.6]);
   const passGlow = useTransform(x, [-200, -20], [0.35, 0]);
 
-  const card = deck[index];
-  const nextCard = deck[index + 1];
+  const card = deck.length ? deck[index % deck.length] : undefined;
+  const nextCard = deck.length ? deck[(index + 1) % deck.length] : undefined;
   const advanceToken = useRef(0);
 
   useEffect(() => {
@@ -404,7 +404,7 @@ export default function CollaboratePage() {
 
               {/* Small photo credit / hint */}
               <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+74px)] flex justify-center lg:top-20">
-                <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-white/45 backdrop-blur-md">
+                <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-white/45">
                   Swipe to discover
                 </span>
               </div>

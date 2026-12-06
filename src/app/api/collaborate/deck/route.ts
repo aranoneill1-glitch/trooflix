@@ -47,7 +47,8 @@ export async function GET() {
         p.active &&
         p.user_id !== me &&
         !blocked.has(p.user_id) &&
-        !seen.has(p.user_id) &&
+        // Test profiles repeat forever while the deck is being tested.
+        (p.test || !seen.has(p.user_id)) &&
         !matched.has(p.user_id)
     );
 
