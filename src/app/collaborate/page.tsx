@@ -272,17 +272,17 @@ export default function CollaboratePage() {
 
       {/* Floating glass header */}
       <header className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-[300] lg:inset-x-0 lg:top-6">
-        <div className="mx-auto flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#0a0a0d] p-1.5 lg:w-[min(94%,1150px)]">
+        <div className="mx-auto flex items-center gap-1 rounded-full border border-white/10 bg-black/40 p-1.5 lg:w-[min(94%,1150px)]">
           <button
             onClick={() => router.push("/creator-dashboard")}
             aria-label="Back"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft size={18} />
           </button>
-          <Link href="/collaborate" className="flex items-center gap-2 rounded-full px-2.5 py-1.5 text-white">
-            <span className="text-[#E53945]"><CollabMark size={17} /></span>
-            <span className="text-[11px] font-black uppercase tracking-[0.22em]">Collaborate</span>
+          <Link href="/collaborate" className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-3 py-1 text-white/45">
+            <span><CollabMark size={12} /></span>
+            <span className="text-[9px] font-bold uppercase tracking-[0.2em]">Collaborate</span>
           </Link>
 
           <div className="ml-auto hidden items-center gap-0.5 lg:flex">
@@ -441,11 +441,6 @@ export default function CollaboratePage() {
               <motion.div style={{ opacity: passGlow }} className="pointer-events-none absolute inset-0 bg-white" />
 
               {/* Small photo credit / hint */}
-              <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+74px)] flex justify-center lg:top-20">
-                <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-white/45">
-                  Swipe left to pass · right to go back
-                </span>
-              </div>
 
               {/* Creator info travels with the card on mobile */}
               <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-[calc(env(safe-area-inset-bottom)+116px)] lg:hidden">
