@@ -188,7 +188,7 @@ export default function TipModal() {
                   <button onClick={() => status !== "loading" && setIsOpen(false)} className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition"><X size={18} /></button>
                 </div>
 
-                <p className="text-sm text-white/50 mb-6">Support goes directly to the creator.</p>
+                <p className="text-sm text-white/50 mb-6">100% of your tip goes to the creator</p>
                 <div className="grid grid-cols-2 gap-3 mb-4">
                   {[0.5, 1, 2.5, 5].map(amt => (
                     <button key={amt} disabled={status === "loading"} onClick={() => sendTip(amt)} className="flex flex-col items-center justify-center p-4 rounded-xl border border-white/10 hover:border-[#E53945] hover:bg-[#E53945]/10 transition group disabled:opacity-50">
