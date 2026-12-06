@@ -1,7 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { Lock, LogOut, Users } from "lucide-react";
+import { Lock, LogOut } from "lucide-react";
+
+export function CollaborateIcon({ size = 24, className, style }: { size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} style={style}>
+      {/* left avatar */}
+      <circle cx="4.6" cy="9.9" r="1.9" fill="currentColor" />
+      <path d="M1.3 16.9c0-2.05 1.45-3.5 3.3-3.5s3.3 1.45 3.3 3.5" fill="currentColor" />
+      {/* right avatar */}
+      <circle cx="19.4" cy="9.9" r="1.9" fill="currentColor" />
+      <path d="M16.1 16.9c0-2.05 1.45-3.5 3.3-3.5s3.3 1.45 3.3 3.5" fill="currentColor" />
+      {/* divider line */}
+      <path d="M12 3.1v5.2M12 15.7v5.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      {/* video camera */}
+      <rect x="8.3" y="9.6" width="4.9" height="4.8" rx="1.3" fill="currentColor" />
+      <path d="M13.2 11.2l2.1-1.25v5.1l-2.1-1.25z" fill="currentColor" />
+    </svg>
+  );
+}
 
 export function DashboardHeartIcon({ size = 24, className, style }: { size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }) {
   return (
@@ -63,7 +81,7 @@ export default function StudioWidgets({
   onLogout?: () => void;
 }) {
   const allItems = [
-    { id: "collaborate" as const, label: "Collaborate", icon: Users, href: "/collaborate", tagline: "Meet creators. Share ideas. Make something great together." },
+    { id: "collaborate" as const, label: "Collaborate", icon: CollaborateIcon, href: "/collaborate", tagline: "Meet creators. Share ideas. Make something great together." },
     { id: "dashboard" as const, label: "Dashboard", icon: DashboardHeartIcon, href: "/creator-dashboard?studioTab=dashboard" },
     { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet" },
     replaceChatWithLogout
