@@ -587,7 +587,7 @@ export default function CollaboratePage() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", damping: 14, stiffness: 200, delay: 0.05 }}
-              className="mt-3 bg-gradient-to-r from-white via-[#ffb3b8] to-[#E53945] bg-clip-text text-[52px] font-black italic leading-none tracking-tighter text-transparent sm:text-[64px]"
+              className="mt-3 max-w-full whitespace-nowrap bg-gradient-to-r from-white via-[#ffb3b8] to-[#E53945] bg-clip-text text-[clamp(30px,10vw,64px)] font-black italic leading-none tracking-tighter text-transparent"
             >
               IT&apos;S A MATCH!
             </motion.h1>
