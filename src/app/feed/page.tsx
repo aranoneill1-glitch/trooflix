@@ -1265,14 +1265,22 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
               <span className="absolute text-[10px] font-bold mt-[1px]">10</span>
             </button>
             <div className="flex flex-col items-center gap-3">
-              <button
-                onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}
-                className="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
-                aria-label={isPlaying ? "Pause" : "Play"}
-              >
-                {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-1" fill="currentColor" />}
-              </button>
-
+              <div className="relative">
+                <button
+                  onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}
+                  className="w-20 h-20 bg-black/50 rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                >
+                  {isPlaying ? <Pause size={40} className="text-white" fill="currentColor" /> : <Play size={40} className="text-white ml-1" fill="currentColor" />}
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); onToggleMute(); }}
+                  className="absolute left-1/2 top-full mt-3 -translate-x-1/2 w-12 h-12 bg-black/50 rounded-full flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] active:scale-95 transition"
+                  aria-label={isMuted ? "Unmute" : "Mute"}
+                >
+                  {isMuted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+                </button>
+              </div>
             </div>
             <button
               onClick={(e) => { e.stopPropagation(); skipBy(10); }}
