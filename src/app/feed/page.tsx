@@ -506,11 +506,11 @@ export default function ShortsFeedPage() {
 
       {/* Mobile top bar: search + notifications */}
       {!immersive && (
-        <div className="lg:hidden fixed inset-x-0 top-0 z-[200] flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+12px)]">
-          <Link href="/search" aria-label="Search Trooflix" className="flex h-9 w-9 items-center justify-center text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition hover:text-white">
+        <div className="lg:hidden fixed inset-x-0 top-0 z-[200] flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+12px)] pointer-events-none">
+          <Link href="/search" aria-label="Search Trooflix" className="pointer-events-auto flex h-9 w-9 items-center justify-center text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition hover:text-white">
             <Search size={21} />
           </Link>
-          <div className="flex h-9 w-9 items-center justify-center">
+          <div className="pointer-events-auto flex h-9 w-9 items-center justify-center">
             <NotificationBell />
           </div>
         </div>
