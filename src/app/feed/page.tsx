@@ -380,14 +380,14 @@ export default function ShortsFeedPage() {
   };
 
   // Mobile action buttons - circular glass controls, Collaborate style.
-  const circle = "flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.1] text-white transition active:scale-90";
-  const actionWrap = "flex flex-col items-center gap-1";
-  const actionLabel = "text-[10px] font-semibold tabular-nums text-white/70";
+  const circle = "flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/15 bg-white/[0.1] text-white transition active:scale-90";
+  const actionWrap = "flex w-14 flex-col items-center gap-1";
+  const actionLabel = "h-3.5 text-[10px] font-semibold tabular-nums text-white/70";
   const mobileBottomActions = activeVideo && !immersive ? (
     <>
       <div className={actionWrap}>
         <div className={circle}>
-          <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={22} showCount={false} stacked={false} />
+          <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={24} showCount={false} stacked={false} />
         </div>
         <span className={actionLabel}>{compactNum(likeCounts[activeVideo.id] || 0)}</span>
       </div>
@@ -399,7 +399,7 @@ export default function ShortsFeedPage() {
           aria-label="Open comments"
           className={circle}
         >
-          <MessageCircle size={21} strokeWidth={1.8} />
+          <MessageCircle size={23} strokeWidth={1.8} />
         </motion.button>
         <span className={actionLabel}>{compactNum(Number(commentCounts[activeVideo.id] ?? (commentCounts as any)[String(activeVideo.id)] ?? 0) || 0)}</span>
       </div>
@@ -411,7 +411,7 @@ export default function ShortsFeedPage() {
           aria-label="Tip creator"
           className={circle}
         >
-          <svg width={21} height={21} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white">
+          <svg width={23} height={23} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white">
             <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" />
             <circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
             <path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
@@ -423,14 +423,16 @@ export default function ShortsFeedPage() {
 
       <div className={actionWrap}>
         <motion.button whileTap={{ scale: 0.9 }} onClick={shareActive} aria-label="Share" className={circle}>
-          <Send size={20} strokeWidth={1.8} />
+          <Send size={22} strokeWidth={1.8} />
         </motion.button>
+        <span className={actionLabel} />
       </div>
 
       <div className={actionWrap}>
         <motion.button whileTap={{ scale: 0.9 }} onClick={() => setImmersive(true)} aria-label="Full screen" className={circle}>
-          <Maximize2 size={20} strokeWidth={1.8} />
+          <Maximize2 size={22} strokeWidth={1.8} />
         </motion.button>
+        <span className={actionLabel} />
       </div>
     </>
   ) : null;
@@ -480,12 +482,11 @@ export default function ShortsFeedPage() {
 
       {/* Mobile top bar: search + notifications */}
       {!immersive && (
-        <div className="lg:hidden fixed inset-x-0 top-0 z-[200] flex items-center gap-2 px-3 pt-[calc(env(safe-area-inset-top)+10px)]">
-          <Link href="/search" className="flex h-9 max-w-[240px] flex-1 items-center gap-2 rounded-full border border-white/10 bg-white/[0.08] px-3.5 text-white/65">
-            <Search size={15} />
-            <span className="text-[12px] font-medium">Search Trooflix</span>
+        <div className="lg:hidden fixed inset-x-0 top-0 z-[200] flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+12px)]">
+          <Link href="/search" aria-label="Search Trooflix" className="flex h-9 w-9 items-center justify-center text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition hover:text-white">
+            <Search size={21} />
           </Link>
-          <div className="ml-auto flex h-9 w-9 items-center justify-center">
+          <div className="flex h-9 w-9 items-center justify-center">
             <NotificationBell />
           </div>
         </div>
@@ -493,7 +494,7 @@ export default function ShortsFeedPage() {
 
       {/* Mobile overlay: creator card + circular actions */}
       {activeVideo && !immersive && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[261] px-5 pb-[calc(env(safe-area-inset-bottom)+18px)]">
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-[261] px-5 pb-[calc(env(safe-area-inset-bottom)+10px)]">
           <div className="flex items-center gap-3 px-1">
             <Link href={activeCreator?.slug ? `/profile/${activeCreator.slug}` : "#"} className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
               {activeCreator?.photoUrl ? (
@@ -514,7 +515,7 @@ export default function ShortsFeedPage() {
               <p className="line-clamp-2 text-[12.5px] leading-snug text-white/70 drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">{activeVideo.description || activeVideo.title}</p>
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-center gap-4">{mobileBottomActions}</div>
+          <div className="mt-4 flex items-start justify-center gap-4">{mobileBottomActions}</div>
         </div>
       )}
 
