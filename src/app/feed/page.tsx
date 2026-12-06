@@ -1441,7 +1441,33 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       </button>
       )}
 
-      {!immersive && bottomSlot}
+      {!immersive && !controlsVisible && bottomSlot}
+
+      {/* iOS-style scrubber shown with the playback controls */}
+      {controlsVisible && !isBuffering && !hasError && (
+        <div className="absolute inset-x-0 bottom-0 z-40 px-6 pb-[max(env(safe-area-inset-bottom),14px)]">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold tabular-nums text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+            <span>{fmtTime(curTime)}</span>
+            <span>-{fmtTime(Math.max(0, dur - curTime))}</span>
+          </div>
+          <div
+            ref={progressBarRef}
+            className="relative flex h-6 items-center cursor-pointer touch-none"
+            onPointerDown={handleDragStart}
+            onPointerMove={handleDragMove}
+            onPointerUp={handleDragEnd}
+            onPointerCancel={handleDragEnd}
+          >
+            <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-white/30">
+              <div className="absolute inset-y-0 left-0 rounded-full bg-white" style={{ width: `${progress}%` }} />
+            </div>
+            <div
+              className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
+              style={{ left: `${progress}%` }}
+            />
+          </div>
+        </div>
+      )}
 
     </div>
   );
