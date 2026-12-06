@@ -62,9 +62,6 @@ export default function CollaboratePage() {
         setProfile(d.profile || null);
         setDeck(Array.isArray(d.deck) ? d.deck : []);
         setMatchCount(Number(d.matchCount) || 0);
-        try {
-          if (sessionStorage.getItem("trooflix:collabIntroSeen") === "1") setEntered(true);
-        } catch {}
       })
       .catch(() => setReady(true));
   }, []);
@@ -205,9 +202,6 @@ export default function CollaboratePage() {
   };
 
   const enter = () => {
-    try {
-      sessionStorage.setItem("trooflix:collabIntroSeen", "1");
-    } catch {}
     setEntered(true);
   };
 
