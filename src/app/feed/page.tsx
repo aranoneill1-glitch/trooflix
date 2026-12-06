@@ -3,10 +3,11 @@ import { getCachedUser, getCachedVideos, getCachedCreators } from "@/lib/cache";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw, X, Maximize2, Minimize2, Repeat2 } from "lucide-react";
+import { Volume2, VolumeX, Heart, Eye, MessageCircle, Play, Pause, ArrowLeft, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Send, RotateCcw, RotateCw, X, Maximize2, Minimize2, Repeat2, Search } from "lucide-react";
 import LikeButton, { externalLike } from "@/components/LikeButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import NotificationBell from "@/components/NotificationBell";
 import CommentSheet from "@/components/CommentSheet";
 import Comments from "@/components/Comments";
 import GifPicker from "@/components/GifPicker";
@@ -476,6 +477,19 @@ export default function ShortsFeedPage() {
           caption={activeVideo ? { name: activeCreator?.name || "Trooflix Creator", avatar: activeCreator?.photoUrl || null, text: activeVideo.description || activeVideo.title } : undefined}
         />
       </div>
+
+      {/* Mobile top bar: search + notifications */}
+      {!immersive && (
+        <div className="lg:hidden fixed inset-x-0 top-0 z-[200] flex items-center gap-2 px-3 pt-[calc(env(safe-area-inset-top)+10px)]">
+          <Link href="/search" className="flex h-9 max-w-[240px] flex-1 items-center gap-2 rounded-full border border-white/10 bg-white/[0.08] px-3.5 text-white/65">
+            <Search size={15} />
+            <span className="text-[12px] font-medium">Search Trooflix</span>
+          </Link>
+          <div className="ml-auto flex h-9 w-9 items-center justify-center">
+            <NotificationBell />
+          </div>
+        </div>
+      )}
 
       {/* Mobile overlay: creator card + circular actions */}
       {activeVideo && !immersive && (
@@ -1273,9 +1287,6 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
 
   return (
     <div data-reels-ui="v2-progress-pill" className="relative w-full h-[100dvh] snap-start snap-always bg-black flex items-center justify-center overflow-hidden">
-      <div className={`absolute top-0 left-0 right-0 z-[200] pt-[calc(env(safe-area-inset-top)+24px)] pb-4 px-4 flex items-center justify-end pointer-events-none transition-opacity duration-150 ${immersive ? "opacity-0" : "opacity-100"}`}>
-        <div className="pointer-events-auto"><button onClick={handleClose} aria-label="Close" className="w-10 h-10 flex items-center justify-center rounded-full bg-black/40 text-white"><X size={24} strokeWidth={2.2} /></button></div>
-      </div>
       <video
         ref={videoRef}
         data-short-player
