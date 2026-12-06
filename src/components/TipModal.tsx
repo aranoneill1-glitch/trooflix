@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Gift, Sparkles, Loader2 } from "lucide-react";
-import { getCachedUser } from "@/lib/cache";
+import { getCachedCreators, getCachedUser } from "@/lib/cache";
 
 export const GoldCoin = ({ size = 28 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
@@ -44,6 +44,7 @@ export default function TipModal() {
   const [customAmount, setCustomAmount] = useState("");
   const [sentAmount, setSentAmount] = useState<number>(0);
   const [coinBalance, setCoinBalance] = useState<number | null>(null);
+  const [creatorLabel, setCreatorLabel] = useState<string>("the creator");
 
   useEffect(() => {
     const handleOpen = (e: any) => {
@@ -57,6 +58,24 @@ export default function TipModal() {
       setErrorMsg("");
       setCustomAmount("");
       setSentAmount(0);
+      setCreatorLabel("the creator");
+      // Resolve the creator's name for the personalised copy.
+      getCachedCreators()
+        .then((list) => {
+          const match = Array.isArray(list)
+            ? list.find((c: any) => String(c.id) === String(cid) || String(c.user_id) === String(cid) || String(c.ownerUserId) === String(cid))
+            : null;
+          if (match?.name) { setCreatorLabel(match.name); return; }
+          fetch(`/api/profile?user_id=${encodeURIComponent(cid)}`)
+            .then((r) => r.json())
+            .then((d) => {
+              const p = d?.profile;
+              const label = p?.display_name || (p?.username ? `@${p.username}` : "");
+              if (label) setCreatorLabel(label);
+            })
+            .catch(() => {});
+        })
+        .catch(() => {});
       getCachedUser().then((user) => {
         if (!user) { setCoinBalance(null); return; }
         fetch(`/api/wallet?userId=${user.id}`)
@@ -188,12 +207,13 @@ export default function TipModal() {
                   <button onClick={() => status !== "loading" && setIsOpen(false)} className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition"><X size={18} /></button>
                 </div>
 
-                <p className="text-sm text-white/50 mb-6">100% of your tip goes to the creator</p>
-                <div className="grid grid-cols-2 gap-3 mb-4">
+                <p className="text-sm text-white/50 mb-6">
+                  100% of your tip goes to <span className="font-semibold text-white/85">{creatorLabel}</span>
+                </p>
+                <div className="grid grid-cols-4 gap-2 mb-4">
                   {[0.5, 1, 2.5, 5].map(amt => (
-                    <button key={amt} disabled={status === "loading"} onClick={() => sendTip(amt)} className="flex flex-col items-center justify-center p-4 rounded-xl border border-white/10 hover:border-[#E53945] hover:bg-[#E53945]/10 transition group disabled:opacity-50">
-                      <span className="text-2xl font-black text-white group-hover:text-[#E53945]">${amt.toFixed(2)}</span>
-                      <span className="text-xs text-white/50 group-hover:text-[#E53945]/70">Tip</span>
+                    <button key={amt} disabled={status === "loading"} onClick={() => sendTip(amt)} className="flex items-center justify-center py-2.5 rounded-full border border-white/10 hover:border-[#E53945] hover:bg-[#E53945]/10 transition group disabled:opacity-50">
+                      <span className="text-[13px] font-black text-white group-hover:text-[#E53945]">${amt.toFixed(2)}</span>
                     </button>
                   ))}
                 </div>
