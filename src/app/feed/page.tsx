@@ -304,49 +304,61 @@ export default function ShortsFeedPage() {
   const activeCreator = activeVideo ? creators.find(c => String(c.id) === String(activeVideo.creatorId)) : null;
 
   // Mobile bottom actions - rendered inside the black bottom tab of the shorts player.
+  // Styled to match the home feed action row (plain icons, left aligned).
   const mobileBottomActions = activeVideo && !immersive ? (
     <>
-      <div className="flex items-center justify-center min-w-0 flex-1 text-white">
-        <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={26} showCount={true} stacked={false} />
-      </div>
+      <LikeButton key={activeVideo.id} videoId={activeVideo.id} size={23} showCount={true} stacked={false} />
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.9 }}
+        whileHover={{ scale: 1.05 }}
         onClick={() => setCommentSheetVideoId(activeVideo.id)}
         aria-label="Open comments"
-        className="flex items-center justify-center gap-1.5 min-w-0 flex-1 text-white hover:text-white/90 transition"
+        className="flex items-center gap-1.5 text-white active:opacity-60"
       >
-        <MessageCircle size={26} strokeWidth={2.2} className="text-white/90" />
-        <span className="text-[12px] font-extrabold tracking-tight">{(commentCounts[activeVideo.id] ?? (commentCounts as any)[String(activeVideo.id)] ?? 0) || 0}</span>
-      </button>
+        <MessageCircle size={23} strokeWidth={1.7} />
+        {(() => {
+          const count = (commentCounts[activeVideo.id] ?? (commentCounts as any)[String(activeVideo.id)] ?? 0) || 0;
+          return count > 0 ? <span className="text-sm font-semibold tabular-nums">{Number(count).toLocaleString()}</span> : null;
+        })()}
+      </motion.button>
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.9 }}
+        whileHover={{ scale: 1.05 }}
         onClick={() => window.dispatchEvent(new CustomEvent("open-tip-modal", { detail: { creatorId: activeVideo.creatorId, videoId: activeVideo.id } }))}
         aria-label="Tip creator"
-        className="flex items-center justify-center gap-1.5 min-w-0 flex-1 text-white hover:text-white/90 transition"
+        className="flex items-center gap-1.5 text-white active:opacity-60"
       >
-        <svg width={26} height={26} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white/90">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="12" cy="12" r="6.6" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
-          <path d="M10.2 5.8L9.4 3.9M13.8 5.8L14.6 3.9M10.2 18.2L9.4 20.1M13.8 18.2L14.6 20.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.9" />
-          <text x="12" y="15" textAnchor="middle" fontSize="7.2" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text>
+        <svg width={23} height={23} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-white">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" />
+          <circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="1.2" opacity="0.75" />
+          <path d="M10.1 5.4L9.2 3.3M13.9 5.4L14.8 3.3M10.1 18.6L9.2 20.7M13.9 18.6L14.8 20.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.9" />
+          <text x="12" y="15.2" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="currentColor" fontFamily="system-ui, -apple-system, sans-serif">TC</text>
         </svg>
-        {Number(tipCounts[String(activeVideo.id)] || 0) > 0 && <span className="text-[12px] font-extrabold tracking-tight">{Number(tipCounts[String(activeVideo.id)] || 0).toLocaleString()}</span>}
-      </button>
+        {Number(tipCounts[String(activeVideo.id)] || 0) > 0 && (
+          <span className="text-sm font-semibold tabular-nums">{Number(tipCounts[String(activeVideo.id)] || 0).toLocaleString()}</span>
+        )}
+      </motion.button>
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.9 }}
+        whileHover={{ scale: 1.05 }}
         aria-label="Send"
-        className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
+        className="text-white active:opacity-60"
       >
-        <Send size={26} strokeWidth={2.2} className="text-white/90" />
-      </button>
+        <Send size={23} strokeWidth={1.7} />
+      </motion.button>
 
-      <button
-        onClick={(e) => { e.stopPropagation(); setImmersive((v) => !v); }}
+      <motion.button
+        whileTap={{ scale: 0.9 }}
+        whileHover={{ scale: 1.05 }}
+        onClick={() => setImmersive((v) => !v)}
         aria-label={immersive ? "Exit full screen" : "Full screen"}
-        className="flex items-center justify-center min-w-0 flex-1 text-white hover:text-white/90 transition"
+        className="text-white active:opacity-60"
       >
-        {immersive ? <Minimize2 size={26} strokeWidth={2.2} className="text-white/90" /> : <Maximize2 size={26} strokeWidth={2.2} className="text-white/90" />}
-      </button>
+        {immersive ? <Minimize2 size={23} strokeWidth={1.7} /> : <Maximize2 size={23} strokeWidth={1.7} />}
+      </motion.button>
     </>
   ) : null;
 
@@ -1333,7 +1345,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
         </div>
 
         {bottomActions && (
-          <div className="pointer-events-auto mx-auto flex w-full max-w-[420px] items-center justify-around px-2 pt-1">
+          <div className="pointer-events-auto flex w-full items-center gap-5 px-3 pt-1">
             {bottomActions}
           </div>
         )}
