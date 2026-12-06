@@ -194,7 +194,7 @@ export default function CollaboratePage() {
 
       {/* Floating glass header */}
       <header className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-40 lg:inset-x-auto lg:top-6 lg:left-1/2 lg:w-[min(94%,1150px)] lg:-translate-x-1/2">
-        <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-black/30 p-1.5 backdrop-blur-2xl backdrop-saturate-150">
+        <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-black/45 p-1.5 backdrop-blur-md backdrop-saturate-125">
           <button
             onClick={() => router.push("/creator-dashboard")}
             aria-label="Back"
