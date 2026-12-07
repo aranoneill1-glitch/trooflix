@@ -516,6 +516,19 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 </Link>
               </section>
             )}
+            {index === 7 && (
+              <section className="mx-3 my-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-6">
+                <h2 className="text-[26px] font-black leading-[1.0] tracking-[-0.04em] text-white">
+                  Support your creator by buying their <span className="text-[#E53945]">merchandise</span>.
+                </h2>
+                <Link
+                  href="/merchandise"
+                  className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-4 py-2 text-[11.5px] font-bold text-white transition hover:bg-white/[0.15]"
+                >
+                  Browse marketplace <ArrowRight size={12} />
+                </Link>
+              </section>
+            )}
             </React.Fragment>
           );
         })}
