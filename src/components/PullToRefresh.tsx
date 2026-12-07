@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, Loader2 } from "lucide-react";
+import { Loader2, RotateCw } from "lucide-react";
 
 const THRESHOLD = 72;
 const MAX = 110;
@@ -98,15 +98,19 @@ export default function PullToRefresh({
       <div
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 z-[300] flex justify-center lg:hidden"
-        style={{ transform: `translateY(${pull}px)`, transition: settling || refreshing ? "transform 0.25s ease" : "none" }}
+        style={{
+          transform: `translateY(${pull}px)`,
+          opacity: pull > 0 ? 1 : 0,
+          transition: settling || refreshing ? "transform 0.25s ease, opacity 0.25s ease" : "none",
+        }}
       >
         <div className="mt-[calc(env(safe-area-inset-top)+64px)] flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/70 text-white shadow-lg">
           {refreshing ? (
             <Loader2 size={16} className="animate-spin" />
           ) : (
-            <ArrowDown
-              size={16}
-              style={{ transform: `rotate(${armLength >= 1 ? 180 : 0}deg)`, transition: "transform 0.2s ease" }}
+            <RotateCw
+              size={15}
+              style={{ transform: `rotate(${armLength * 240}deg)`, transition: "transform 0.15s linear" }}
             />
           )}
         </div>
