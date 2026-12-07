@@ -362,11 +362,6 @@ export default function CollaboratePage() {
                     )}
                   </div>
                 </motion.div>
-                {deck.length > 0 && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }} className="mt-7 text-[10px] font-bold uppercase tracking-[0.24em] text-white/25">
-                    {deck.length} creator{deck.length === 1 ? "" : "s"} to discover
-                  </motion.p>
-                )}
               </div>
             </div>
           </motion.div>
