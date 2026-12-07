@@ -225,14 +225,16 @@ export default function TopBar({ onMenu }: Props) {
                   <Menu size={22} />
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0 lg:hidden"
-                aria-label="Add content"
-              >
-                <Plus size={24} />
-              </button>
+              {isSignedIn && (
+                <button
+                  type="button"
+                  onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0 lg:hidden"
+                  aria-label="Add content"
+                >
+                  <Plus size={24} />
+                </button>
+              )}
               {!isSearchPage && (
                 <form
                   onSubmit={(e) => {
@@ -266,7 +268,13 @@ export default function TopBar({ onMenu }: Props) {
                 <ShoppingBag size={18} />
               </Link>
 
-              {isSignedIn && <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>}
+              {isSignedIn ? (
+                <div className="w-9 h-9 flex items-center justify-center"><NotificationBell /></div>
+              ) : (
+                <Link href="/login" className="rounded-full bg-white px-3.5 py-1.5 text-[12px] font-bold text-black transition hover:bg-white/90">
+                  Sign in
+                </Link>
+              )}
             </div>
           </>
         )}
