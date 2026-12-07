@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { getCachedUser } from "@/lib/cache";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { Eyebrow } from "@/components/collaborate/CollabUI";
-import CollabHubNav from "@/components/collaborate/CollabHubNav";
 
 type Connection = {
   matchId: string;
@@ -103,9 +102,6 @@ export default function CollaborateConnectionsPage() {
           <Link href="/collaborate/profile" aria-label="My Collaborate profile" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-white/70 transition hover:bg-white/10 hover:text-white">
             <Settings2 size={17} />
           </Link>
-        </div>
-        <div className="mx-auto w-full max-w-3xl px-4 pb-3">
-          <CollabHubNav />
         </div>
       </header>
 
