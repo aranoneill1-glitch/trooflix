@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Lock, LogOut } from "lucide-react";
+import { Plus, ShoppingBag } from "lucide-react";
 
 export function CollaborateIcon({ size = 24, className, style }: { size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }) {
   return (
@@ -81,17 +81,15 @@ export default function StudioWidgets({
   onLogout?: () => void;
 }) {
   const allItems = [
-    { id: "collaborate" as const, label: "Collaborate", icon: CollaborateIcon, href: "/collaborate", tagline: "Meet creators. Share ideas. Make something great together." },
-    { id: "dashboard" as const, label: "Dashboard", icon: DashboardHeartIcon, href: "/creator-dashboard?studioTab=dashboard" },
+    { id: "add" as const, label: "Add content", icon: Plus, href: "/creator-dashboard/upload" },
+    { id: "collaborate" as const, label: "Collaborate", icon: CollaborateIcon, href: "/collaborate" },
+    { id: "market" as const, label: "Marketplace", icon: ShoppingBag, href: "/merchandise" },
     { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet" },
-    replaceChatWithLogout
-      ? { id: "logout" as const, label: "Sign out", icon: LogOut, href: null }
-      : { id: "chat" as const, label: "TrooChat", icon: TrooChatIcon, href: "/messages" },
   ];
 
-  // Creator profile page: only Dashboard + TrooBank. Dashboard page: keep all four widgets.
+  // Creator profile page: a compact two-up row. Everywhere else: all four.
   const items = active === "profile"
-    ? allItems.filter((item) => item.id === "dashboard" || item.id === "bank")
+    ? allItems.filter((item) => item.id === "collaborate" || item.id === "bank")
     : allItems;
 
   const cols = items.length === 2 ? "grid-cols-2" : items.length === 3 ? "grid-cols-3" : "grid-cols-4";
@@ -102,7 +100,6 @@ export default function StudioWidgets({
         {items.map((item) => {
           const Icon = item.icon;
           const selected = active === item.id;
-          const locked = item.id === "dashboard" && dashboardLocked;
           const inner = (
             <>
               <div
@@ -121,11 +118,6 @@ export default function StudioWidgets({
                   <Icon size={compact ? 26 : 30} strokeWidth={1.9} />
                 </div>
                 {selected && <div className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-[3px] rounded-full bg-[#E53945]" />}
-                {locked && (
-                  <span className="absolute -right-1 -top-1 z-20 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-black/55 border border-white/20 backdrop-blur-sm">
-                    <Lock size={9} className="text-white/85" />
-                  </span>
-                )}
               </div>
               <span className={`mt-2.5 block text-center text-[11px] sm:text-[12px] font-medium tracking-tight ${selected ? "text-white" : "text-white/70"}`}>
                 {item.label}
@@ -137,22 +129,6 @@ export default function StudioWidgets({
               )}
             </>
           );
-
-          if (item.id === "logout") {
-            return (
-              <button key={item.id} type="button" onClick={() => onLogout?.()} className="group flex flex-col items-center text-red-400 hover:text-red-300 transition">
-                {inner}
-              </button>
-            );
-          }
-
-          if (item.id === "dashboard" && onViewChange) {
-            return (
-              <button key={item.id} type="button" onClick={() => onViewChange("dashboard")} className="group flex flex-col items-center">
-                {inner}
-              </button>
-            );
-          }
 
           return (
             <Link key={item.id} href={item.href || "/creator-dashboard"} className="group flex flex-col items-center">
