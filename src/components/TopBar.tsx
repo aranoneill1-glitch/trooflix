@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Mic, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell, RotateCw } from "lucide-react";
+import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell, RotateCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationBell from "@/components/NotificationBell";
 
@@ -238,11 +238,11 @@ export default function TopBar({ onMenu }: Props) {
               )}
               <button
                 type="button"
-                onClick={() => router.push("/search")}
+                onClick={() => document.dispatchEvent(new Event("open-create-menu"))}
                 className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition shrink-0 lg:hidden"
-                aria-label="Search"
+                aria-label="Add content"
               >
-                <Search size={22} />
+                <Plus size={24} />
               </button>
               {!isSearchPage && (
                 <form

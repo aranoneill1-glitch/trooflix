@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useSpring } from "framer-motion";
-import { Home, User, MessageCircle } from "lucide-react";
-import { CollabMark } from "@/components/collaborate/CollabUI";
+import { Home, Search, User, MessageCircle } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
 import { DashboardHeartIcon } from "@/components/StudioWidgets";
 import { createClient } from "@/utils/supabase/client";
@@ -123,7 +122,7 @@ export default function MobileBottomNav() {
   // measure + drive spring + prefetch
   const currentIndex =
     pathname === "/" ? 0
-      : isActive("/collaborate") ? 1
+      : isActive("/search") ? 1
         : isActive("/dashboard") ? 2
           : isActive("/messages") ? 3
             : profileActive ? 4
@@ -152,7 +151,7 @@ export default function MobileBottomNav() {
   // instant switches: prefetch all tabs once
   useEffect(() => {
     const profile = profileHref || "/creator-dashboard?studioTab=profile";
-    ["/", "/collaborate", "/dashboard", "/messages", profile].forEach((href) => { try { router.prefetch(href); } catch {} });
+    ["/", "/search", "/dashboard", "/messages", profile].forEach((href) => { try { router.prefetch(href); } catch {} });
   }, [profileHref, router]);
 
   if (isTVApp || isPlayerOpen) return null;
@@ -168,10 +167,8 @@ export default function MobileBottomNav() {
           <Home size={26} className={isActive("/") ? "text-white" : "text-white/45"} />
         </Link>
 
-        <Link href="/collaborate" data-tab-index={1} className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Collaborate">
-          <span className={isActive("/collaborate") ? "text-white" : "text-white/45"}>
-            <CollabMark size={24} />
-          </span>
+        <Link href="/search" data-tab-index={1} className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Search">
+          <Search size={26} strokeWidth={1.7} className={isActive("/search") ? "text-white" : "text-white/45"} />
         </Link>
 
         <Link
