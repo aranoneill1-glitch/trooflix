@@ -30,7 +30,7 @@ import { useRouter } from "next/navigation";
 const HeroScene3D = dynamic(() => import("@/components/HeroScene3D"), { ssr: false });
 import {  Play, Info, ChevronLeft, ChevronRight, X,
   Search, Bell, HomeIcon, Menu,
-  Compass, LogOut, LogIn, Users, ShoppingBag, Sparkles, BookOpen, Flame, List,
+  Compass, LogOut, LogIn, Users, ShoppingBag, Sparkles, Flame, List,
   CheckCircle2, Pause, VolumeX, Volume2, MoreVertical, Plus, Maximize,
   ThumbsUp, MessageCircle, Share2, Bookmark , DollarSign, ShieldOff, Radio, MessageSquare, Download , Wallet , ArrowRight , Tv , Landmark, Phone, Monitor, Smartphone, Palette, Film, Eye } from "lucide-react";
 import AuthPlaybackGate from "@/components/AuthPlaybackGate";
@@ -102,7 +102,6 @@ export default function Home() {
   const router = useRouter();
   const [videos, setVideos] = useState<Video[]>(() => (typeof window !== "undefined" ? getSyncCachedVideos() || [] : []));
   const [merchandise, setMerchandise] = useState<any[]>(() => (typeof window !== "undefined" ? getSyncCachedProducts() || [] : []));
-  const [books, setBooks] = useState<Video[]>([]);
   const [likeCounts, setLikeCounts] = useState<Record<number, number>>({});
   const [creators, setCreators] = useState<any[]>(() => (typeof window !== "undefined" ? getSyncCachedCreators() || [] : []));
   const { search } = useSearch();
@@ -204,18 +203,6 @@ export default function Home() {
       .then((_products) => {
         if (Array.isArray(_products)) setMerchandise(_products);
       }).catch(() => {});
-
-    fetch("/api/books", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setBooks(data.map((b: any) => ({
-            id: b.id, title: b.title, description: b.description || "", category: "Books", type: "Book",
-            featured: false, posterUrl: b.cover_url || "", backdropUrl: b.cover_url || "",
-            year: new Date().getFullYear(), rating: "NR", match: 100, duration: "",
-          })));
-        }
-      }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -311,7 +298,6 @@ export default function Home() {
 
   const handleCardSelect = (item: Video) => {
     if (item.type === "Merchandise") router.push("/merchandise");
-    else if (item.type === "Book") router.push("/books");
     else if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) {
       // Desktop gets the theater overlay; mobile keeps the reel player.
       window.dispatchEvent(new CustomEvent("open-desktop-video", { detail: { video: item } }));
@@ -396,7 +382,6 @@ export default function Home() {
                 </div>
                 <div className="h-px bg-white/5 mx-2" />
                 <div className="space-y-1">
-                  <Link href="/books" onClick={() => setDrawerOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 transition text-white/70 hover:text-white font-medium"><BookOpen size={20} className="text-white/50" /> Book Store</Link>
                   <Link href="/merchandise" onClick={() => setDrawerOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 transition text-white/70 hover:text-white font-medium"><ShoppingBag size={20} className="text-white/50" /> Creator Merchandise</Link>
                 </div>
               </div>

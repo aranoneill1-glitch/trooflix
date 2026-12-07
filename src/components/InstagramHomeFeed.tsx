@@ -376,12 +376,11 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
 
       {/* Quick destinations */}
-      <div className="grid grid-cols-4 gap-2 px-4 pb-5 pt-2">
+      <div className="grid grid-cols-3 gap-2 px-4 pb-5 pt-2">
         {[
           { label: "Reels", href: "/feed", icon: <Clapperboard size={22} strokeWidth={1.7} /> },
           { label: "Collaborate", href: "/collaborate", icon: <CollabMark size={22} /> },
           { label: "Market", href: "/merchandise", icon: <ShoppingBag size={22} strokeWidth={1.7} /> },
-          { label: "Opportunities", href: "/opportunities", icon: <Briefcase size={22} strokeWidth={1.7} /> },
         ].map((c) => (
           <Link key={c.href} href={c.href} className="group flex flex-col items-center gap-1.5">
             <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/80 transition group-hover:border-white/25 group-hover:bg-white/[0.12] group-hover:text-white active:scale-95">

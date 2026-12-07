@@ -148,8 +148,8 @@ const SECTIONS: GuideSection[] = [
         icon: BookOpen,
         title: "Podcasts, books & more",
         what: "Trooflix isn’t just short videos — you can also discover podcasts, long-form videos, books, and creator products.",
-        how: "Browse categories, search for podcasts/books, or visit creator profiles and the marketplace to explore different content formats.",
-        href: "/books",
+        how: "Browse categories, search for podcasts or merchandise, or visit creator profiles and the marketplace to explore different content formats.",
+        href: "/merchandise",
         cta: "Browse books",
       },
       {

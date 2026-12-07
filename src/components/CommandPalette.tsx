@@ -12,7 +12,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Bell,
-  BookOpen,
   Clapperboard,
   Compass,
   Home,
@@ -41,7 +40,6 @@ const PAGES = [
   { label: "Shorts & Feed", href: "/feed", icon: Play },
   { label: "Creators", href: "/creators", icon: Mic2 },
   { label: "Marketplace", href: "/merchandise", icon: ShoppingBag },
-  { label: "Books", href: "/books", icon: BookOpen },
   { label: "My List", href: "/my-list", icon: Star },
   { label: "Dashboard", href: "/dashboard", icon: Compass },
   { label: "Messages", href: "/messages", icon: MessageCircle },

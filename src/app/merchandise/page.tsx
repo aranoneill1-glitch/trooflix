@@ -8,13 +8,15 @@ import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import { ArrowLeft, ShoppingBag, Search, X, Plus, ArrowRight, Heart } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import OpportunityCard from "@/components/opportunities/OpportunityCard";
 
 export default function MerchandisePage() {
   const router = useRouter();
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<"Merchandise" | "Books">("Merchandise");
+  const [activeTab, setActiveTab] = useState<"All" | "Merchandise" | "Opportunities">("All");
+  const [opportunities, setOpportunities] = useState<any[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [basket, setBasket] = useState<any[]>([]);
@@ -33,6 +35,11 @@ export default function MerchandisePage() {
       .then((d) => setProducts(d.products || []))
       .catch(() => {})
       .finally(() => setLoading(false));
+
+    fetch("/api/opportunities")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setOpportunities(Array.isArray(d?.opportunities) ? d.opportunities : []))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -129,22 +136,25 @@ export default function MerchandisePage() {
   };
 
   const filteredProducts = useMemo(() => {
-    let result = products;
+    let result = products.filter((p) => p.type?.toLowerCase() !== "book");
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       result = result.filter(p => p.name?.toLowerCase().includes(q) || p.creatorName?.toLowerCase().includes(q));
-    }
-    
-    if (activeTab === "Merchandise") {
-      result = result.filter(p => p.type?.toLowerCase() !== 'book');
-    } else if (activeTab === "Books") {
-      result = result.filter(p => p.type?.toLowerCase() === 'book');
     }
     if (showWishlist) {
       result = result.filter(p => wishlistedIds.includes(p.id));
     }
     return result;
-  }, [products, searchQuery, activeTab, showWishlist, wishlistedIds]);
+  }, [products, searchQuery, showWishlist, wishlistedIds]);
+
+  const filteredOpportunities = useMemo(() => {
+    let result = opportunities.filter(o => o.status === "open" || o.myApplication || o.owner_id === user?.id);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(o => o.title?.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q));
+    }
+    return result;
+  }, [opportunities, searchQuery, user?.id]);
 
   return (
     <main className="min-h-screen bg-[#09090B] text-white pb-24 lg:pb-20 font-sans selection:bg-[#E53945]/30">
@@ -183,7 +193,7 @@ export default function MerchandisePage() {
         </div>
 
         <div className="flex items-center gap-2 mb-4">
-          {(["Merchandise", "Books"] as const).map(tab => (
+          {(["All", "Merchandise", "Opportunities"] as const).map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)} className={"px-4 py-2 rounded-full font-bold text-sm transition " + (activeTab === tab ? "bg-white text-black" : "bg-white/[0.04] border border-white/10 text-white/70 hover:text-white hover:bg-white/10")}>{tab}</button>
           ))}
         </div>
@@ -199,7 +209,7 @@ export default function MerchandisePage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 group-focus-within:text-[#E53945] transition-colors z-10" size={18} />
             <input
               type="text"
-              placeholder={`Search ${activeTab.toLowerCase()}...`}
+              placeholder={`Search ${activeTab === "All" ? "the marketplace" : activeTab.toLowerCase()}...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="relative z-10 w-full bg-[#0f0f12] border border-white/10 rounded-full py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#E53945] transition-all shadow-xl"
@@ -208,48 +218,88 @@ export default function MerchandisePage() {
           
           {/* Item count */}
           <div className="text-xs font-bold text-white/40 uppercase tracking-widest hidden md:block">
-            {filteredProducts.length} Items
+            {activeTab === "Opportunities" ? filteredOpportunities.length : filteredProducts.length} Items
           </div>
         </div>
 
       </div>
 
-      {/* PRODUCT GRID */}
+      {/* MARKETPLACE CONTENT */}
       {loading ? (
         <div className="flex justify-center py-20">
           <div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" />
         </div>
-      ) : filteredProducts.length === 0 ? (
-        <div className="text-center py-24 px-4">
-          <ShoppingBag className="mx-auto text-white/20 mb-4" size={48} />
-          <h3 className="text-xl font-bold text-white mb-2">No items found</h3>
-          <p className="text-white/50 text-sm">
-            {searchQuery ? `We couldn't find anything matching "${searchQuery}".` : `No ${activeTab.toLowerCase()} listed yet.`}
-          </p>
-        </div>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-[2px] lg:gap-3">
-          {filteredProducts.map((p) => (
-            <div
-              key={p.id}
-              onClick={() => { setSelectedProduct(p); setSelectedImageIdx(0); }}
-              className="relative aspect-square bg-[#141418] cursor-pointer overflow-hidden"
-            >
-              <img
-                src={p.image_url}
-                alt={p.name}
-                className="w-full h-full object-cover"
-              />
-              <button
-                className={`absolute top-2 right-2 p-1.5 rounded-full shadow-md transition ${wishlistedIds.includes(p.id) ? "bg-[#E53945] text-white" : "bg-black/45 text-white"}`}
-                onClick={(e) => toggleWishlist(e, p.id)}
-                aria-label={wishlistedIds.includes(p.id) ? "Remove from wishlist" : "Add to wishlist"}
-              >
-                <Heart size={12} fill={wishlistedIds.includes(p.id) ? "currentColor" : "none"} />
-              </button>
+        <>
+          {(activeTab === "All" || activeTab === "Opportunities") && (
+            <div className="max-w-7xl mx-auto px-4 md:px-8 mb-10">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-black text-white">Opportunities</h2>
+                {activeTab === "All" && (
+                  <button onClick={() => setActiveTab("Opportunities")} className="text-xs font-bold text-white/40 transition hover:text-white">View all →</button>
+                )}
+              </div>
+              {filteredOpportunities.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-5 py-10 text-center text-sm text-white/35">
+                  No opportunities yet.
+                </div>
+              ) : (
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {(activeTab === "All" ? filteredOpportunities.slice(0, 4) : filteredOpportunities).map((o) => (
+                    <OpportunityCard key={o.id} o={o} />
+                  ))}
+                </div>
+              )}
+              {activeTab === "Opportunities" && (
+                <Link href="/opportunities/new" className="mt-3 flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.05] py-3.5 text-[13px] font-bold text-white transition hover:bg-white/[0.1]">
+                  <Plus size={15} /> Post an opportunity
+                </Link>
+              )}
             </div>
-          ))}
-        </div>
+          )}
+
+          {(activeTab === "All" || activeTab === "Merchandise") && (
+            <>
+              {activeTab === "All" && (
+                <div className="max-w-7xl mx-auto px-4 md:px-8">
+                  <h2 className="mb-4 text-lg font-black text-white">Merchandise</h2>
+                </div>
+              )}
+              {filteredProducts.length === 0 ? (
+                <div className="text-center py-24 px-4">
+                  <ShoppingBag className="mx-auto text-white/20 mb-4" size={48} />
+                  <h3 className="text-xl font-bold text-white mb-2">No items found</h3>
+                  <p className="text-white/50 text-sm">
+                    {searchQuery ? `We couldn't find anything matching "${searchQuery}".` : `No merchandise listed yet.`}
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-[2px] lg:gap-3">
+                  {filteredProducts.map((p) => (
+                    <div
+                      key={p.id}
+                      onClick={() => { setSelectedProduct(p); setSelectedImageIdx(0); }}
+                      className="relative aspect-square bg-[#141418] cursor-pointer overflow-hidden"
+                    >
+                      <img
+                        src={p.image_url}
+                        alt={p.name}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        className={`absolute top-2 right-2 p-1.5 rounded-full shadow-md transition ${wishlistedIds.includes(p.id) ? "bg-[#E53945] text-white" : "bg-black/45 text-white"}`}
+                        onClick={(e) => toggleWishlist(e, p.id)}
+                        aria-label={wishlistedIds.includes(p.id) ? "Remove from wishlist" : "Add to wishlist"}
+                      >
+                        <Heart size={12} fill={wishlistedIds.includes(p.id) ? "currentColor" : "none"} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </>
       )}
 
       {/* PRODUCT MODAL */}

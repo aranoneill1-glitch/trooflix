@@ -14,7 +14,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Bell,
-  BookOpen,
   Compass,
   Home,
   Library,
@@ -73,7 +72,6 @@ const SECTIONS: NavSection[] = [
       { label: "Shorts & Feed", href: "/feed", icon: Play },
       { label: "Creators", href: "/creators", icon: Mic2 },
       { label: "Marketplace", href: "/merchandise", icon: ShoppingBag },
-      { label: "Books", href: "/books", icon: BookOpen },
       { label: "My List", href: "/my-list", icon: Star },
     ],
   },

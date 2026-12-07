@@ -803,7 +803,7 @@ export default function DesktopHome({
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-black/10" />
             <div className="absolute inset-y-0 left-10 flex max-w-md flex-col justify-center xl:left-14">
-              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/50">Merch · Books · Drops</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/50">Merch · Opportunities · Drops</p>
               <h3 className="mt-2 text-3xl font-black tracking-tight text-white">
                 Wear the story.
               </h3>
