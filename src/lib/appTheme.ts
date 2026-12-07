@@ -3,9 +3,10 @@ import themePacks from "../../public/theme-packs.json";
 
 export const DEFAULT_APP_THEME_COLOR = "#09090B";
 
-// 31st image in the Abstract theme pack — default background when a user hasn't set a theme.
-export const DEFAULT_BACKDROP_IMAGE = "https://images.unsplash.com/photo-1607499699372-7bb722dff7e2?q=80&w=1600&auto=format&fit=crop";
-export const DEFAULT_BACKDROP_ID = "abstract-Hlkuojv_P6I";
+// 29th image in the Abstract theme pack - the global backdrop for logged-out
+// users and anyone who hasn't set their own theme yet.
+export const DEFAULT_BACKDROP_IMAGE = "https://images.unsplash.com/photo-1572851899307-3c130a64e831?q=80&w=1600&auto=format&fit=crop";
+export const DEFAULT_BACKDROP_ID = "abstract-mDvtYjZR8QI";
 
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
@@ -270,6 +271,7 @@ export function applyAppTheme(color?: string | null) {
 export function clearAppTheme() {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  delete root.dataset.appTheme;
+  // Never fall back to plain black - the global backdrop takes over.
+  root.dataset.appTheme = "default";
   ["--app-bg","--app-surface","--app-surface-2","--app-border","--app-accent","--app-theme-color"].forEach((k) => root.style.removeProperty(k));
 }
