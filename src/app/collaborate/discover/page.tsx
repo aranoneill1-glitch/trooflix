@@ -328,10 +328,10 @@ export default function CollaboratePage() {
             className="absolute inset-0 z-30 overflow-hidden bg-[#050506]"
           >
             <motion.div initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.3, ease: "easeOut" }} className="absolute inset-0">
-              <img src="/colab.jpg" alt="" className="h-full w-full object-cover" />
+              <img src="/colab.jpg" alt="" className="h-full w-full object-cover brightness-125" />
             </motion.div>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#050506]/55 via-[#050506]/75 to-[#050506]" />
-            <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_15%,transparent,rgba(5,5,6,0.9))]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#050506]/10 via-[#050506]/25 to-[#050506]/95" />
+            <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_15%,transparent,rgba(5,5,6,0.45))]" />
 
             <div className="relative z-10 flex h-full flex-col justify-end px-6 pb-[calc(env(safe-area-inset-bottom)+30px)] pt-[calc(env(safe-area-inset-top)+96px)] lg:items-center lg:justify-center lg:text-center">
               <div className="max-w-xl">
