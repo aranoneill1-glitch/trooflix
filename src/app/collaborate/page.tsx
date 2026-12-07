@@ -595,6 +595,9 @@ export default function CollaboratePage() {
               <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20 lg:hidden" />
               <p className="mb-4 text-center text-sm font-bold text-white/70">{card.display_name}</p>
               <div className="space-y-2">
+                <button onClick={() => { setMenuOpen(false); router.push(`/messages/${card.user_id}`); }} className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-[14px] font-semibold text-white/80 transition hover:bg-white/[0.06]">
+                  <MessageCircle size={18} className="text-sky-400" /> Send message
+                </button>
                 <button onClick={() => { setMenuOpen(false); setReportOpen(true); }} className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-[14px] font-semibold text-white/80 transition hover:bg-white/[0.06]">
                   <Flag size={18} className="text-orange-400" /> Report this creator
                 </button>
