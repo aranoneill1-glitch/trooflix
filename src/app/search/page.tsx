@@ -285,23 +285,6 @@ function SearchContent() {
   const filteredProfiles = scoredProfiles;
   const hasDisplayMedia = (v: any) => Boolean(v?.posterUrl || v?.backdropUrl || v?.videoUrl);
 
-  // Newest landscape video (non-short) for the autoplay hero card.
-  const latestLandscape = useMemo(() => {
-    return allVideos
-      .filter(
-        (v: any) =>
-          v.videoUrl &&
-          !String(v.videoUrl).includes(".m3u8") &&
-          !isShortVideo(v) &&
-          normalize(v.type) !== "tweet"
-      )
-      .sort((a: any, b: any) => {
-        const at = a.createdAt ? new Date(a.createdAt).getTime() : Number(a.id) || 0;
-        const bt = b.createdAt ? new Date(b.createdAt).getTime() : Number(b.id) || 0;
-        return bt - at;
-      })[0] || null;
-  }, [allVideos]);
-
   const filteredVideos = useMemo(() => {
     const base =
       activeFilter === "all" ? scoredVideos :
@@ -449,29 +432,6 @@ function SearchContent() {
             </div>
           ) : (
             <div className="space-y-6 lg:space-y-8">
-              {/* Latest 16:9 video — autoplaying card, no controls */}
-              {latestLandscape && (
-                <section className="-mx-4 lg:mx-0">
-                  <Link
-                    href={`/feed?reel=${latestLandscape.id}&muted=1&playing=1`}
-                    aria-label={`Watch ${latestLandscape.title}`}
-                    className="relative block aspect-video w-full overflow-hidden bg-[#141418] lg:rounded-2xl lg:ring-1 lg:ring-white/10"
-                  >
-                    <video
-                      key={latestLandscape.id}
-                      src={latestLandscape.videoUrl}
-                      poster={latestLandscape.posterUrl || latestLandscape.backdropUrl}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
-                  </Link>
-                </section>
-              )}
-
               {recentSearches.length > 0 && (
                 <section>
                   <div className="flex items-center justify-between mb-3">
