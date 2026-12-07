@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { createClient } from "@/utils/supabase/client";
 import { clearUserCache } from "@/lib/cache";
+import { DEFAULT_BACKDROP_IMAGE } from "@/lib/appTheme";
 
 const TAGLINES = ["No ads.", "No filter.", "Just content."];
 const INTRO_KEY = "trooflix:login-intro-seen";
@@ -131,18 +132,13 @@ export default function LoginPage() {
       {/* ============ LEFT / TOP: BRAND + FEATURED ============ */}
       <div className="absolute inset-0 z-0 md:relative md:z-auto md:w-1/2 md:h-screen flex-shrink-0 overflow-hidden">
         {/* Backdrop */}
-        {featured?.posterUrl ? (
-          <>
-            <img
-              src={featured.posterUrl}
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black via-black/60 to-black/40 md:to-black" />
-          </>
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-red-950/40 via-black to-black" />
-        )}
+        {/* Backdrop - same global background as the home screen */}
+        <img
+          src={DEFAULT_BACKDROP_IMAGE}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black via-black/60 to-black/40 md:to-black" />
 
         {/* Logo top-left (desktop) or top-left (mobile) */}
         <div className="absolute top-0 left-0 right-0 p-6 pt-8 md:p-10 z-10">
