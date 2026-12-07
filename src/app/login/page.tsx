@@ -173,6 +173,17 @@ export default function LoginPage() {
       {/* ============ RIGHT: FORM ============ */}
       <div className="relative z-10 flex-1 md:w-1/2 flex items-center justify-center px-6 pt-24 md:px-12 md:py-0 pb-[calc(env(safe-area-inset-bottom)+24px)]">
         <div className="w-full max-w-sm">
+          <div className="mb-7 md:hidden">
+            <p className="mb-2 text-[10px] font-bold tracking-[0.3em] text-red-500">TRUTH WITHOUT CENSORSHIP</p>
+            <h1 className="text-[22px] font-black leading-[1.15]">
+              No ads.
+              <br />
+              No filter.
+              <br />
+              Just content.
+            </h1>
+          </div>
+
           <div className="mb-8">
             <h2 className="text-2xl md:text-3xl font-black">
               Sign In
