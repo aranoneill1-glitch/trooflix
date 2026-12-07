@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Flag, Headphones, Lightbulb, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShieldOff, Trash2, User, Volume2, VolumeX, X } from "lucide-react";
+import { Briefcase, Clapperboard, Flag, Headphones, Lightbulb, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShieldOff, ShoppingBag, Trash2, User, Volume2, VolumeX, X } from "lucide-react";
 import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@/components/QuickAccessTour";
 import LikeButton from "@/components/LikeButton";
 import FollowButton from "@/components/FollowButton";
@@ -12,6 +12,7 @@ import FeedbackSheet from "@/components/FeedbackSheet";
 import ReportModal from "@/components/ReportModal";
 import ViewCount from "@/components/ViewCount";
 import { getCachedUser } from "@/lib/cache";
+import { CollabMark } from "@/components/collaborate/CollabUI";
 
 type Props = {
   videos: any[];
@@ -373,6 +374,23 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   return (
     <div className="pb-24">
       <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
+
+      {/* Quick destinations */}
+      <div className="grid grid-cols-4 gap-2 px-4 pb-5 pt-2">
+        {[
+          { label: "Reels", href: "/feed", icon: <Clapperboard size={22} strokeWidth={1.7} /> },
+          { label: "Collaborate", href: "/collaborate", icon: <CollabMark size={22} /> },
+          { label: "Market", href: "/merchandise", icon: <ShoppingBag size={22} strokeWidth={1.7} /> },
+          { label: "Opportunities", href: "/opportunities", icon: <Briefcase size={22} strokeWidth={1.7} /> },
+        ].map((c) => (
+          <Link key={c.href} href={c.href} className="group flex flex-col items-center gap-1.5">
+            <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/80 transition group-hover:border-white/25 group-hover:bg-white/[0.12] group-hover:text-white active:scale-95">
+              {c.icon}
+            </span>
+            <span className="text-[9.5px] font-semibold tracking-tight text-white/55 transition group-hover:text-white">{c.label}</span>
+          </Link>
+        ))}
+      </div>
       {/* Posts */}
       <div className="space-y-5 py-3">
         {posts.map(({ video, creator, commentCount }, index) => {

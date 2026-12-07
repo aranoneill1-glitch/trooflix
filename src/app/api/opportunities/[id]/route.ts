@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerClient } from "@supabase/supabase-js";
 import { requireUser } from "@/lib/api-auth";
-import { profileSummary, readCollaborateState, writeCollaborateState } from "@/lib/collaborate";
+import { profileSummary, readOpportunitiesState, writeOpportunitiesState } from "@/lib/opportunities";
 
 const supabaseAdmin = createServerClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,7 +18,7 @@ async function profilesById(ids: string[]) {
   return new Map((data || []).map((p: any) => [String(p.user_id), p]));
 }
 
-// GET /api/collaborate/opportunities/[id]
+// GET /api/opportunities/[id]
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireUser();
   if (auth instanceof Response) return auth;
@@ -26,7 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
 
   try {
-    const state = await readCollaborateState();
+    const state = await readOpportunitiesState();
     const opportunity = state.opportunities.find((o) => o.id === id);
     if (!opportunity) return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
 
@@ -50,42 +50,40 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   }
 }
 
-// PATCH /api/collaborate/opportunities/[id] - { status: "open" | "closed" }
+// PATCH /api/opportunities/[id] - { status: "open" | "closed" }
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireUser();
   if (auth instanceof Response) return auth;
   const { id } = await params;
   try {
     const body = await req.json();
-    const state = await readCollaborateState();
+    const state = await readOpportunitiesState();
     const opportunity = state.opportunities.find((o) => o.id === id);
     if (!opportunity) return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
-    if (opportunity.owner_id !== auth.user.id)
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (opportunity.owner_id !== auth.user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     opportunity.status = body.status === "closed" ? "closed" : "open";
-    await writeCollaborateState(state);
+    await writeOpportunitiesState(state);
     return NextResponse.json({ ok: true, opportunity });
   } catch (e: any) {
     return NextResponse.json({ error: String(e?.message || e) }, { status: 500 });
   }
 }
 
-// DELETE /api/collaborate/opportunities/[id]
+// DELETE /api/opportunities/[id]
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireUser();
   if (auth instanceof Response) return auth;
   const { id } = await params;
   try {
-    const state = await readCollaborateState();
+    const state = await readOpportunitiesState();
     const opportunity = state.opportunities.find((o) => o.id === id);
     if (!opportunity) return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
-    if (opportunity.owner_id !== auth.user.id)
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (opportunity.owner_id !== auth.user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     state.opportunities = state.opportunities.filter((o) => o.id !== id);
     state.applications = state.applications.filter((a) => a.opportunity_id !== id);
-    await writeCollaborateState(state);
+    await writeOpportunitiesState(state);
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     return NextResponse.json({ error: String(e?.message || e) }, { status: 500 });

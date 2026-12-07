@@ -27,7 +27,6 @@ const LOCATIONS = [
 export default function NewOpportunityPage() {
   const router = useRouter();
   const [me, setMe] = useState<any>(null);
-  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [roles, setRoles] = useState<string[]>([]);
@@ -39,13 +38,7 @@ export default function NewOpportunityPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    getCachedUser().then(async (u) => {
-      setMe(u);
-      if (!u) return;
-      const r = await fetch("/api/collaborate/profile", { cache: "no-store" }).catch(() => null);
-      const d = r ? await r.json().catch(() => null) : null;
-      setHasProfile(Boolean(d?.profile));
-    });
+    getCachedUser().then((u) => setMe(u));
   }, []);
 
   const toggleRole = (role: string) => {
@@ -64,7 +57,7 @@ export default function NewOpportunityPage() {
     if (description.trim().length < 10) return toast.error("Describe what you're looking for");
     setSaving(true);
     try {
-      const r = await fetch("/api/collaborate/opportunities", {
+      const r = await fetch("/api/opportunities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -81,7 +74,7 @@ export default function NewOpportunityPage() {
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Couldn't post your opportunity");
       toast.success("Opportunity posted");
-      router.push(`/collaborate/opportunities/${d.opportunity.id}`);
+      router.push(`/opportunities/${d.opportunity.id}`);
     } catch (e: any) {
       toast.error(e?.message || "Couldn't post your opportunity");
       setSaving(false);
@@ -92,7 +85,7 @@ export default function NewOpportunityPage() {
     <main className="min-h-[100dvh] bg-[#050506] pb-28 text-white">
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#050506]">
         <div className="mx-auto flex w-full max-w-2xl items-center justify-between px-4 py-3">
-          <button onClick={() => router.push("/collaborate")} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-white/70 transition hover:bg-white/10 hover:text-white">
+          <button onClick={() => router.push("/opportunities")} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-white/70 transition hover:bg-white/10 hover:text-white">
             <ArrowLeft size={18} />
           </button>
           <h1 className="text-[12px] font-black uppercase tracking-[0.22em] text-white/80">Post an opportunity</h1>
@@ -109,15 +102,6 @@ export default function NewOpportunityPage() {
           </p>
         </div>
 
-        {me && hasProfile === false && (
-          <div className="rounded-2xl border border-[#E53945]/25 bg-[#E53945]/[0.08] p-5">
-            <p className="text-[13px] font-bold">You need a Collaborate profile first.</p>
-            <p className="mt-1 text-[11.5px] text-white/45">Opportunities are posted under your creator identity.</p>
-            <Link href="/collaborate/profile" className="mt-3 inline-flex rounded-full bg-[#E53945] px-5 py-2.5 text-[12px] font-bold text-white">
-              Create my profile
-            </Link>
-          </div>
-        )}
 
         <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
           <Eyebrow className="mb-2">Title</Eyebrow>

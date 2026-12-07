@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerClient } from "@supabase/supabase-js";
 import { requireUser } from "@/lib/api-auth";
-import { profileSummary, readCollaborateState, writeCollaborateState } from "@/lib/collaborate";
+import { newOpportunityId, profileSummary, readOpportunitiesState, writeOpportunitiesState } from "@/lib/opportunities";
 
 const supabaseAdmin = createServerClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -12,16 +12,15 @@ const supabaseAdmin = createServerClient(
 const COMPENSATION = ["paid", "revshare", "unpaid", "negotiable"];
 const LOCATIONS = ["remote", "in-person", "hybrid"];
 
-// GET /api/collaborate/opportunities - open listings (+ my own)
+// GET /api/opportunities - the opportunities feed
 export async function GET() {
   const auth = await requireUser();
   if (auth instanceof Response) return auth;
   const me = auth.user.id;
 
   try {
-    const state = await readCollaborateState();
+    const state = await readOpportunitiesState();
 
-    // Auto-close expired listings.
     const now = Date.now();
     let changed = false;
     for (const o of state.opportunities) {
@@ -30,7 +29,7 @@ export async function GET() {
         changed = true;
       }
     }
-    if (changed) await writeCollaborateState(state);
+    if (changed) await writeOpportunitiesState(state);
 
     const myAppliedIds = new Set(
       state.applications.filter((a) => a.applicant_id === me).map((a) => a.opportunity_id)
@@ -63,7 +62,7 @@ export async function GET() {
   }
 }
 
-// POST /api/collaborate/opportunities - create a listing
+// POST /api/opportunities - create a listing
 export async function POST(req: Request) {
   const auth = await requireUser();
   if (auth instanceof Response) return auth;
@@ -88,13 +87,10 @@ export async function POST(req: Request) {
     if (title.length < 3) return NextResponse.json({ error: "Give your opportunity a title." }, { status: 400 });
     if (description.length < 10) return NextResponse.json({ error: "Describe what you're looking for." }, { status: 400 });
 
-    const state = await readCollaborateState();
-    const profile = state.profiles.find((p) => p.user_id === me);
-    if (!profile) return NextResponse.json({ error: "Create your Collaborate profile first." }, { status: 403 });
-
+    const state = await readOpportunitiesState();
     const now = new Date();
     const opportunity = {
-      id: (globalThis.crypto as any)?.randomUUID?.() || `op_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+      id: newOpportunityId("op"),
       owner_id: me,
       title,
       description,
@@ -108,7 +104,7 @@ export async function POST(req: Request) {
       expires_at: new Date(now.getTime() + expiryDays * 86400000).toISOString(),
     };
     state.opportunities.unshift(opportunity);
-    await writeCollaborateState(state);
+    await writeOpportunitiesState(state);
 
     return NextResponse.json({ ok: true, opportunity });
   } catch (e: any) {

@@ -64,7 +64,7 @@ export default function OpportunityDetail({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
-    const r = await fetch(`/api/collaborate/opportunities/${id}`, { cache: "no-store" });
+    const r = await fetch(`/api/opportunities/${id}`, { cache: "no-store" });
     const d = await r.json().catch(() => null);
     if (!r.ok) {
       setOpportunity(null);
@@ -92,7 +92,7 @@ export default function OpportunityDetail({ id }: { id: string }) {
   const apply = async () => {
     setApplying(true);
     try {
-      const r = await fetch(`/api/collaborate/opportunities/${id}/applications`, {
+      const r = await fetch(`/api/opportunities/${id}/applications`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: applyMessage }),
@@ -113,7 +113,7 @@ export default function OpportunityDetail({ id }: { id: string }) {
   const withdraw = async () => {
     setBusy(true);
     try {
-      const r = await fetch(`/api/collaborate/opportunities/${id}/applications`, { method: "DELETE" });
+      const r = await fetch(`/api/opportunities/${id}/applications`, { method: "DELETE" });
       if (!r.ok) throw new Error();
       toast.success("Application withdrawn");
       await load();
@@ -127,7 +127,7 @@ export default function OpportunityDetail({ id }: { id: string }) {
   const decide = async (applicationId: string, status: "accepted" | "declined") => {
     setBusy(true);
     try {
-      const r = await fetch(`/api/collaborate/opportunities/${id}/applications`, {
+      const r = await fetch(`/api/opportunities/${id}/applications`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ applicationId, status }),
@@ -145,7 +145,7 @@ export default function OpportunityDetail({ id }: { id: string }) {
   const setStatus = async (status: "open" | "closed") => {
     setBusy(true);
     try {
-      const r = await fetch(`/api/collaborate/opportunities/${id}`, {
+      const r = await fetch(`/api/opportunities/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
@@ -164,10 +164,10 @@ export default function OpportunityDetail({ id }: { id: string }) {
     if (!window.confirm("Delete this opportunity and all its applications?")) return;
     setBusy(true);
     try {
-      const r = await fetch(`/api/collaborate/opportunities/${id}`, { method: "DELETE" });
+      const r = await fetch(`/api/opportunities/${id}`, { method: "DELETE" });
       if (!r.ok) throw new Error();
       toast.success("Opportunity deleted");
-      router.push("/collaborate");
+      router.push("/opportunities");
     } catch {
       toast.error("Couldn't delete the opportunity");
       setBusy(false);
@@ -186,7 +186,7 @@ export default function OpportunityDetail({ id }: { id: string }) {
     return (
       <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-[#050506] px-6 text-center text-white">
         <p className="text-lg font-bold">This opportunity isn&apos;t available.</p>
-        <Link href="/collaborate" className="rounded-full bg-white/[0.08] px-6 py-3 text-sm font-bold">Back to Collaborate</Link>
+        <Link href="/opportunities" className="rounded-full bg-white/[0.08] px-6 py-3 text-sm font-bold">Back to Opportunities</Link>
       </main>
     );
   }
@@ -198,7 +198,7 @@ export default function OpportunityDetail({ id }: { id: string }) {
     <main className="min-h-[100dvh] bg-[#050506] pb-28 text-white">
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#050506]">
         <div className="mx-auto flex w-full max-w-2xl items-center justify-between px-4 py-3">
-          <button onClick={() => router.push("/collaborate")} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-white/70 transition hover:bg-white/10 hover:text-white">
+          <button onClick={() => router.push("/opportunities")} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-white/70 transition hover:bg-white/10 hover:text-white">
             <ArrowLeft size={18} />
           </button>
           <h1 className="text-[12px] font-black uppercase tracking-[0.22em] text-white/80">Opportunity</h1>
