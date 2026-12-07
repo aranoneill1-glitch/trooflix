@@ -421,6 +421,13 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
           </button>
         )}
       </div>
+      {/* Welcome headline */}
+      <div className="px-4 pb-5 pt-5">
+        <h1 className="text-[30px] font-black leading-[0.98] tracking-[-0.04em] text-white">
+          Welcome to Trooflix - a platform <span className="text-[#E53945]">without limits</span>.
+        </h1>
+      </div>
+
       {/* Posts */}
       <div className="space-y-5 py-3">
         {posts.map(({ video, creator, commentCount }, index) => {
