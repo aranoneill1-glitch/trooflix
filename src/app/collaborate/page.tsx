@@ -268,7 +268,7 @@ export default function CollaboratePage() {
       <header className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-[300] lg:inset-x-0 lg:top-6">
         <div className="mx-auto flex items-center gap-1 p-1.5 lg:w-[min(94%,1150px)]">
           <button
-            onClick={() => router.push("/creator-dashboard")}
+            onClick={() => router.push("/")}
             aria-label="Back"
             className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition hover:bg-white/10 hover:text-white"
           >
