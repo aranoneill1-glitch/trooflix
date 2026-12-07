@@ -504,7 +504,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               </div>
             </article>
             {index === 3 && (
-              <section className="mx-3 my-6">
+              <section className="mx-3 my-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-6">
                 <h2 className="text-[26px] font-black leading-[1.0] tracking-[-0.04em] text-white">
                   Find people to <span className="text-[#E53945]">collaborate</span> with.
                 </h2>
@@ -517,7 +517,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               </section>
             )}
             {index === 7 && (
-              <section className="mx-3 my-6">
+              <section className="mx-3 my-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-6">
                 <h2 className="text-[26px] font-black leading-[1.0] tracking-[-0.04em] text-white">
                   Support your creator by buying their <span className="text-[#E53945]">merchandise</span>.
                 </h2>
