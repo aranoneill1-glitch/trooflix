@@ -4,8 +4,10 @@ import themePacks from "../../public/theme-packs.json";
 export const DEFAULT_APP_THEME_COLOR = "#09090B";
 
 // 29th image in the Abstract theme pack - the global backdrop for logged-out
-// users and anyone who hasn't set their own theme yet.
-export const DEFAULT_BACKDROP_IMAGE = "https://images.unsplash.com/photo-1572851899307-3c130a64e831?q=80&w=1600&auto=format&fit=crop";
+// users and anyone who hasn't set their own theme yet. Served locally so it
+// paints instantly (no black flash on load).
+export const DEFAULT_BACKDROP_IMAGE = "/default-theme.jpg";
+export const DEFAULT_BACKDROP_COLOR = "#283035";
 export const DEFAULT_BACKDROP_ID = "abstract-mDvtYjZR8QI";
 
 function clamp(n: number, min: number, max: number) {

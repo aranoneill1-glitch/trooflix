@@ -174,11 +174,8 @@ export default function LoginPage() {
       <div className="relative z-10 flex-1 md:w-1/2 flex items-center justify-center px-6 pt-24 md:px-12 md:py-0 pb-[calc(env(safe-area-inset-bottom)+24px)]">
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <p className="text-xs tracking-[0.3em] text-white/40 font-bold mb-2">
-              WELCOME BACK
-            </p>
-            <h2 className="text-2xl md:text-3xl font-black mb-2">
-              Sign in to <span className="text-red-600">TROOFLIX</span>
+            <h2 className="text-2xl md:text-3xl font-black">
+              Sign In
             </h2>
           </div>
 

@@ -4,7 +4,7 @@
   "description": "Documentaries, films, and podcasts. Uncensored.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090B",
+  "background_color": "#283035",
   "theme_color": "#E53945",
   "orientation": "portrait",
   "icons": [
