@@ -327,11 +327,9 @@ export default function CollaboratePage() {
             transition={{ duration: 0.4 }}
             className="absolute inset-0 z-30 overflow-hidden bg-[#050506]"
           >
-            {deck[0]?.photo_url && (
-              <motion.div initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.3, ease: "easeOut" }} className="absolute inset-0">
-                <img src={deck[0].photo_url} alt="" className="h-full w-full object-cover" />
-              </motion.div>
-            )}
+            <motion.div initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.3, ease: "easeOut" }} className="absolute inset-0">
+              <img src="/colab.jpg" alt="" className="h-full w-full object-cover" />
+            </motion.div>
             <div className="absolute inset-0 bg-gradient-to-b from-[#050506]/55 via-[#050506]/75 to-[#050506]" />
             <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_15%,transparent,rgba(5,5,6,0.9))]" />
 
