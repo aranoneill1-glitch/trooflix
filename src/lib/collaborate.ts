@@ -43,14 +43,40 @@ export type CollaborateReport = {
   at: string;
 };
 
+export type CollaborateOpportunity = {
+  id: string;
+  owner_id: string;
+  title: string;
+  description: string;
+  roles: string[];
+  category: string;
+  compensation: "paid" | "revshare" | "unpaid" | "negotiable";
+  amount_tc?: number | null;
+  location: "remote" | "in-person" | "hybrid";
+  status: "open" | "closed";
+  created_at: string;
+  expires_at: string;
+};
+
+export type CollaborateApplication = {
+  id: string;
+  opportunity_id: string;
+  applicant_id: string;
+  message: string;
+  status: "pending" | "accepted" | "declined";
+  created_at: string;
+};
+
 export type CollaborateState = {
   profiles: CollaborateProfile[];
   interactions: CollaborateInteraction[];
   matches: CollaborateMatch[];
   reports: CollaborateReport[];
+  opportunities: CollaborateOpportunity[];
+  applications: CollaborateApplication[];
 };
 
-const EMPTY: CollaborateState = { profiles: [], interactions: [], matches: [], reports: [] };
+const EMPTY: CollaborateState = { profiles: [], interactions: [], matches: [], reports: [], opportunities: [], applications: [] };
 
 export async function readCollaborateState(): Promise<CollaborateState> {
   try {
@@ -60,6 +86,8 @@ export async function readCollaborateState(): Promise<CollaborateState> {
       interactions: Array.isArray(raw?.interactions) ? raw!.interactions! : [],
       matches: Array.isArray(raw?.matches) ? raw!.matches! : [],
       reports: Array.isArray(raw?.reports) ? raw!.reports! : [],
+      opportunities: Array.isArray(raw?.opportunities) ? raw!.opportunities! : [],
+      applications: Array.isArray(raw?.applications) ? raw!.applications! : [],
     };
   } catch {
     return { ...EMPTY };
@@ -72,6 +100,16 @@ export async function writeCollaborateState(state: CollaborateState): Promise<vo
 
 export function pairKey(a: string, b: string): string {
   return [String(a), String(b)].sort().join("::");
+}
+
+export function profileSummary(p: any) {
+  if (!p) return null;
+  return {
+    display_name: p.display_name,
+    username: p.username,
+    avatar_url: p.avatar_url,
+    verification_tick: p.verification_tick,
+  };
 }
 
 export function findMatch(state: CollaborateState, a: string, b: string): CollaborateMatch | null {
