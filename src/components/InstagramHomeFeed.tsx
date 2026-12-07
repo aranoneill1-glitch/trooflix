@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Briefcase, Clapperboard, Flag, Headphones, Lightbulb, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShieldOff, ShoppingBag, Trash2, User, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, Briefcase, Clapperboard, Flag, Headphones, Lightbulb, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShieldOff, ShoppingBag, Trash2, User, Volume2, VolumeX, X } from "lucide-react";
 import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@/components/QuickAccessTour";
 import LikeButton from "@/components/LikeButton";
 import FollowButton from "@/components/FollowButton";
@@ -500,6 +500,19 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
               </div>
               </div>
             </article>
+            {index === 3 && (
+              <section className="mx-3 my-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-6">
+                <h2 className="text-[26px] font-black leading-[1.0] tracking-[-0.04em] text-white">
+                  Find people to <span className="text-[#E53945]">collaborate</span> with.
+                </h2>
+                <Link
+                  href="/collaborate"
+                  className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-4 py-2 text-[11.5px] font-bold text-white transition hover:bg-white/[0.15]"
+                >
+                  Start discovering <ArrowRight size={12} />
+                </Link>
+              </section>
+            )}
             </React.Fragment>
           );
         })}
