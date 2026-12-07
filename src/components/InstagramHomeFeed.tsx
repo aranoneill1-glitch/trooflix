@@ -13,6 +13,7 @@ import ReportModal from "@/components/ReportModal";
 import ViewCount from "@/components/ViewCount";
 import { getCachedUser } from "@/lib/cache";
 import { CollabMark } from "@/components/collaborate/CollabUI";
+import PullToRefresh from "@/components/PullToRefresh";
 import { ALL_CATEGORIES, normalizeMainType, type MainType } from "@/lib/videoTypes";
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
   creators: any[];
   onVideoSelect: (video: any) => void;
   showWelcome?: boolean;
+  onRefresh?: () => Promise<unknown>;
 };
 
 type Post = {
@@ -174,7 +176,7 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
 
 
 
-export default function InstagramHomeFeed({ videos, creators, onVideoSelect, showWelcome = false }: Props) {
+export default function InstagramHomeFeed({ videos, creators, onVideoSelect, showWelcome = false, onRefresh }: Props) {
   const [commentCounts, setCommentCounts] = useState<Record<number, number>>({});
   const [tipCounts, setTipCounts] = useState<Record<string, number>>({});
   const [repostCounts, setRepostCounts] = useState<Record<string, number>>({});
@@ -429,6 +431,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
       </div>
 
       {/* Posts */}
+      <PullToRefresh onRefresh={onRefresh || (async () => {})}>
       <div className="space-y-5 py-3">
         {posts.map(({ video, creator, commentCount }, index) => {
           const creatorsLoading = !creator && creators.length === 0;
@@ -517,6 +520,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
           );
         })}
       </div>
+      </PullToRefresh>
 
       {posts.length === 0 && (
         <p className="py-20 text-center text-sm text-white/40">No posts yet.</p>

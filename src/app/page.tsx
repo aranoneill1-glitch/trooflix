@@ -296,6 +296,19 @@ export default function Home() {
     router.push(`/feed?reel=${video.id}&muted=0&playing=1`);
   };
 
+  const refreshHome = async () => {
+    try {
+      const [v, c, p] = await Promise.all([
+        getCachedVideos({ force: true }),
+        getCachedCreators({ force: true }),
+        getCachedProducts({ force: true }),
+      ]);
+      if (Array.isArray(v)) setVideos(v);
+      if (Array.isArray(c)) setCreators(c);
+      if (Array.isArray(p)) setMerchandise(p);
+    } catch {}
+  };
+
   const handleCardSelect = (item: Video) => {
     if (item.type === "Merchandise") router.push("/merchandise");
     else if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) {
@@ -457,6 +470,7 @@ export default function Home() {
               creators={creators}
               onVideoSelect={handleCardSelect}
               showWelcome={!user}
+              onRefresh={refreshHome}
             />
           </div>
         </>
