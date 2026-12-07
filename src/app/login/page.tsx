@@ -99,7 +99,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-[100dvh] bg-black text-white flex flex-col md:flex-row overflow-hidden pt-[env(safe-area-inset-top)] md:pt-0">
+    <main className="relative min-h-[100dvh] bg-black text-white flex flex-col md:flex-row overflow-hidden pt-[env(safe-area-inset-top)] md:pt-0">
       {/* ============ INTRO OVERLAY ============ */}
       <AnimatePresence>
         {showIntro && (
@@ -129,7 +129,7 @@ export default function LoginPage() {
       </AnimatePresence>
 
       {/* ============ LEFT / TOP: BRAND + FEATURED ============ */}
-      <div className="relative md:w-1/2 h-[34vh] md:h-screen flex-shrink-0 overflow-hidden">
+      <div className="absolute inset-0 z-0 md:relative md:z-auto md:w-1/2 md:h-screen flex-shrink-0 overflow-hidden">
         {/* Backdrop */}
         {featured?.posterUrl ? (
           <>
@@ -152,8 +152,8 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        {/* Tagline / featured caption */}
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 z-10">
+        {/* Tagline / featured caption (desktop panel) */}
+        <div className="absolute bottom-0 left-0 right-0 z-10 hidden p-6 md:block md:p-10">
           <div className="max-w-md">
             <p className="text-red-500 text-xs tracking-[0.3em] font-bold mb-3">
               TRUTH WITHOUT CENSORSHIP
@@ -175,7 +175,7 @@ export default function LoginPage() {
       </div>
 
       {/* ============ RIGHT: FORM ============ */}
-      <div className="flex-1 md:w-1/2 flex items-center justify-center px-6 md:px-12 py-8 md:py-0 pb-[calc(env(safe-area-inset-bottom)+24px)]">
+      <div className="relative z-10 flex-1 md:w-1/2 flex items-center justify-center px-6 pt-24 md:px-12 md:py-0 pb-[calc(env(safe-area-inset-bottom)+24px)]">
         <div className="w-full max-w-sm">
           <div className="mb-8">
             <p className="text-xs tracking-[0.3em] text-white/40 font-bold mb-2">
