@@ -297,16 +297,8 @@ export default function Home() {
   };
 
   const refreshHome = async () => {
-    try {
-      const [v, c, p] = await Promise.all([
-        getCachedVideos({ force: true }),
-        getCachedCreators({ force: true }),
-        getCachedProducts({ force: true }),
-      ]);
-      if (Array.isArray(v)) setVideos(v);
-      if (Array.isArray(c)) setCreators(c);
-      if (Array.isArray(p)) setMerchandise(p);
-    } catch {}
+    // Full page refresh.
+    window.location.reload();
   };
 
   const handleCardSelect = (item: Video) => {
