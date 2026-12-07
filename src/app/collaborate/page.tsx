@@ -378,7 +378,7 @@ export default function CollaboratePage() {
                   Find people to <span className="text-[#E53945]">collaborate</span> with.
                 </motion.h1>
                 <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-4 text-[14px] leading-relaxed text-white/50 lg:mx-auto lg:max-w-md lg:text-[15px]">
-                  Meet filmmakers, podcasters, editors and artists who want what you bring. Show interest - and when it&apos;s mutual, make something together.
+                  Looking for new ways to expand your reach? Discover creators who want to link up and make awesome content together. Show interest - and when it&apos;s mutual, you match.
                 </motion.p>
                 <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }} className="mt-7 flex flex-col gap-4 lg:items-center">
                   <button
