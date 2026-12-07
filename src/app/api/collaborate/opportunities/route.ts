@@ -32,8 +32,12 @@ export async function GET() {
     }
     if (changed) await writeCollaborateState(state);
 
+    const myAppliedIds = new Set(
+      state.applications.filter((a) => a.applicant_id === me).map((a) => a.opportunity_id)
+    );
+
     const visible = state.opportunities
-      .filter((o) => o.status === "open" || o.owner_id === me)
+      .filter((o) => o.status === "open" || o.owner_id === me || myAppliedIds.has(o.id))
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
     const ownerIds = [...new Set(visible.map((o) => o.owner_id))];

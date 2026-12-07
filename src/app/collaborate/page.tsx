@@ -138,6 +138,7 @@ export default function CollaborateExplorePage() {
   }, []);
 
   const openOpportunities = useMemo(() => opportunities.filter((o) => o.status === "open"), [opportunities]);
+  const myApplications = useMemo(() => opportunities.filter((o) => o.myApplication), [opportunities]);
   const featured = creators[0];
   const toWatch = creators.slice(0, 10);
   const emerging = creators.slice(10, 22);
@@ -212,6 +213,36 @@ export default function CollaborateExplorePage() {
               </span>
               <ArrowRight size={16} className="shrink-0 text-white/30" />
             </Link>
+          )}
+
+          {/* My applications */}
+          {myApplications.length > 0 && (
+            <section>
+              <SectionHead title="Your applications" />
+              <div className="space-y-2">
+                {myApplications.map((o) => {
+                  const status = o.myApplication?.status || "pending";
+                  return (
+                    <Link
+                      key={o.id}
+                      href={`/collaborate/opportunities/${o.id}`}
+                      className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 transition hover:bg-white/[0.05]"
+                    >
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${status === "accepted" ? "bg-emerald-400" : status === "declined" ? "bg-white/25" : "bg-[#E53945]"}`} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13px] font-semibold text-white/80">{o.title}</span>
+                        <span className="block text-[10.5px] text-white/30">{o.owner?.display_name || "Trooflix Creator"}</span>
+                      </span>
+                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${
+                        status === "accepted" ? "bg-emerald-500/10 text-emerald-400" : status === "declined" ? "bg-white/[0.06] text-white/30" : "bg-[#E53945]/10 text-[#ff8a91]"
+                      }`}>
+                        {status}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
           )}
 
           {/* Creators to watch */}
