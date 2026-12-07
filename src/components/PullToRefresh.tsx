@@ -95,35 +95,29 @@ export default function PullToRefresh({
 
   return (
     <>
+      {/* Space that grows between the headline and the posts while pulling */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 z-[300] flex justify-center lg:hidden"
+        className="flex items-end justify-center overflow-hidden lg:hidden"
         style={{
-          transform: `translateY(${pull}px)`,
-          opacity: pull > 0 ? 1 : 0,
-          transition: settling || refreshing ? "transform 0.25s ease, opacity 0.25s ease" : "none",
+          height: refreshing ? THRESHOLD : pull,
+          transition: settling || refreshing ? "height 0.25s ease" : "none",
         }}
       >
-        <div className="mt-[calc(env(safe-area-inset-top)+64px)] flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/70 text-white shadow-lg">
-          {refreshing ? (
-            <Loader2 size={16} className="animate-spin" />
-          ) : (
-            <RotateCw
-              size={15}
-              style={{ transform: `rotate(${armLength * 240}deg)`, transition: "transform 0.15s linear" }}
-            />
-          )}
-        </div>
+        {(pull > 0 || refreshing) && (
+          <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/70 text-white shadow-lg">
+            {refreshing ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <RotateCw
+                size={15}
+                style={{ transform: `rotate(${armLength * 240}deg)`, transition: "transform 0.15s linear" }}
+              />
+            )}
+          </div>
+        )}
       </div>
-      <div
-        style={
-          pull > 0
-            ? { transform: `translateY(${pull}px)`, transition: settling || refreshing ? "transform 0.25s ease" : "none" }
-            : undefined
-        }
-      >
-        {children}
-      </div>
+      {children}
     </>
   );
 }
