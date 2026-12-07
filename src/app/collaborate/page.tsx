@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { ArrowLeft, ArrowRight, ChevronRight, Flag, Flame, MessageCircle, MoreHorizontal, Settings2, ShieldOff, Sparkles, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Flag, Flame, MessageCircle, MoreHorizontal, Settings2, ShieldOff, Sparkles, UserCheck, UserPlus, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { getCachedUser } from "@/lib/cache";
 import VerifiedBadge from "@/components/VerifiedBadge";
@@ -41,6 +41,7 @@ export default function CollaboratePage() {
   const [reportOpen, setReportOpen] = useState(false);
   const [fireBurst, setFireBurst] = useState(false);
   const [entered, setEntered] = useState(false);
+  const [followState, setFollowState] = useState<Record<string, boolean>>({});
 
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-320, 0, 320], [-9, 0, 9]);
@@ -48,6 +49,7 @@ export default function CollaboratePage() {
   const passGlow = useTransform(x, [-200, -20], [0.35, 0]);
 
   const card = deck.length ? deck[index % deck.length] : undefined;
+  const following = card ? Boolean(followState[card.user_id]) : false;
   const nextCard = deck.length ? deck[(index + 1) % deck.length] : undefined;
   const advanceToken = useRef(0);
 
@@ -69,6 +71,40 @@ export default function CollaboratePage() {
   useEffect(() => {
     x.set(0);
   }, [index, x]);
+
+  // Is this creator already followed?
+  useEffect(() => {
+    if (!me || !card) return;
+    const id = card.user_id;
+    if (followState[id] !== undefined) return;
+    fetch(`/api/user-follows?user_id=${me.id}&target_id=${id}`)
+      .then((r) => r.json())
+      .then((d) => setFollowState((s) => ({ ...s, [id]: Boolean(d.following) })))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card?.user_id, me?.id]);
+
+  const toggleFollow = async () => {
+    if (!card || !me) return;
+    const target = card.user_id;
+    const prev = Boolean(followState[target]);
+    const next = !prev;
+    setFollowState((s) => ({ ...s, [target]: next }));
+    try {
+      const r = await fetch("/api/user-follows", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ followerId: me.id, followingId: target }),
+      });
+      if (!r.ok) throw new Error();
+      const d = await r.json().catch(() => null);
+      if (typeof d?.following === "boolean") setFollowState((s) => ({ ...s, [target]: d.following }));
+      toast.success(next ? "Following" : "Unfollowed");
+    } catch {
+      setFollowState((s) => ({ ...s, [target]: prev }));
+      toast.error("Couldn't update follow");
+    }
+  };
 
   const commit = (action: "like" | "pass") => {
     if (!card || busy) return;
@@ -494,11 +530,11 @@ export default function CollaboratePage() {
               </button>
 
               <button
-                onClick={() => router.push(`/messages/${card.user_id}`)}
-                aria-label="Message"
+                onClick={toggleFollow}
+                aria-label={following ? "Unfollow" : "Follow"}
                 className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-white/70 transition hover:bg-white/[0.13] hover:text-white active:scale-90"
               >
-                <MessageCircle size={24} strokeWidth={1.9} />
+                {following ? <UserCheck size={24} strokeWidth={1.9} /> : <UserPlus size={24} strokeWidth={1.9} />}
               </button>
             </div>
 
