@@ -214,8 +214,11 @@ export default function TopBar({ onMenu }: Props) {
           </>
         ) : (
           <>
-            {/* LEFT: menu + add content (mobile) / search (desktop) */}
+            {/* LEFT: logo + menu + add content (mobile) / search (desktop) */}
             <div className="flex items-center gap-2 shrink-0 lg:min-w-0 lg:flex-1">
+              <Link href="/" aria-label="Trooflix home" className="shrink-0 lg:hidden">
+                <img src="/trooflix-logo.png" alt="Trooflix" className="h-8 w-auto object-contain" />
+              </Link>
               {onMenu && (
                 <button
                   onClick={onMenu}
@@ -256,10 +259,6 @@ export default function TopBar({ onMenu }: Props) {
               )}
             </div>
 
-            {/* CENTER: logo (admin style) */}
-            <Link href="/" aria-label="Trooflix home" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 shrink-0 lg:hidden">
-              <img src="/trooflix-logo.png" alt="Trooflix" className="h-8 w-auto object-contain" />
-            </Link>
 
             {/* RIGHT */}
             <div className="ml-auto flex items-center gap-0.5 md:gap-1 shrink-0">
