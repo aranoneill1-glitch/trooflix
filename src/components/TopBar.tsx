@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationBell from "@/components/NotificationBell";
+import TrooflixMark from "@/components/TrooflixMark";
 
 
 import { getCachedUser, getCachedVideos, getSyncCachedVideos, onVideosChange } from "@/lib/cache";
@@ -257,8 +258,8 @@ export default function TopBar({ onMenu }: Props) {
             </div>
 
             {/* CENTER: logo (admin style) */}
-            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[19.2px] md:text-[20.8px] font-bold uppercase tracking-[0.3em] leading-none shrink-0 lg:hidden" style={{ fontFamily: "inherit" }}>
-              <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
+            <Link href="/" aria-label="Trooflix home" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 shrink-0 lg:hidden">
+              <TrooflixMark size={28} />
             </Link>
 
             {/* RIGHT */}
