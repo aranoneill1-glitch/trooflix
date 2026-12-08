@@ -81,10 +81,10 @@ export default function StudioWidgets({
   onLogout?: () => void;
 }) {
   const allItems = [
-    { id: "add" as const, label: "Add content", icon: Plus, href: "/creator-dashboard/upload", accent: "#34D399" },
-    { id: "collaborate" as const, label: "Collaborate", icon: CollaborateIcon, href: "/collaborate", accent: "#E53945" },
-    { id: "market" as const, label: "Marketplace", icon: ShoppingBag, href: "/merchandise", accent: "#FBBF24" },
-    { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet", accent: "#F5C518" },
+    { id: "add" as const, label: "Add content", icon: Plus, href: "/creator-dashboard/upload", from: "#4ADE80", to: "#059669" },
+    { id: "collaborate" as const, label: "Collaborate", icon: CollaborateIcon, href: "/collaborate", from: "#FF6B74", to: "#C1121F" },
+    { id: "market" as const, label: "Marketplace", icon: ShoppingBag, href: "/merchandise", from: "#FCD34D", to: "#D97706" },
+    { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet", from: "#FDE047", to: "#CA8A04" },
   ];
 
   // Creator profile page: a compact two-up row. Everywhere else: all four.
@@ -103,33 +103,29 @@ export default function StudioWidgets({
           const inner = (
             <>
               <div className="group relative mx-auto transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0">
-                {/* coloured ambient glow */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute -inset-2 rounded-[28px] opacity-80"
-                  style={{ background: `radial-gradient(circle at 50% 32%, ${(item as any).accent}55, transparent 68%)` }}
-                />
-                {/* 3D tile */}
+                {/* colourful 3D app tile */}
                 <div
                   className={[
                     "relative flex items-center justify-center overflow-hidden",
                     compact ? "h-[58px] w-[58px] rounded-[18px]" : "h-[68px] w-[68px] rounded-[22px]",
-                    "bg-gradient-to-b from-[#2c2c34] via-[#17171c] to-[#0a0a0d]",
-                    "shadow-[0_16px_28px_-14px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-10px_18px_rgba(0,0,0,0.6)]",
-                    "transition-all duration-200 active:scale-[0.95]",
-                    selected ? "ring-2 ring-[#E53945]/50" : "ring-1 ring-white/[0.07]",
+                    "ring-1 ring-white/20 transition-all duration-200 active:scale-[0.95]",
+                    selected ? "!ring-2 !ring-[#E53945]/70" : "",
                   ].join(" ")}
+                  style={{
+                    background: `linear-gradient(155deg, ${(item as any).from} 0%, ${(item as any).to} 100%)`,
+                    boxShadow: `0 16px 28px -14px ${(item as any).to}aa, inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -8px 14px rgba(0,0,0,0.28)`,
+                  }}
                 >
-                  {/* glossy top highlight */}
+                  {/* glossy highlight */}
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute inset-x-1 top-1 h-1/2 rounded-[18px] bg-gradient-to-b from-white/[0.16] to-transparent"
+                    className="pointer-events-none absolute inset-x-1 top-1 h-1/2 rounded-[18px] bg-gradient-to-b from-white/[0.28] to-transparent"
                   />
                   <span
-                    className="relative z-10 flex items-center justify-center"
-                    style={{ color: (item as any).accent, filter: `drop-shadow(0 3px 7px ${(item as any).accent}66)` }}
+                    className="relative z-10 flex items-center justify-center text-white"
+                    style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))" }}
                   >
-                    <Icon size={compact ? 26 : 31} strokeWidth={1.9} />
+                    <Icon size={compact ? 26 : 31} strokeWidth={2} />
                   </span>
                 </div>
                 {selected && <div className="pointer-events-none absolute -bottom-1.5 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-[#E53945]" />}
