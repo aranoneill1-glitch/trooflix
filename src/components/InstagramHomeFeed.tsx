@@ -404,7 +404,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                     setActiveType(null);
                   }
                 }}
-                className={`relative shrink-0 pb-3 text-[13px] font-semibold transition ${active ? "text-white" : "text-white/40 hover:text-white/70"}`}
+                className={`relative shrink-0 pb-3 text-[14.5px] font-semibold transition ${active ? "font-bold text-white" : "text-white/75 hover:text-white"}`}
               >
                 {c.label}
                 {active && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" />}
