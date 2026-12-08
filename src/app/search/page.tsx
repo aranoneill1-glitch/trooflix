@@ -326,17 +326,21 @@ function SearchContent() {
 
           {/* Search input lives in TopBar on /search */}
           {/* Quick destinations */}
-          <div className="mb-6 flex items-center gap-5">
+          <div className="mb-7 grid w-full max-w-md grid-cols-3 gap-2.5">
             {[
-              { label: "Reels", href: "/feed", icon: <Clapperboard size={22} strokeWidth={1.7} /> },
-              { label: "Collaborate", href: "/collaborate", icon: <CollabMark size={22} /> },
-              { label: "Market", href: "/merchandise", icon: <ShoppingBag size={22} strokeWidth={1.7} /> },
+              { label: "Reels", href: "/feed", icon: <Clapperboard size={20} strokeWidth={1.8} /> },
+              { label: "Collaborate", href: "/collaborate", icon: <CollabMark size={20} /> },
+              { label: "Market", href: "/merchandise", icon: <ShoppingBag size={20} strokeWidth={1.8} /> },
             ].map((c) => (
-              <Link key={c.href} href={c.href} className="group flex w-[64px] flex-col items-center gap-1.5">
-                <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/80 transition group-hover:border-white/25 group-hover:bg-white/[0.12] group-hover:text-white active:scale-95">
+              <Link
+                key={c.href}
+                href={c.href}
+                className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.06] to-white/[0.01] py-4 transition hover:border-[#E53945]/40 hover:from-[#E53945]/10 active:scale-[0.98]"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition group-hover:border-[#E53945]/50 group-hover:text-[#ff8a91]">
                   {c.icon}
                 </span>
-                <span className="text-[9.5px] font-semibold tracking-tight text-white/55 transition group-hover:text-white">{c.label}</span>
+                <span className="text-[11px] font-bold tracking-tight text-white/65 transition group-hover:text-white">{c.label}</span>
               </Link>
             ))}
           </div>
