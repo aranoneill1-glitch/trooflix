@@ -464,7 +464,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 />
               </div>
               {/* extended gray section at bottom of same card */}
-              <div className="rounded-b-2xl bg-black px-3 pt-2.5 pb-2.5 flex flex-col gap-2 border-t border-white/10">
+              <div className="rounded-b-2xl bg-gradient-to-b from-[#0f0f11] to-black px-3 pt-2.5 pb-2.5 flex flex-col gap-2 border-t border-white/[0.06]">
                 <div className="flex items-center gap-4">
                 <LikeButton videoId={video.id} size={23} showCount={true} />
 
