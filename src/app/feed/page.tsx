@@ -380,8 +380,8 @@ export default function ShortsFeedPage() {
 
   // Mobile overlay per reel (avatar + description + circular actions).
   // It lives inside each slide so it moves with the swipe.
-  const circle = "flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/15 bg-white/[0.1] text-white transition active:scale-90";
-  const actionWrap = "flex w-14 flex-col items-center gap-1";
+  const circle = "flex h-[52px] w-[52px] items-center justify-center rounded-full border border-white/15 bg-white/[0.1] text-white transition active:scale-90";
+  const actionWrap = "flex w-[52px] flex-col items-center gap-1";
   const actionLabel = "h-3.5 text-[10px] font-semibold tabular-nums text-white/70";
 
   const renderBottomOverlay = (v: Video) => {
@@ -410,7 +410,7 @@ export default function ShortsFeedPage() {
           </div>
         </div>
 
-        <div className="mt-4 flex items-start justify-center gap-4">
+        <div className="mt-4 mx-auto flex w-full max-w-[340px] items-start justify-between">
           <div className={actionWrap}>
             <div className={circle}>
               <LikeButton key={v.id} videoId={v.id} size={24} showCount={false} stacked={false} />
