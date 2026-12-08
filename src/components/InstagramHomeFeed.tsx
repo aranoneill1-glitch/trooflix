@@ -432,10 +432,10 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
             <article
               data-post-id={video.id}
               ref={(el) => { if (el) postRefs.current.set(video.id, el); else postRefs.current.delete(video.id); }}
-              className="pb-3 mx-3 my-2"
+              className="pb-3 my-2"
             >
-              <div className="overflow-hidden rounded-2xl shadow-lg bg-black">
-              <div className="overflow-hidden bg-black relative rounded-t-2xl">
+              <div className="overflow-hidden shadow-lg bg-black">
+              <div className="overflow-hidden bg-black relative">
                 <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-3 bg-gradient-to-b from-black/70 via-black/20 to-transparent pointer-events-none">
                   <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="pointer-events-auto flex items-center gap-2.5 min-w-0">
                     <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full shadow-lg bg-white/10">
@@ -464,7 +464,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                 />
               </div>
               {/* extended gray section at bottom of same card */}
-              <div className="bg-black px-3 pt-2.5 pb-2.5 flex flex-col gap-2 rounded-b-2xl border-t border-white/10">
+              <div className="bg-black px-3 pt-2.5 pb-2.5 flex flex-col gap-2 border-t border-white/10">
                 <div className="flex items-center gap-4">
                 <LikeButton videoId={video.id} size={23} showCount={true} />
 
