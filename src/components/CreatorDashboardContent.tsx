@@ -17,7 +17,6 @@ import { getThemeBackdropStyle, DEFAULT_BACKDROP_IMAGE } from "@/lib/appTheme";
 import { createClient } from "@/utils/supabase/client";
 import MyTrooFlixContent from "@/components/MyTrooFlixContent";
 import StudioWidgets from "@/components/StudioWidgets";
-import StudioHome from "@/components/StudioHome";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { GripVertical } from "lucide-react";
 import ShortPreviewFrame from "@/components/ShortPreviewFrame";
@@ -581,19 +580,6 @@ export function CreatorDashboardContent({
                 setIsDashboardView(section === "dashboard");
                 setShowMyTrooFlix(false);
               }}
-            />
-          )}
-
-          {isDashboardView && !showMyTrooFlix && (
-            <StudioHome
-              displayName={displayName}
-              username={username}
-              avatarUrl={profile?.avatar_url}
-              verificationTick={profile?.verification_tick}
-              followerCount={followerCount}
-              subscriberCount={subscriberCount}
-              videos={creatorVideos}
-              creatorToolsUnlocked={creatorToolsUnlocked}
             />
           )}
 
