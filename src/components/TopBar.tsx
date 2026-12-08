@@ -257,7 +257,7 @@ export default function TopBar({ onMenu }: Props) {
             </div>
 
             {/* CENTER: logo (admin style) */}
-            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[19.2px] md:text-[20.8px] font-black tracking-tight leading-none shrink-0 lg:hidden" style={{ fontFamily: "inherit" }}>
+            <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[19.2px] md:text-[20.8px] font-bold uppercase tracking-[0.3em] leading-none shrink-0 lg:hidden" style={{ fontFamily: "inherit" }}>
               <span className="text-white">TROO</span><span className="text-red-600">FLIX</span>
             </Link>
 
