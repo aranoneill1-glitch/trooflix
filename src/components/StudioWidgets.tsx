@@ -81,10 +81,10 @@ export default function StudioWidgets({
   onLogout?: () => void;
 }) {
   const allItems = [
-    { id: "add" as const, label: "Add content", icon: Plus, href: "/creator-dashboard/upload" },
-    { id: "collaborate" as const, label: "Collaborate", icon: CollaborateIcon, href: "/collaborate" },
-    { id: "market" as const, label: "Marketplace", icon: ShoppingBag, href: "/merchandise" },
-    { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet" },
+    { id: "add" as const, label: "Add content", icon: Plus, href: "/creator-dashboard/upload", accent: "#34D399" },
+    { id: "collaborate" as const, label: "Collaborate", icon: CollaborateIcon, href: "/collaborate", accent: "#E53945" },
+    { id: "market" as const, label: "Marketplace", icon: ShoppingBag, href: "/merchandise", accent: "#FBBF24" },
+    { id: "bank" as const, label: "TrooBank", icon: TrooBankIcon, href: "/wallet", accent: "#F5C518" },
   ];
 
   // Creator profile page: a compact two-up row. Everywhere else: all four.
@@ -102,22 +102,37 @@ export default function StudioWidgets({
           const selected = active === item.id;
           const inner = (
             <>
-              <div
-                className={[
-                  "relative mx-auto flex items-center justify-center transition-all duration-200",
-                  compact ? "h-[58px] w-[58px] rounded-[18px]" : "h-[66px] w-[66px] sm:h-[72px] sm:w-[72px] rounded-[20px]",
-                  selected
-                    ? "bg-white/[0.12] border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-                    : item.id === "collaborate"
-                      ? "border border-[#E53945]/40 bg-[#E53945]/15 shadow-[0_10px_30px_-14px_rgba(229,57,69,0.85)] hover:bg-[#E53945]/25 hover:border-[#E53945]/60"
-                      : "bg-white/[0.06] border border-white/10 hover:bg-white/[0.1] hover:border-white/20",
-                  "active:scale-[0.97]",
-                ].join(" ")}
-              >
-                <div className={`relative z-10 ${selected ? "text-white" : item.id === "collaborate" ? "text-[#ff6b74]" : "text-white/85"}`}>
-                  <Icon size={compact ? 26 : 30} strokeWidth={1.9} />
+              <div className="group relative mx-auto transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0">
+                {/* coloured ambient glow */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -inset-2 rounded-[28px] opacity-80"
+                  style={{ background: `radial-gradient(circle at 50% 32%, ${(item as any).accent}55, transparent 68%)` }}
+                />
+                {/* 3D tile */}
+                <div
+                  className={[
+                    "relative flex items-center justify-center overflow-hidden",
+                    compact ? "h-[58px] w-[58px] rounded-[18px]" : "h-[68px] w-[68px] rounded-[22px]",
+                    "bg-gradient-to-b from-[#2c2c34] via-[#17171c] to-[#0a0a0d]",
+                    "shadow-[0_16px_28px_-14px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-10px_18px_rgba(0,0,0,0.6)]",
+                    "transition-all duration-200 active:scale-[0.95]",
+                    selected ? "ring-2 ring-[#E53945]/50" : "ring-1 ring-white/[0.07]",
+                  ].join(" ")}
+                >
+                  {/* glossy top highlight */}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-1 top-1 h-1/2 rounded-[18px] bg-gradient-to-b from-white/[0.16] to-transparent"
+                  />
+                  <span
+                    className="relative z-10 flex items-center justify-center"
+                    style={{ color: (item as any).accent, filter: `drop-shadow(0 3px 7px ${(item as any).accent}66)` }}
+                  >
+                    <Icon size={compact ? 26 : 31} strokeWidth={1.9} />
+                  </span>
                 </div>
-                {selected && <div className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-[3px] rounded-full bg-[#E53945]" />}
+                {selected && <div className="pointer-events-none absolute -bottom-1.5 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-[#E53945]" />}
               </div>
               <span className={`mt-2.5 block text-center text-[11px] sm:text-[12px] font-medium tracking-tight ${selected ? "text-white" : "text-white/70"}`}>
                 {item.label}
