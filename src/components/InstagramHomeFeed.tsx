@@ -386,39 +386,34 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
     <div className="pb-24">
       <div className="pt-[calc(env(safe-area-inset-top)+66px)] pb-1" />
 
-      {/* Category pills */}
-      <div className="border-b border-white/[0.06] pb-3 pt-1">
-        <div className="px-3">
-          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
-            {ALL_CATEGORIES.map((c) => {
-              const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => {
-                    haptic();
-                    if (c.kind === "main") {
-                      setActiveType((prev) => (prev === c.mainType ? null : c.mainType!));
-                      setActiveCategory(null);
-                    } else {
-                      setActiveCategory((prev) => (prev === c.label ? null : c.label));
-                      setActiveType(null);
-                    }
-                  }}
-                  className="shrink-0"
-                >
-                  <div className={`relative h-11 rounded-full overflow-hidden border-2 transition-all duration-200 flex items-center justify-center px-4 ${active ? "border-[#E53945] shadow-[0_8px_24px_rgba(229,57,69,0.35)] scale-[1.02]" : "border-white/10 hover:border-white/25"}`}>
-                    <img src={c.image} alt={c.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                    <div className={`absolute inset-0 ${active ? "bg-black/35" : "bg-black/45"}`} />
-                    <span className="relative z-10 text-[12px] font-extrabold whitespace-nowrap text-white">{c.label}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+      {/* Category tabs */}
+      <div className="border-b border-white/[0.06] pt-1">
+        <div className="flex gap-6 overflow-x-auto scrollbar-hide px-4">
+          {ALL_CATEGORIES.map((c) => {
+            const active = c.kind === "main" ? activeType === c.mainType : activeCategory === c.label;
+            return (
+              <button
+                key={c.id}
+                onClick={() => {
+                  haptic();
+                  if (c.kind === "main") {
+                    setActiveType((prev) => (prev === c.mainType ? null : c.mainType!));
+                    setActiveCategory(null);
+                  } else {
+                    setActiveCategory((prev) => (prev === c.label ? null : c.label));
+                    setActiveType(null);
+                  }
+                }}
+                className={`relative shrink-0 pb-3 text-[13px] font-semibold transition ${active ? "text-white" : "text-white/40 hover:text-white/70"}`}
+              >
+                {c.label}
+                {active && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" />}
+              </button>
+            );
+          })}
         </div>
         {(activeType || activeCategory) && (
-          <button onClick={() => { setActiveType(null); setActiveCategory(null); }} className="mx-3 mt-3 inline-flex items-center gap-1 text-[11px] text-white/45">
+          <button onClick={() => { setActiveType(null); setActiveCategory(null); }} className="mx-4 mt-2 inline-flex items-center gap-1 text-[11px] text-white/45">
             <X size={12} /> Clear filter
           </button>
         )}
