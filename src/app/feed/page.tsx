@@ -110,6 +110,18 @@ export default function ShortsFeedPage() {
       .then((d) => setLikeCounts(d?.counts && typeof d.counts === "object" ? d.counts : {}))
       .catch(() => {});
   }, []);
+
+  // The active reel reports whether its tap-to-show controls are visible, so
+  // the fixed action overlay can step aside for the scrubber.
+  const [mobileControls, setMobileControls] = useState<{ id: number; visible: boolean } | null>(null);
+  useEffect(() => {
+    const onControls = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) setMobileControls({ id: Number(detail.id), visible: Boolean(detail.visible) });
+    };
+    window.addEventListener("feed-controls", onControls);
+    return () => window.removeEventListener("feed-controls", onControls);
+  }, []);
   const [composerUser, setComposerUser] = useState<{ id: string; email: string } | null>(null);
   const [composerAvatar, setComposerAvatar] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
@@ -388,7 +400,7 @@ export default function ShortsFeedPage() {
     const creator = creators.find((c) => String(c.id) === String(v.creatorId));
     const views = viewCounts[v.id] ?? Number(v.views || 0);
     return (
-      <div className="absolute inset-x-0 bottom-0 z-30 px-5 pb-[max(env(safe-area-inset-bottom)_-_12px,8px)]">
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 px-5 pb-[max(env(safe-area-inset-bottom)_-_12px,8px)]">
         <div className="flex items-center gap-3 px-1">
           <Link href={creator?.slug ? `/profile/${creator.slug}` : "#"} className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
             {creator?.photoUrl ? (
@@ -486,7 +498,6 @@ export default function ShortsFeedPage() {
               onInitialSeekApplied={() => setInitialSeek((prev) => (prev?.id === Number(video.id) ? null : prev))}
               onPlayback={handlePlayback}
               onOpenComments={setCommentSheetVideoId}
-              bottomSlot={renderBottomOverlay(video)}
             />
           );
         })}
@@ -517,6 +528,8 @@ export default function ShortsFeedPage() {
       )}
 
       {/* Mobile overlay is rendered inside each reel (moves with the swipe). */}
+      {/* Pinned action overlay (always on screen, above any viewport quirks) */}
+      {activeVideo && !immersive && !(mobileControls?.visible && mobileControls.id === activeVideo.id) && renderBottomOverlay(activeVideo)}
 
       {/* DESKTOP VIEW */}
       <div className="hidden lg:flex w-full h-full items-center bg-[#050505] overflow-hidden">
@@ -849,6 +862,9 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
   const previewVideoRef = useRef<HTMLVideoElement>(null);
   const [showPlayIcon, setShowPlayIcon] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("feed-controls", { detail: { id: video.id, visible: controlsVisible } }));
+  }, [controlsVisible, video.id]);
   const controlsTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -1441,7 +1457,7 @@ function MobileVideoShort({ video, creator, onViewCounted, isMuted, onToggleMute
       </button>
       )}
 
-      {!immersive && !controlsVisible && bottomSlot}
+      {!immersive && bottomSlot}
 
       {/* iOS-style scrubber shown with the playback controls */}
       {controlsVisible && !isBuffering && !hasError && (
