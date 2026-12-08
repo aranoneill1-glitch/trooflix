@@ -392,9 +392,9 @@ export default function ShortsFeedPage() {
 
   // Mobile overlay per reel (avatar + description + circular actions).
   // It lives inside each slide so it moves with the swipe.
-  const circle = "flex h-[52px] w-[52px] items-center justify-center rounded-full border border-white/15 bg-white/[0.1] text-white transition active:scale-90";
+  const circle = "flex h-[52px] w-[52px] items-center justify-center rounded-full border border-white/30 bg-white/[0.18] text-white shadow-[0_4px_18px_rgba(0,0,0,0.45)] transition active:scale-90";
   const actionWrap = "flex w-[52px] flex-col items-center gap-1";
-  const actionLabel = "h-3.5 text-[10px] font-semibold tabular-nums text-white/70";
+  const actionLabel = "h-4 text-[12px] font-bold tabular-nums text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]";
 
   const renderBottomOverlay = (v: Video) => {
     const creator = creators.find((c) => String(c.id) === String(v.creatorId));
@@ -425,14 +425,14 @@ export default function ShortsFeedPage() {
         <div className="mt-4 mx-auto flex w-full max-w-[340px] items-start justify-between">
           <div className={actionWrap}>
             <div className={circle}>
-              <LikeButton key={v.id} videoId={v.id} size={24} showCount={false} stacked={false} />
+              <LikeButton key={v.id} videoId={v.id} size={26} showCount={false} stacked={false} />
             </div>
             <span className={actionLabel}>{compactNum(likeCounts[v.id] || 0)}</span>
           </div>
 
           <div className={actionWrap}>
             <motion.button whileTap={{ scale: 0.9 }} onClick={() => setCommentSheetVideoId(v.id)} aria-label="Open comments" className={circle}>
-              <MessageCircle size={23} strokeWidth={1.8} />
+              <MessageCircle size={24} strokeWidth={2.2} />
             </motion.button>
             <span className={actionLabel}>{compactNum(Number(commentCounts[v.id] ?? (commentCounts as any)[String(v.id)] ?? 0) || 0)}</span>
           </div>
@@ -456,14 +456,14 @@ export default function ShortsFeedPage() {
 
           <div className={actionWrap}>
             <motion.button whileTap={{ scale: 0.9 }} onClick={() => shareVideo(v)} aria-label="Share" className={circle}>
-              <Send size={22} strokeWidth={1.8} />
+              <Send size={22} strokeWidth={2.2} />
             </motion.button>
             <span className={actionLabel} />
           </div>
 
           <div className={actionWrap}>
             <motion.button whileTap={{ scale: 0.9 }} onClick={() => setImmersive(true)} aria-label="Full screen" className={circle}>
-              <Maximize2 size={22} strokeWidth={1.8} />
+              <Maximize2 size={22} strokeWidth={2.2} />
             </motion.button>
             <span className={actionLabel} />
           </div>
