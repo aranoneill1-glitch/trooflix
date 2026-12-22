@@ -4,7 +4,7 @@ import { getThemeBackdropStyle, parseThemeBackdrop, DEFAULT_BACKDROP_IMAGE } fro
 
 import { useEffect, useState , useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { CreditCard, Wallet, UserPlus, MessageSquare, CheckCircle2, LayoutGrid, List, ShoppingBag, Star, Lock, GripVertical, X, Film, Mic, Video, Music, Repeat2, Heart, MessageCircle, Coins, Eye } from "lucide-react";
+import { CreditCard, Wallet, UserPlus, MessageSquare, CheckCircle2, LayoutGrid, List, ShoppingBag, Star, Lock, GripVertical, X, Film, Mic, Video, Music, Images, Repeat2, Heart, MessageCircle, Coins, Eye } from "lucide-react";
 import CommentSheet from "@/components/CommentSheet";
 import Comments from "@/components/Comments";
 import Link from "next/link";
@@ -13,6 +13,7 @@ import MobileBottomNav from "@/components/MobileBottomNav";
 import { createClient } from "@/utils/supabase/client";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import ShortPreviewFrame from "@/components/ShortPreviewFrame";
+import ImageCarousel from "@/components/ImageCarousel";
 import ProfileVideoListMeta from "@/components/ProfileVideoListMeta";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 
@@ -717,11 +718,22 @@ export default function PublicProfilePage() {
                         const type = String(video.type || "").toLowerCase();
                         const isShort = type === "short" || type === "reel";
                         const isPodcast = type === "podcast";
+                        const isImage = type === "image" || (Array.isArray(video.images) && video.images.length > 0);
                         if (isShort) {
                           return (
                             <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}`} aria-label={`Watch ${video.title}`} className="group relative aspect-[3/4] overflow-hidden bg-[#111114] lg:rounded-xl lg:border lg:border-white/10 lg:shadow-lg">
                               <ShortPreviewFrame src={video.videoUrl || video.bitchuteUrl} poster={video.posterUrl || video.backdropUrl} alt="" />
                             </Link>
+                          );
+                        }
+                        if (isImage) {
+                          return (
+                            <div key={video.id} aria-label={video.title} className="group relative aspect-[3/4] overflow-hidden bg-[#111114] lg:rounded-xl lg:border lg:border-white/10 lg:shadow-lg">
+                              <ImageCarousel images={video.images || [video.posterUrl].filter(Boolean)} className="absolute inset-0 h-full w-full" />
+                              <div className="absolute top-2 left-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-white shadow-md" title="Photos">
+                                <Images size={13} />
+                              </div>
+                            </div>
                           );
                         }
                         return (
@@ -740,6 +752,7 @@ export default function PublicProfilePage() {
                         const type = String(video.type || "").toLowerCase();
                         const isShort = type === "short" || type === "reel";
                         const isPodcast = type === "podcast";
+                        const isImage = type === "image" || (Array.isArray(video.images) && video.images.length > 0);
                         if (isShort) {
                           return (
                             <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}`} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 hover:bg-white/[0.08] rounded-2xl p-3 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
@@ -748,6 +761,19 @@ export default function PublicProfilePage() {
                               </div>
                               <ProfileVideoListMeta video={video} />
                             </Link>
+                          );
+                        }
+                        if (isImage) {
+                          return (
+                            <div key={video.id} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                              <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
+                                <ImageCarousel images={video.images || [video.posterUrl].filter(Boolean)} className="absolute inset-0 h-full w-full" />
+                              </div>
+                              <ProfileVideoListMeta video={video} />
+                              <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white">
+                                <Images size={14} />
+                              </div>
+                            </div>
                           );
                         }
                         return (

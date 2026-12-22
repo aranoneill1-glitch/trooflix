@@ -75,6 +75,7 @@ type Video = {
   bitchuteUrl?: string;
   posterUrl: string;
   backdropUrl: string;
+  images?: string[];
   year: number;
   rating: string;
   match: number;

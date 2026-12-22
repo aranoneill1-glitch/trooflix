@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Video, CheckCircle2, MessageSquare, Eye, Star, Pencil,
-  ShoppingBag, LayoutDashboard, LayoutGrid, List, Package, Palette, Camera, Trash2, X, Radio, Inbox, Plus, Play, Lock, Shield, CreditCard, Mic, Film, Music, Image as ImageIcon, Loader2, Repeat2, BarChart3, Settings, UserCog, Coins, BookOpen, Info, LogOut
+  ShoppingBag, LayoutDashboard, LayoutGrid, List, Package, Palette, Camera, Trash2, X, Radio, Inbox, Plus, Play, Lock, Shield, CreditCard, Mic, Film, Music, Image as ImageIcon, Images, Loader2, Repeat2, BarChart3, Settings, UserCog, Coins, BookOpen, Info, LogOut
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import ProfileVideoListMeta from "@/components/ProfileVideoListMeta";
@@ -20,6 +20,7 @@ import StudioWidgets from "@/components/StudioWidgets";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { GripVertical } from "lucide-react";
 import ShortPreviewFrame from "@/components/ShortPreviewFrame";
+import ImageCarousel from "@/components/ImageCarousel";
 import VideoFramePicker from "@/components/VideoFramePicker";
 
 const InstagramIcon = ({ size = 16 }: { size?: number }) => (
@@ -47,6 +48,7 @@ export function CreatorDashboardContent({
   const supabase = createClient();
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const profileFeatureInputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
@@ -64,6 +66,7 @@ export function CreatorDashboardContent({
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [profileFeature, setProfileFeature] = useState<any>(null);
   const [uploadingProfileFeature, setUploadingProfileFeature] = useState(false);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
 
   useEffect(() => {
     if (forceDashboardView) {
@@ -317,6 +320,65 @@ export function CreatorDashboardContent({
     }
   };
 
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length || !user) return;
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    const valid = files.filter((f) => allowed.includes(f.type) && f.size <= 20 * 1024 * 1024);
+    if (valid.length !== files.length) {
+      alert("Only JPG, PNG, WebP, or AVIF images up to 20 MB each are supported.");
+    }
+    if (!valid.length) return;
+    if (valid.length > 10) alert("Uploading the first 10 images (maximum per post).");
+
+    setUploadingPhotos(true);
+    try {
+      const images: string[] = [];
+      for (const file of valid.slice(0, 10)) {
+        const signed = await fetch("/api/profile-feature/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contentType: file.type, size: file.size }),
+        }).then(async (r) => {
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.error || "Could not prepare upload");
+          return data;
+        });
+
+        await new Promise<void>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("PUT", signed.uploadUrl, true);
+          xhr.setRequestHeader("Content-Type", file.type);
+          xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed"));
+          xhr.onerror = () => reject(new Error("Network error while uploading"));
+          xhr.send(file);
+        });
+        images.push(signed.publicUrl);
+      }
+
+      const saved = await fetch("/api/image-posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ images, title: "Photos" }),
+      }).then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Could not save photo post");
+        return data;
+      });
+
+      invalidateVideosCache();
+      setCreatorVideos((prev) => [saved.post, ...prev]);
+      setActiveContentTab("Videos");
+      setContentView("grid");
+      getCachedVideos({ force: true }).catch(() => {});
+    } catch (error: any) {
+      alert(error.message || "Could not upload photos.");
+    } finally {
+      setUploadingPhotos(false);
+    }
+  };
+
   const handleRemoveAvatar = async () => {
     if (!user) return;
     setUploadingAvatar(true);
@@ -424,6 +486,7 @@ export function CreatorDashboardContent({
       longPressFired.current = false;
       return;
     }
+    if (String(video?.type || "").toLowerCase() === "image" || (Array.isArray(video?.images) && video.images.length > 0)) return;
     if (video?.id) window.location.href = `/feed?reel=${video.id}&muted=0&playing=1`;
   };
 
@@ -714,6 +777,16 @@ export function CreatorDashboardContent({
                   })}
                 </div>
                 <div className="flex items-center gap-1 mb-2">
+                  <button
+                    onClick={() => photoInputRef.current?.click()}
+                    disabled={uploadingPhotos}
+                    title="Upload multiple photos"
+                    className="mr-1 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/[0.12] disabled:opacity-50"
+                  >
+                    {uploadingPhotos ? <Loader2 size={14} className="animate-spin" /> : <Images size={14} />}
+                    <span className="hidden sm:inline">{uploadingPhotos ? "Uploading..." : "Upload photos"}</span>
+                  </button>
+                  <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="hidden" onChange={handlePhotoUpload} />
                   <button onClick={() => setContentView("grid")} aria-label="Grid view" className={`p-1.5 transition ${contentView === "grid" ? "text-white" : "text-white hover:text-white"}`}><LayoutGrid size={18} /></button>
                   <button onClick={() => setContentView("list")} aria-label="List view" className={`p-1.5 transition ${contentView === "list" ? "text-white" : "text-white hover:text-white"}`}><List size={18} /></button>
                 </div>
@@ -827,11 +900,22 @@ export function CreatorDashboardContent({
                         const type = String(video.type || "").toLowerCase();
                         const isShort = type === "short" || type === "reel";
                         const isPodcast = type === "podcast";
+                        const isImage = type === "image" || (Array.isArray(video.images) && video.images.length > 0);
                         if (isShort) {
                           return (
                             <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(user.id)}${video.creatorId ? `&creator_id=${video.creatorId}` : ""}&reel=${video.id}`} aria-label={`Watch ${video.title}`} onClick={(e) => handleVideoCardClick(e, video)} onContextMenu={(e) => { e.preventDefault(); setSelectedVideoAction(video); }} onPointerDown={() => startVideoPress(video)} onPointerUp={cancelVideoPress} onPointerLeave={cancelVideoPress} onPointerCancel={cancelVideoPress} className="group relative aspect-[3/4] overflow-hidden bg-[#111114] lg:rounded-xl lg:border lg:border-white/10 lg:shadow-lg">
                               <ShortPreviewFrame src={video.videoUrl || video.bitchuteUrl} poster={video.posterUrl || video.backdropUrl} alt="" />
                             </Link>
+                          );
+                        }
+                        if (isImage) {
+                          return (
+                            <div key={video.id} onClick={(e) => handleVideoCardClick(e, video)} onContextMenu={(e) => { e.preventDefault(); setSelectedVideoAction(video); }} onPointerDown={() => startVideoPress(video)} onPointerMove={cancelVideoPress} onPointerUp={cancelVideoPress} onPointerLeave={cancelVideoPress} onPointerCancel={cancelVideoPress} className="relative aspect-[3/4] overflow-hidden bg-[#111114] lg:rounded-xl lg:border lg:border-white/10 lg:shadow-lg cursor-pointer">
+                              <ImageCarousel images={video.images || [video.posterUrl].filter(Boolean)} className="absolute inset-0 h-full w-full" />
+                              <div className="absolute top-2 left-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-white shadow-md" title="Photos">
+                                <Images size={13} />
+                              </div>
+                            </div>
                           );
                         }
                         return (
@@ -850,6 +934,7 @@ export function CreatorDashboardContent({
                         const type = String(video.type || "").toLowerCase();
                         const isShort = type === "short" || type === "reel";
                         const isPodcast = type === "podcast";
+                        const isImage = type === "image" || (Array.isArray(video.images) && video.images.length > 0);
                         if (isShort) {
                           return (
                             <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(user.id)}${video.creatorId ? `&creator_id=${video.creatorId}` : ""}&reel=${video.id}`} onClick={(e) => handleVideoCardClick(e, video)} onContextMenu={(e) => { e.preventDefault(); setSelectedVideoAction(video); }} onPointerDown={() => startVideoPress(video)} onPointerUp={cancelVideoPress} onPointerLeave={cancelVideoPress} onPointerCancel={cancelVideoPress} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 hover:bg-white/[0.08] rounded-2xl p-3 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
@@ -858,6 +943,19 @@ export function CreatorDashboardContent({
                               </div>
                               <ProfileVideoListMeta video={video} />
                             </Link>
+                          );
+                        }
+                        if (isImage) {
+                          return (
+                            <div key={video.id} onClick={(e) => handleVideoCardClick(e, video)} onContextMenu={(e) => { e.preventDefault(); setSelectedVideoAction(video); }} onPointerDown={() => startVideoPress(video)} onPointerMove={cancelVideoPress} onPointerUp={cancelVideoPress} onPointerLeave={cancelVideoPress} onPointerCancel={cancelVideoPress} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 cursor-pointer hover:bg-white/[0.08] transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                              <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
+                                <ImageCarousel images={video.images || [video.posterUrl].filter(Boolean)} className="absolute inset-0 h-full w-full" />
+                              </div>
+                              <ProfileVideoListMeta video={video} />
+                              <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white">
+                                <Images size={14} />
+                              </div>
+                            </div>
                           );
                         }
                         return (

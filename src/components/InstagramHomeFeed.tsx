@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Briefcase, Clapperboard, Flag, Headphones, Lightbulb, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ShieldOff, ShoppingBag, Trash2, User, Volume2, VolumeX, X } from "lucide-react";
 import QuickAccessTour, { QUICK_TOUR_REPLAY_EVENT, QUICK_TOUR_SEEN_KEY } from "@/components/QuickAccessTour";
+import ImageCarousel from "@/components/ImageCarousel";
 import LikeButton from "@/components/LikeButton";
 import FollowButton from "@/components/FollowButton";
 import CommentSheet from "@/components/CommentSheet";
@@ -176,6 +177,18 @@ function PostMedia({ video, onOpen, onLike, isActive, onRegister, shouldLoad = t
 
 
 
+function ImagePostMedia({ images, eager = false }: { images: string[]; eager?: boolean }) {
+  return (
+    <div className="relative w-full aspect-[4/5] bg-black overflow-hidden">
+      <ImageCarousel images={images} className="absolute inset-0 h-full w-full" showCounter eager={eager} />
+    </div>
+  );
+}
+
+function isImagePost(video: any) {
+  return String(video?.type || "").toLowerCase() === "image" || (Array.isArray(video?.images) && video.images.length > 0);
+}
+
 export default function InstagramHomeFeed({ videos, creators, onVideoSelect, showWelcome = false, onRefresh }: Props) {
   const [commentCounts, setCommentCounts] = useState<Record<number, number>>({});
   const [tipCounts, setTipCounts] = useState<Record<string, number>>({});
@@ -232,7 +245,7 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
   }, []);
 
   const posts: Post[] = useMemo(() => {
-    let usable = videos.filter((v: any) => (v.videoUrl || v.bitchuteUrl) && v.type?.toLowerCase() !== "tweet" && !deletedIds.includes(v.id));
+    let usable = videos.filter((v: any) => (v.videoUrl || v.bitchuteUrl || isImagePost(v)) && v.type?.toLowerCase() !== "tweet" && !deletedIds.includes(v.id));
     if (activeType) usable = usable.filter((v: any) => normalizeMainType(v) === activeType);
     if (activeCategory) usable = usable.filter((v: any) => String(v.category || "") === activeCategory);
     return usable.slice().sort((a: any, b: any) => b.id - a.id).slice(0, 40).map((video: any) => {
@@ -454,14 +467,18 @@ export default function InstagramHomeFeed({ videos, creators, onVideoSelect, sho
                     <MoreHorizontal size={22} />
                   </button>
                 </div>
-                <PostMedia
-                  video={video}
-                  isActive={activeId === video.id}
-                  shouldLoad={shouldLoad}
-                  onOpen={() => openShortsPlayer(video.id)}
-                  onLike={() => setLikedLocal(prev => prev.includes(video.id) ? prev : [...prev, video.id])}
-                  onRegister={registerMedia}
-                />
+                {isImagePost(video) ? (
+                  <ImagePostMedia images={video.images || [video.posterUrl].filter(Boolean)} eager={shouldLoad} />
+                ) : (
+                  <PostMedia
+                    video={video}
+                    isActive={activeId === video.id}
+                    shouldLoad={shouldLoad}
+                    onOpen={() => openShortsPlayer(video.id)}
+                    onLike={() => setLikedLocal(prev => prev.includes(video.id) ? prev : [...prev, video.id])}
+                    onRegister={registerMedia}
+                  />
+                )}
               </div>
               {/* extended gray section at bottom of same card */}
               <div className="bg-gradient-to-b from-[#0f0f11] to-black px-3 pt-2.5 pb-2.5 flex flex-col gap-2 border-t border-white/[0.06]">

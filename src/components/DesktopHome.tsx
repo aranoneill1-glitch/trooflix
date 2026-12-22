@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import ImageCarousel from "@/components/ImageCarousel";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -19,6 +20,7 @@ import {
   Film,
   Headphones,
   History,
+  Images,
   Info,
   Link2,
   Play,
@@ -121,6 +123,7 @@ function VideoCard({
   const hoverTimer = useRef<number | null>(null);
   const previewRef = useRef<HTMLVideoElement>(null);
   const canPreview = Boolean(video.videoUrl) && !String(video.videoUrl).includes(".m3u8");
+  const isImage = String(video.type || "").toLowerCase() === "image" || (Array.isArray(video.images) && video.images.length > 0);
 
   const startHover = () => {
     if (!canPreview) return;
@@ -156,7 +159,7 @@ function VideoCard({
     <div
       role="button"
       tabIndex={0}
-      onClick={() => onSelect(video)}
+      onClick={() => { if (!isImage) onSelect(video); }}
       onContextMenu={(e) => {
         if (!onContextMenu) return;
         e.preventDefault();
@@ -167,13 +170,19 @@ function VideoCard({
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onSelect(video);
+          if (!isImage) onSelect(video);
         }
       }}
       className="group flex w-[280px] shrink-0 cursor-pointer flex-col text-left xl:w-[320px]"
     >
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#121216] shadow-[0_24px_50px_-30px_rgba(0,0,0,0.95)] ring-1 ring-white/[0.06] transition duration-500 group-hover:ring-white/20">
-        {video.posterUrl || video.backdropUrl ? (
+        {isImage ? (
+          <ImageCarousel
+            images={video.images || [video.posterUrl].filter(Boolean)}
+            className="absolute inset-0 h-full w-full"
+            showCounter
+          />
+        ) : video.posterUrl || video.backdropUrl ? (
           <img
             src={video.posterUrl || video.backdropUrl}
             alt=""
@@ -216,7 +225,7 @@ function VideoCard({
         </span>
 
         <span className="absolute bottom-3 left-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-white text-black opacity-0 shadow-xl transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-          <Play size={16} fill="currentColor" className="translate-x-[1px]" />
+          {isImage ? <Images size={16} /> : <Play size={16} fill="currentColor" className="translate-x-[1px]" />}
         </span>
       </div>
 
