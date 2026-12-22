@@ -1,75 +1,105 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { kv } from "@vercel/kv";
 import { createClient as createServerClient } from "@supabase/supabase-js";
+import { readVideos, writeVideos } from "@/lib/kvVideos";
 
-const supabaseAdmin = createServerClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  { auth: { autoRefreshToken: false, persistSession: false } }
-);
+function getSupabaseAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return createServerClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
 
-const VIDEOS_KEY = "trooflix:videos";
+function isLooseChange(v: any) {
+  if (!v || typeof v !== "object") return false;
+  if (String(v.id) === "1791745100023") return true;
+  return typeof v.title === "string" && v.title.toLowerCase().includes("loose change");
+}
 
 export async function POST(req: Request) {
   try {
-    // Auth: admin cookie required
-    const cookieStore = await cookies();
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    const adminCookie = cookieStore.get("trooflix_admin")?.value;
+    // Auth: admin cookie required (password disabled in this build)
     const isAdmin = true; // admin password disabled
 
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    if (body.confirmation !== "DELETE") {
+    const body = await req.json().catch(() => ({}));
+    if (body?.confirmation !== "DELETE") {
       return NextResponse.json(
         { error: 'Type "DELETE" to confirm' },
         { status: 400 }
       );
     }
 
-    const videos = (await kv.get<any[]>(VIDEOS_KEY)) || [];
+    // 1. Read current videos robustly (handles plain arrays, { value }, nested wrappers)
+    const videos = await readVideos();
 
-    // Keep Loose Change (featured video, main hero)
-    const looseChange = videos.find(
-      (v: any) =>
-        (v.title && v.title.toLowerCase().includes("loose change")) ||
-        v.id === 1791745100023
-    );
+    // 2. Keep Loose Change (featured video, main hero); wipe everything else
+    const looseChange = videos.find(isLooseChange);
+    if (looseChange) looseChange.featured = true;
 
-    if (looseChange) {
-      looseChange.featured = true;
-      await kv.set(VIDEOS_KEY, [looseChange]);
+    const keptList = looseChange ? [looseChange] : [];
+    await writeVideos(keptList);
+
+    // 3. Wipe related engagement data (best-effort — some tables may not exist)
+    const supabaseAdmin = getSupabaseAdmin();
+    const wipedTables: string[] = [];
+    const cleanupErrors: string[] = [];
+
+    if (supabaseAdmin) {
+      const tables = [
+        "likes",
+        "dislikes",
+        "comments",
+        "comment_likes",
+        "views",
+        "my_list",
+        "reposts",
+        "notifications",
+      ];
+      for (const table of tables) {
+        try {
+          // `.not("id", "is", null)` works for both integer and UUID id columns,
+          // unlike `.neq("id", 0)` which fails on UUID columns.
+          const { error } = await supabaseAdmin
+            .from(table)
+            .delete()
+            .not("id", "is", null);
+          if (error) cleanupErrors.push(`${table}: ${error.message}`);
+          else wipedTables.push(table);
+        } catch (err: any) {
+          cleanupErrors.push(`${table}: ${err?.message || String(err)}`);
+        }
+      }
     } else {
-      await kv.set(VIDEOS_KEY, []);
+      cleanupErrors.push("Supabase admin credentials missing");
     }
 
-    // Wipe related user data (best-effort — some tables may not exist in all environments)
-    try {
-      await Promise.all([
-        supabaseAdmin.from("likes").delete().neq("id", 0),
-        supabaseAdmin.from("dislikes").delete().neq("id", 0),
-        supabaseAdmin.from("comments").delete().neq("id", 0),
-        supabaseAdmin.from("comment_likes").delete().neq("id", 0),
-        supabaseAdmin.from("views").delete().neq("id", 0),
-        supabaseAdmin.from("my_list").delete().neq("id", 0),
-        supabaseAdmin.from("reposts").delete().neq("id", 0),
-        supabaseAdmin.from("notifications").delete().neq("id", 0),
-      ]);
-    } catch (err) {
-      console.warn("Some cleanup tables failed (non-fatal):", err);
+    // 4. Verify the write actually stuck before reporting success
+    const after = await readVideos();
+    const remaining = after.filter((v: any) => !isLooseChange(v)).length;
+    if (remaining > 0) {
+      return NextResponse.json(
+        {
+          error: `Wipe verification failed: ${remaining} video(s) still in KV`,
+          kept: after.length,
+        },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
       ok: true,
       kept: looseChange ? 1 : 0,
-      deleted: videos.length - (looseChange ? 1 : 0),
+      deleted: Math.max(0, videos.length - (looseChange ? 1 : 0)),
+      wipedTables,
+      cleanupErrors: cleanupErrors.length ? cleanupErrors : undefined,
     });
   } catch (e: any) {
     console.error("wipe-feed error:", e);
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return NextResponse.json({ error: String(e?.message || e) }, { status: 500 });
   }
 }

@@ -68,19 +68,25 @@ export default function AdminSidebar() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmation: "DELETE" }),
       });
-      const d = await res.json();
-      if (!res.ok) {
-        setWipeResult(d.error || "Wipe failed");
+      const text = await res.text();
+      let d: any = {};
+      try {
+        d = text ? JSON.parse(text) : {};
+      } catch {
+        d = { error: text.slice(0, 300) };
+      }
+      if (!res.ok || !d.ok) {
+        setWipeResult(`❌ ${d.error || `Wipe failed (HTTP ${res.status})`}`);
       } else {
-        setWipeResult(`✅ Wiped ${d.deleted} posts. Kept ${d.kept} (Loose Change).`);
+        setWipeResult(`✅ Wiped ${d.deleted ?? 0} posts. Kept ${d.kept ?? 0} (Loose Change).`);
         setWipeConfirm("");
         setTimeout(() => {
           setWipeOpen(false);
           window.location.reload();
         }, 2000);
       }
-    } catch {
-      setWipeResult("Network error");
+    } catch (err: any) {
+      setWipeResult(`Network error: ${err?.message || "request failed"}`);
     } finally {
       setWiping(false);
     }
@@ -226,7 +232,7 @@ export default function AdminSidebar() {
               className="w-full bg-black/60 border border-white/10 rounded px-3 py-2 mb-4 outline-none focus:border-red-600 text-sm"
             />
             {wipeResult && (
-              <p className="text-xs text-red-300 mb-3">{wipeResult}</p>
+              <p className={`text-xs mb-3 ${wipeResult.startsWith("✅") ? "text-emerald-400" : "text-red-300"}`}>{wipeResult}</p>
             )}
             <div className="flex gap-2">
               <button
