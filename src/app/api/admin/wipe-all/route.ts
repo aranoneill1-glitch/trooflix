@@ -34,16 +34,29 @@ export async function POST(req: Request) {
     // 1. Wipe all videos from KV (no keep — fresh testing slate)
     await kv.set(VIDEOS_KEY, []);
 
-    // 2. Wipe all merchandise/products from Supabase
+    // 2. Wipe ALL merchandise/products from Supabase (active and inactive)
     let productsDeleted = 0;
     try {
       const { data: products, error: productsErr } = await supabaseAdmin
         .from("products")
-        .select("id")
-        .eq("active", true);
+        .select("id");
       if (!productsErr && products) {
-        productsDeleted = products.length;
-        await supabaseAdmin.from("products").delete().eq("active", true);
+        const ids = products.map((p: any) => p.id).filter((id: any) => id != null);
+        // Delete in chunks so we never hit URL/query length limits
+        for (let i = 0; i < ids.length; i += 100) {
+          const chunk = ids.slice(i, i + 100);
+          const { error: delErr } = await supabaseAdmin
+            .from("products")
+            .delete()
+            .in("id", chunk);
+          if (delErr) {
+            console.warn("products chunk delete failed:", delErr.message);
+          } else {
+            productsDeleted += chunk.length;
+          }
+        }
+        // Belt-and-braces: remove any rows the id list could not cover
+        await supabaseAdmin.from("products").delete().not("id", "is", null);
       }
     } catch (err) {
       console.warn("products wipe failed (non-fatal):", err);
