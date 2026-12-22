@@ -21,7 +21,6 @@ import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { GripVertical } from "lucide-react";
 import ShortPreviewFrame from "@/components/ShortPreviewFrame";
 import ImageCarousel from "@/components/ImageCarousel";
-import { uploadPhotoPost } from "@/lib/photoPostUpload";
 import VideoFramePicker from "@/components/VideoFramePicker";
 
 const InstagramIcon = ({ size = 16 }: { size?: number }) => (
@@ -49,7 +48,6 @@ export function CreatorDashboardContent({
   const supabase = createClient();
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const profileFeatureInputRef = useRef<HTMLInputElement>(null);
-  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
@@ -67,7 +65,6 @@ export function CreatorDashboardContent({
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [profileFeature, setProfileFeature] = useState<any>(null);
   const [uploadingProfileFeature, setUploadingProfileFeature] = useState(false);
-  const [uploadingPhotos, setUploadingPhotos] = useState(false);
 
   useEffect(() => {
     if (forceDashboardView) {
@@ -88,7 +85,7 @@ export function CreatorDashboardContent({
   }, [isPublicView, studioTab, forceDashboardView]);
   
   const [contentView, setContentView] = useState<"grid" | "list">("grid");
-  const [activeContentTab, setActiveContentTab] = useState<"Videos" | "Reshares" | "Premium" | "Shop">("Videos");
+  const [activeContentTab, setActiveContentTab] = useState<"All" | "Reshares" | "Premium" | "Shop">("All");
 
   const [creatorVideos, setCreatorVideos] = useState<any[]>([]);
   const [resharedVideos, setResharedVideos] = useState<any[]>([]);
@@ -321,25 +318,6 @@ export function CreatorDashboardContent({
     }
   };
 
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = "";
-    if (!files.length || !user) return;
-    if (files.length > 10) alert("Uploading the first 10 images (maximum per post).");
-
-    setUploadingPhotos(true);
-    try {
-      const post = await uploadPhotoPost(files);
-      setCreatorVideos((prev) => [post, ...prev.filter((v: any) => v.id !== post.id)]);
-      setActiveContentTab("Videos");
-      setContentView("grid");
-    } catch (error: any) {
-      alert(error.message || "Could not upload photos.");
-    } finally {
-      setUploadingPhotos(false);
-    }
-  };
-
   const handleRemoveAvatar = async () => {
     if (!user) return;
     setUploadingAvatar(true);
@@ -377,7 +355,7 @@ export function CreatorDashboardContent({
     const isAudio = ["audio", "music", "audiobook", "song", "track", "podcast-audio"].includes(type);
     const isPremium = v.visibility === "premium";
 
-    if (activeContentTab === "Videos") {
+    if (activeContentTab === "All") {
       if (type === "tweet" || isPremium || isAudio) return false;
       return true;
     }
@@ -728,7 +706,7 @@ export function CreatorDashboardContent({
 
               <div className="flex items-center justify-between border-b border-white/10 mb-4">
                 <div className="flex items-center gap-6 sm:gap-8">
-                  {(["Videos", "Reshares", "Premium", "Shop"] as const).map((tab) => {
+                  {(["All", "Reshares", "Premium", "Shop"] as const).map((tab) => {
                     const active = activeContentTab === tab;
                     return (
                       <button key={tab} onClick={() => setActiveContentTab(tab)} className={`pb-3 text-sm font-bold transition-colors border-b-2 ${active ? "text-white border-[#E53945]" : "text-white hover:text-white border-transparent"}`}>
@@ -738,16 +716,6 @@ export function CreatorDashboardContent({
                   })}
                 </div>
                 <div className="flex items-center gap-1 mb-2">
-                  <button
-                    onClick={() => photoInputRef.current?.click()}
-                    disabled={uploadingPhotos}
-                    title="Upload multiple photos"
-                    className="mr-1 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/[0.12] disabled:opacity-50"
-                  >
-                    {uploadingPhotos ? <Loader2 size={14} className="animate-spin" /> : <Images size={14} />}
-                    <span className="hidden sm:inline">{uploadingPhotos ? "Uploading..." : "Upload photos"}</span>
-                  </button>
-                  <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="hidden" onChange={handlePhotoUpload} />
                   <button onClick={() => setContentView("grid")} aria-label="Grid view" className={`p-1.5 transition ${contentView === "grid" ? "text-white" : "text-white hover:text-white"}`}><LayoutGrid size={18} /></button>
                   <button onClick={() => setContentView("list")} aria-label="List view" className={`p-1.5 transition ${contentView === "list" ? "text-white" : "text-white hover:text-white"}`}><List size={18} /></button>
                 </div>
@@ -849,7 +817,7 @@ export function CreatorDashboardContent({
                 </div>
               )}
 
-              {activeContentTab === "Videos" && (
+              {activeContentTab === "All" && (
                 <div className="w-full">
                   {videosLoading ? (
                     <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" /></div>
@@ -1063,9 +1031,9 @@ export function CreatorDashboardContent({
                 </div>
                 
                 <div className="flex flex-col gap-3">
-                  <button
-                    type="button"
-                    onClick={() => { setShowAddContentMenu(false); photoInputRef.current?.click(); }}
+                  <Link
+                    href="/creator-dashboard/upload/photos"
+                    onClick={() => setShowAddContentMenu(false)}
                     className="group relative flex items-center gap-4 bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 hover:border-sky-400/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
                   >
                     <div className="w-12 h-12 rounded-xl bg-sky-500/20 flex items-center justify-center flex-shrink-0 border border-white/10">
@@ -1075,7 +1043,7 @@ export function CreatorDashboardContent({
                       <h4 className="font-bold text-white text-base">Upload photo</h4>
                       <p className="text-xs text-white">Add multiple photos with slide &amp; dots</p>
                     </div>
-                  </button>
+                  </Link>
 
                   <Link
                     href="/creator-dashboard/upload"

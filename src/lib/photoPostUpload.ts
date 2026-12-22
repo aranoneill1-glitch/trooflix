@@ -10,7 +10,15 @@ const MAX_IMAGES = 10;
  * Uploads up to 10 images at once and saves them as a single carousel post
  * in trooflix:videos, so the post appears on both the home feed and profiles.
  */
-export async function uploadPhotoPost(fileList: FileList | File[]): Promise<any> {
+export async function uploadPhotoPost(
+  fileList: FileList | File[],
+  opts?: {
+    title?: string;
+    description?: string;
+    category?: string;
+    onProgress?: (percent: number) => void;
+  }
+): Promise<any> {
   const files = Array.from(fileList || []);
   const valid = files.filter((f) => ALLOWED_TYPES.has(f.type) && f.size <= MAX_BYTES);
   if (valid.length !== files.length) {
@@ -18,8 +26,10 @@ export async function uploadPhotoPost(fileList: FileList | File[]): Promise<any>
   }
   if (!valid.length) throw new Error("Choose at least one image.");
 
+  const selected = valid.slice(0, MAX_IMAGES);
   const images: string[] = [];
-  for (const file of valid.slice(0, MAX_IMAGES)) {
+  for (let i = 0; i < selected.length; i++) {
+    const file = selected[i];
     const signed = await fetch("/api/profile-feature/upload", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -39,12 +49,18 @@ export async function uploadPhotoPost(fileList: FileList | File[]): Promise<any>
       xhr.send(file);
     });
     images.push(signed.publicUrl);
+    opts?.onProgress?.(Math.round(((i + 1) / selected.length) * 90));
   }
 
   const saved = await fetch("/api/image-posts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ images, title: "Photos" }),
+    body: JSON.stringify({
+      images,
+      title: opts?.title || "Photos",
+      description: opts?.description || "",
+      category: opts?.category || "Photos",
+    }),
   }).then(async (r) => {
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || "Could not save photo post");
@@ -53,5 +69,6 @@ export async function uploadPhotoPost(fileList: FileList | File[]): Promise<any>
 
   invalidateVideosCache();
   getCachedVideos({ force: true }).catch(() => {});
+  opts?.onProgress?.(100);
   return saved.post;
 }

@@ -59,7 +59,8 @@ import {
   getCachedProducts, 
   getSyncCachedVideos, 
   getSyncCachedCreators, 
-  getSyncCachedProducts 
+  getSyncCachedProducts,
+  onVideosChange
 } from "@/lib/cache";
 
 type Chapter = { title: string; time: number };
@@ -185,6 +186,13 @@ export default function Home() {
       .catch(() => {})
       .finally(() => setAuthResolved(true));
     
+    const offVideos = onVideosChange((list) => {
+      if (Array.isArray(list)) {
+        setVideos(list);
+        setLoaded(true);
+      }
+    });
+
     getCachedVideos()
       .then((data) => {
         const all = Array.isArray(data) ? data : [];
@@ -204,6 +212,8 @@ export default function Home() {
       .then((_products) => {
         if (Array.isArray(_products)) setMerchandise(_products);
       }).catch(() => {});
+
+    return () => { offVideos(); };
   }, []);
 
   useEffect(() => {

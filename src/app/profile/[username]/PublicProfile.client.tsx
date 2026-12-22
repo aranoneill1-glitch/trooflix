@@ -48,7 +48,7 @@ export default function PublicProfilePage() {
   const [merch, setMerch] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   
-  const [activeContentTab, setActiveContentTab] = useState<"Videos" | "Reshares" | "Premium" | "Shop">("Videos");
+  const [activeContentTab, setActiveContentTab] = useState<"All" | "Reshares" | "Premium" | "Shop">("All");
 
   const [contentView, setContentView] = useState<"grid" | "list">("grid");
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
@@ -140,7 +140,7 @@ export default function PublicProfilePage() {
           const hasReshares = reshared.length > 0;
 
           if (hasLongVideos || hasShorts) {
-            setActiveContentTab("Videos");
+            setActiveContentTab("All");
           } else if (hasReshares) {
             setActiveContentTab("Reshares");
           } else if (hasPremium) {
@@ -301,7 +301,7 @@ export default function PublicProfilePage() {
     const isAudio = ["audio", "music", "audiobook", "song", "track", "podcast-audio"].includes(type);
     const isPremium = v.visibility === "premium";
 
-    if (activeContentTab === "Videos") {
+    if (activeContentTab === "All") {
       if (type === "tweet" || isPremium || isAudio) return false;
       return true;
     }
@@ -569,7 +569,7 @@ export default function PublicProfilePage() {
 {/* TABS & CONTENT */}
             <div className="flex items-center justify-between border-b border-white/10 mb-4">
               <div className="flex items-center gap-6 sm:gap-8">
-                {(["Videos", "Reshares", "Premium", "Shop"] as const).map((tab) => {
+                {(["All", "Reshares", "Premium", "Shop"] as const).map((tab) => {
                   const active = activeContentTab === tab;
                   return (
                     <button
@@ -708,7 +708,7 @@ export default function PublicProfilePage() {
                 </div>
               )}
 
-              {activeContentTab === "Videos" && (
+              {activeContentTab === "All" && (
                 <div className="w-full">
                   {filteredVideos.length === 0 ? (
                     <div className="text-center py-20 text-white">No videos found yet.</div>
