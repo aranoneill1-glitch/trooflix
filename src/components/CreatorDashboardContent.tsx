@@ -21,6 +21,7 @@ import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { GripVertical } from "lucide-react";
 import ShortPreviewFrame from "@/components/ShortPreviewFrame";
 import ImageCarousel from "@/components/ImageCarousel";
+import { uploadPhotoPost } from "@/lib/photoPostUpload";
 import VideoFramePicker from "@/components/VideoFramePicker";
 
 const InstagramIcon = ({ size = 16 }: { size?: number }) => (
@@ -324,54 +325,14 @@ export function CreatorDashboardContent({
     const files = Array.from(e.target.files || []);
     e.target.value = "";
     if (!files.length || !user) return;
-    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-    const valid = files.filter((f) => allowed.includes(f.type) && f.size <= 20 * 1024 * 1024);
-    if (valid.length !== files.length) {
-      alert("Only JPG, PNG, WebP, or AVIF images up to 20 MB each are supported.");
-    }
-    if (!valid.length) return;
-    if (valid.length > 10) alert("Uploading the first 10 images (maximum per post).");
+    if (files.length > 10) alert("Uploading the first 10 images (maximum per post).");
 
     setUploadingPhotos(true);
     try {
-      const images: string[] = [];
-      for (const file of valid.slice(0, 10)) {
-        const signed = await fetch("/api/profile-feature/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contentType: file.type, size: file.size }),
-        }).then(async (r) => {
-          const data = await r.json();
-          if (!r.ok) throw new Error(data.error || "Could not prepare upload");
-          return data;
-        });
-
-        await new Promise<void>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("PUT", signed.uploadUrl, true);
-          xhr.setRequestHeader("Content-Type", file.type);
-          xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed"));
-          xhr.onerror = () => reject(new Error("Network error while uploading"));
-          xhr.send(file);
-        });
-        images.push(signed.publicUrl);
-      }
-
-      const saved = await fetch("/api/image-posts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ images, title: "Photos" }),
-      }).then(async (r) => {
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error || "Could not save photo post");
-        return data;
-      });
-
-      invalidateVideosCache();
-      setCreatorVideos((prev) => [saved.post, ...prev]);
+      const post = await uploadPhotoPost(files);
+      setCreatorVideos((prev) => [post, ...prev.filter((v: any) => v.id !== post.id)]);
       setActiveContentTab("Videos");
       setContentView("grid");
-      getCachedVideos({ force: true }).catch(() => {});
     } catch (error: any) {
       alert(error.message || "Could not upload photos.");
     } finally {
@@ -1102,6 +1063,20 @@ export function CreatorDashboardContent({
                 </div>
                 
                 <div className="flex flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={() => { setShowAddContentMenu(false); photoInputRef.current?.click(); }}
+                    className="group relative flex items-center gap-4 bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 hover:border-sky-400/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-sky-500/20 flex items-center justify-center flex-shrink-0 border border-white/10">
+                      <Images className="text-sky-400" size={24} />
+                    </div>
+                    <div className="relative z-10">
+                      <h4 className="font-bold text-white text-base">Upload photo</h4>
+                      <p className="text-xs text-white">Add multiple photos with slide &amp; dots</p>
+                    </div>
+                  </button>
+
                   <Link
                     href="/creator-dashboard/upload"
                     onClick={async () => { const u = await getCachedUser(); if (!u) { window.location.href = "/login"; return; } setShowAddContentMenu(false); }}

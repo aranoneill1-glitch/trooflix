@@ -3,9 +3,11 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell } from "lucide-react";
+import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell, Images } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import NotificationBell from "@/components/NotificationBell";
+import { uploadPhotoPost } from "@/lib/photoPostUpload";
 
 
 import { getCachedUser, getCachedVideos, getSyncCachedVideos, onVideosChange } from "@/lib/cache";
@@ -36,6 +38,19 @@ export default function TopBar({ onMenu }: Props) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [desktopQuery, setDesktopQuery] = useState("");
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  const handlePhotoPicker = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+    if (files.length > 10) toast.info("Uploading the first 10 images (maximum per post)");
+    toast.promise(uploadPhotoPost(files), {
+      loading: "Uploading photos…",
+      success: "Photos posted to your profile and home feed",
+      error: (err: any) => err?.message || "Could not upload photos",
+    });
+  };
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -305,6 +320,15 @@ export default function TopBar({ onMenu }: Props) {
         </div>
       )}
 
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        multiple
+        className="hidden"
+        onChange={handlePhotoPicker}
+      />
+
       {/* CREATE / ADD CONTENT BOTTOM SHEET */}
       <AnimatePresence>
         {showCreateMenu && (
@@ -332,6 +356,20 @@ export default function TopBar({ onMenu }: Props) {
               </div>
               
               <div className="flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => { setShowCreateMenu(false); photoInputRef.current?.click(); }}
+                  className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-sky-400/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden text-left"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-sky-500/20 flex items-center justify-center flex-shrink-0 border border-white/10">
+                    <Images className="text-sky-400" size={24} />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-white">Upload photo</h4>
+                    <p className="text-xs text-white/50">Add multiple photos with slide &amp; dots</p>
+                  </div>
+                </button>
+
                 <Link 
                   href="/creator-dashboard/upload"
                   onClick={async () => { const u = await getCachedUser(); if (!u) { router.push("/login"); return; } setShowCreateMenu(false); }}
