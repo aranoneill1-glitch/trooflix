@@ -40,7 +40,7 @@ function formatCountdown(seconds: number): string {
   return `${m}:${String(r).padStart(2, "0")}`;
 }
 
-function VideoPreview({ video, active, muted, paused, registerRef }: { video: any; active: boolean; muted: boolean; paused: boolean; registerRef?: (el: HTMLVideoElement | null) => void }) {
+function VideoPreview({ video, active, muted, paused, registerRef, onVertical }: { video: any; active: boolean; muted: boolean; paused: boolean; registerRef?: (el: HTMLVideoElement | null) => void; onVertical?: (vertical: boolean) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const src = video.videoUrl || video.bitchuteUrl || "";
   const poster = video.posterUrl || video.backdropUrl || "";
@@ -81,7 +81,18 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
 
   return (
     <>
-      {poster && <img src={poster} alt={video.title || ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+      {poster && (
+        <img
+          src={poster}
+          alt={video.title || ""}
+          loading="lazy"
+          onLoad={(e) => {
+            const img = e.currentTarget;
+            if (img.naturalWidth && img.naturalHeight) onVertical?.(img.naturalHeight > img.naturalWidth);
+          }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
       {src && (
         <video
           ref={ref}
@@ -92,6 +103,7 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
           preload="metadata"
           onLoadedMetadata={(e) => {
             const el = e.currentTarget;
+            if (el.videoWidth && el.videoHeight) onVertical?.(el.videoHeight > el.videoWidth);
             updateRemaining(el);
             if (!active) { try { el.currentTime = 0.05; } catch {} }
           }}
@@ -145,6 +157,7 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
   const [activePreviewId, setActivePreviewId] = useState<number | null>(null);
   const [unmutedVideoId, setUnmutedVideoId] = useState<number | null>(null);
   const [pausedByOverlay, setPausedByOverlay] = useState(false);
+  const [verticalIds, setVerticalIds] = useState<Set<number>>(new Set());
   const pathname = usePathname();
   const cardRefs = useRef<Map<number, HTMLElement>>(new Map());
   const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map());
@@ -296,7 +309,7 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
                 tabIndex={0}
                 onClick={() => onVideoSelect(video)}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onVideoSelect(video); } }}
-                className="relative block w-full aspect-video overflow-hidden bg-[#121216] cursor-pointer"
+                className={`relative block w-full overflow-hidden bg-[#121216] cursor-pointer ${verticalIds.has(video.id) ? "aspect-[10/9]" : "aspect-video"}`}
                 aria-label={`Play ${video.title}`}
               >
                 <VideoPreview
@@ -305,6 +318,15 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
                   muted={unmutedVideoId !== video.id}
                   paused={pausedByOverlay || commentVideoId !== null || menuVideoId === video.id}
                   registerRef={(el) => { if (el) videoRefs.current.set(video.id, el); else videoRefs.current.delete(video.id); }}
+                  onVertical={(vertical) => {
+                    setVerticalIds((prev) => {
+                      const has = prev.has(video.id);
+                      if (has === vertical) return prev;
+                      const next = new Set(prev);
+                      if (vertical) next.add(video.id); else next.delete(video.id);
+                      return next;
+                    });
+                  }}
                 />
                 {!thumb && !(video.videoUrl || video.bitchuteUrl) && (
                   <div className="absolute inset-0 flex items-center justify-center bg-[#121216]">
