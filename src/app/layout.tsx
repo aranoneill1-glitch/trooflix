@@ -14,7 +14,6 @@ import DesktopShell from "@/components/DesktopShell";
 import PWAInstallPopup from "@/components/PWAInstallPopup"; // <-- Import
 import AppThemeProvider from "@/components/AppThemeProvider";
 import { Toaster } from "sonner";
-import { DEFAULT_BACKDROP_COLOR, DEFAULT_BACKDROP_IMAGE } from "@/lib/appTheme";
 
 const geist = Geist({ subsets: ["latin"] });
 
@@ -43,7 +42,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#070709",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({
@@ -55,13 +54,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
         <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-        {/* Paint the default backdrop immediately - never flash black. */}
-        <link rel="preload" as="image" href={DEFAULT_BACKDROP_IMAGE} />
-        <style
-          dangerouslySetInnerHTML={{
-            __html: `html[data-app-theme="default"]{background:${DEFAULT_BACKDROP_COLOR} url("${DEFAULT_BACKDROP_IMAGE}") center top/cover no-repeat}`,
-          }}
-        />
+        <style dangerouslySetInnerHTML={{ __html: `html,body{background:#000000}` }} />
         
         <script
           dangerouslySetInnerHTML={{

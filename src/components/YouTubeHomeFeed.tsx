@@ -31,6 +31,41 @@ const CATEGORIES = [
   "News & Current Events",
 ];
 
+function VideoPreview({ video, active }: { video: any; active: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const src = video.videoUrl || video.bitchuteUrl || "";
+  const poster = video.posterUrl || video.backdropUrl || "";
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (active && src) {
+      el.currentTime = 0;
+      el.play().catch(() => {});
+    } else {
+      el.pause();
+    }
+  }, [active, src]);
+
+  return (
+    <>
+      {poster && <img src={poster} alt={video.title || ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+      {src && (
+        <video
+          ref={ref}
+          src={src}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ opacity: active ? 1 : 0, transition: "opacity 250ms ease" }}
+        />
+      )}
+    </>
+  );
+}
+
 function compactNum(n: number): string {
   if (!n || n < 0) return "0";
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace(/\.0$/, "") + "M";
@@ -58,6 +93,8 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
   const [viewCounts, setViewCounts] = useState<Record<number, number>>({});
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [menuVideoId, setMenuVideoId] = useState<number | null>(null);
+  const [activePreviewId, setActivePreviewId] = useState<number | null>(null);
+  const cardRefs = useRef<Map<number, HTMLElement>>(new Map());
 
   useEffect(() => {
     getCachedUser().then((u: any) => setCurrentUserId(u?.id || null)).catch(() => {});
@@ -82,6 +119,23 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
     const bt = b.createdAt ? new Date(b.createdAt).getTime() : b.id;
     return bt - at;
   });
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) {
+          const id = Number((visible.target as HTMLElement).dataset.videoId);
+          setActivePreviewId(id || null);
+        }
+      },
+      { threshold: [0.55, 0.8] }
+    );
+    cardRefs.current.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [sorted.length]);
 
   const resolveCreator = (v: any) =>
     creators.find((c: any) => String(c.id) === String(v.creatorId))
@@ -124,29 +178,28 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
           const comments = Number(commentCounts[video.id] ?? (commentCounts as any)[String(video.id)] ?? 0);
 
           return (
-            <article key={video.id} className="pb-3">
-              {/* 16:9 thumbnail */}
+            <article
+              key={video.id}
+              className="pb-3"
+              data-video-id={video.id}
+              ref={(el) => { if (el) cardRefs.current.set(video.id, el); else cardRefs.current.delete(video.id); }}
+            >
+              {/* 16:9 thumbnail with first-second video preview */}
               <button
                 type="button"
                 onClick={() => onVideoSelect(video)}
                 className="relative block w-full aspect-video overflow-hidden bg-[#121216]"
                 aria-label={`Play ${video.title}`}
               >
-                {thumb ? (
-                  <img
-                    src={thumb}
-                    alt={video.title || ""}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#121216]">
+                <VideoPreview video={video} active={activePreviewId === video.id} />
+                {!thumb && !(video.videoUrl || video.bitchuteUrl) && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#121216]">
                     <Play size={36} className="text-white/30" />
                   </div>
                 )}
-                <div className="absolute inset-0 bg-black/15" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/65 backdrop-blur-sm ring-1 ring-white/20">
+                <div className="pointer-events-none absolute inset-0 bg-black/10" />
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm ring-1 ring-white/20">
                     <Play size={22} className="ml-0.5 text-white" fill="currentColor" />
                   </div>
                 </div>

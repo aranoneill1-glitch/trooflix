@@ -257,23 +257,15 @@ export function buildAppThemeVars(color: string) {
   } as Record<string, string>;
 }
 
-export function applyAppTheme(color?: string | null) {
-  if (typeof document === "undefined") return;
-  const root = document.documentElement;
-  const resolved = extractThemeColor(color || DEFAULT_APP_THEME_COLOR);
-  if (isDefaultThemeColor(resolved)) {
-    clearAppTheme();
-    return;
-  }
-  const vars = buildAppThemeVars(resolved);
-  root.dataset.appTheme = "custom";
-  for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+// Global app theme is disabled: the app is always black.
+// The user's backdrop choice only affects their own profile background.
+export function applyAppTheme(_color?: string | null) {
+  clearAppTheme();
 }
 
 export function clearAppTheme() {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  // Never fall back to plain black - the global backdrop takes over.
   root.dataset.appTheme = "default";
   ["--app-bg","--app-surface","--app-surface-2","--app-border","--app-accent","--app-theme-color"].forEach((k) => root.style.removeProperty(k));
 }

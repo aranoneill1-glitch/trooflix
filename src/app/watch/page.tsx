@@ -46,6 +46,7 @@ function WatchPlayerInner() {
 
   const [video, setVideo] = useState<VideoItem | null>(null);
   const [creatorName, setCreatorName] = useState("");
+  const [creatorAvatar, setCreatorAvatar] = useState("");
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -77,6 +78,7 @@ function WatchPlayerInner() {
           || (found.uploaderUserId && (String(cr.user_id || "") === String(found.uploaderUserId) || String(cr.ownerUserId || "") === String(found.uploaderUserId)))
         ) as CreatorItem | undefined;
         setCreatorName(c?.name || c?.display_name || "Trooflix Creator");
+        setCreatorAvatar(c?.photoUrl || c?.avatar_url || "");
         setLoading(false);
       })
       .catch(() => { setNotFound(true); setLoading(false); });
@@ -143,6 +145,8 @@ function WatchPlayerInner() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       if (e.key === " " || e.key === "k") { e.preventDefault(); togglePlay(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); skip(10); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); skip(-10); }
@@ -330,7 +334,7 @@ function WatchPlayerInner() {
         videoId={commentsOpen ? Number(videoId) : null}
         open={commentsOpen}
         onClose={() => setCommentsOpen(false)}
-        caption={video ? { name: creatorName, avatar: null, text: video.description || video.title || "" } : undefined}
+        caption={video ? { name: creatorName, avatar: creatorAvatar || null, text: video.description || video.title || "" } : undefined}
       />
     </div>
   );
