@@ -21,7 +21,10 @@ function captureFrame(file: File, time: number): Promise<{ blob: Blob | null; du
     v.playsInline = true;
     v.preload = "auto";
     v.src = url;
+    let settled = false;
     const finish = () => {
+      if (settled) return;
+      settled = true;
       let blob: Blob | null = null;
       try {
         const c = document.createElement("canvas");
@@ -47,8 +50,14 @@ function captureFrame(file: File, time: number): Promise<{ blob: Blob | null; du
     v.addEventListener("loadeddata", () => {
       try { v.currentTime = Math.min(Math.max(time, 0.05), Math.max(0.05, (v.duration || 3) - 0.1)); } catch { finish(); }
     }, { once: true });
-    v.addEventListener("error", () => { URL.revokeObjectURL(url); resolve({ blob: null, duration: 0, width: 0, height: 0 }); }, { once: true });
-    setTimeout(() => { if (v.readyState >= 2) finish(); }, 6000);
+    v.addEventListener("error", () => {
+      if (settled) return;
+      settled = true;
+      URL.revokeObjectURL(url);
+      resolve({ blob: null, duration: 0, width: 0, height: 0 });
+    }, { once: true });
+    // Always settle — never leave the composer stuck on a spinner.
+    setTimeout(finish, 2500);
   });
 }
 
@@ -259,7 +268,7 @@ export default function UploadComposerSheet() {
     }
   };
 
-  const canPublish = Boolean(file && description.trim() && !savingCover);
+  const canPublish = Boolean(file && description.trim());
 
   return (
     <AnimatePresence>
@@ -447,7 +456,7 @@ export default function UploadComposerSheet() {
                 disabled={!canPublish}
                 className={`w-full rounded-2xl py-4 text-[15px] font-black flex items-center justify-center gap-2 transition ${canPublish ? "bg-[#E53945] text-white active:scale-[0.98]" : "bg-white/10 text-white/35 cursor-not-allowed"}`}
               >
-                {savingCover ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
+                <Check size={18} />
                 Post {format === "short" ? "Short to Reels" : "Video to Home"}
               </button>
               <p className="pb-1 text-center text-[11px] text-white/35">
