@@ -50,7 +50,7 @@ export default function PublicProfilePage() {
   
   const [activeContentTab, setActiveContentTab] = useState<"All" | "Reshares" | "Premium" | "Shop">("All");
 
-  const [contentView, setContentView] = useState<"grid" | "list">("grid");
+  const [contentView, setContentView] = useState<"grid" | "list">("list");
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
   const [commentSheetVideoId, setCommentSheetVideoId] = useState<number | null>(null);
   const [likedVideos, setLikedVideos] = useState<Record<number, boolean>>({});
@@ -613,7 +613,7 @@ export default function PublicProfilePage() {
                   <div className="flex flex-col gap-2.5 pb-20">
                     {filteredVideos.map((video) => (
                       <Link key={video.id} href={`/feed?reel=${video.id}&muted=0&playing=1`} onContextMenu={(e) => e.preventDefault()} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 hover:bg-white/[0.08] transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] select-none">
-                        <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
+                        <div className="relative w-36 sm:w-44 aspect-video rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                           {video.posterUrl || video.backdropUrl ? <img src={video.posterUrl || video.backdropUrl} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full flex items-center justify-center"><Repeat2 size={16} className="text-white" /></div>}
                         </div>
                         <ProfileVideoListMeta video={video} />
@@ -642,7 +642,7 @@ export default function PublicProfilePage() {
                   ) : (
                     <div className="flex flex-col gap-2.5 pb-20">
                       {filteredVideos.map((video) => (
-                        <div key={video.id} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 cursor-pointer hover:bg-white/[0.08] transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                        <div key={video.id} className="flex items-start gap-3.5 py-3 border-b border-white/[0.06] cursor-pointer transition hover:bg-white/[0.03]">
                           <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                             <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                           </div>
@@ -755,8 +755,8 @@ export default function PublicProfilePage() {
                         const isImage = type === "image" || (Array.isArray(video.images) && video.images.length > 0);
                         if (isShort) {
                           return (
-                            <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}`} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 hover:bg-white/[0.08] rounded-2xl p-3 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                              <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
+                            <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}`} className="flex items-start gap-3.5 py-3 border-b border-white/[0.06] transition hover:bg-white/[0.03]">
+                              <div className="relative w-20 aspect-[9/16] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                                 <ShortPreviewFrame src={video.videoUrl || video.bitchuteUrl} poster={video.posterUrl || video.backdropUrl} alt="" />
                               </div>
                               <ProfileVideoListMeta video={video} />
@@ -765,8 +765,8 @@ export default function PublicProfilePage() {
                         }
                         if (isImage) {
                           return (
-                            <div key={video.id} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                              <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
+                            <div key={video.id} className="flex items-start gap-3.5 py-3 border-b border-white/[0.06]">
+                              <div className="relative w-36 sm:w-44 aspect-video rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                                 <ImageCarousel images={video.images || [video.posterUrl].filter(Boolean)} className="absolute inset-0 h-full w-full" />
                               </div>
                               <ProfileVideoListMeta video={video} />
@@ -777,8 +777,8 @@ export default function PublicProfilePage() {
                           );
                         }
                         return (
-                          <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}&muted=0&playing=1`} className="flex items-center gap-3 bg-white/[0.05] backdrop-blur-xl border border-white/10 hover:bg-white/[0.08] rounded-2xl p-3 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                            <div className="relative w-14 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
+                          <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}&muted=0&playing=1`} className="flex items-start gap-3.5 py-3 border-b border-white/[0.06] transition hover:bg-white/[0.03]">
+                            <div className="relative w-36 sm:w-44 aspect-video rounded-xl overflow-hidden shrink-0 bg-black/40 border border-white/10">
                               <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                             </div>
                             <ProfileVideoListMeta video={video} />
