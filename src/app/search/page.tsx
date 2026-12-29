@@ -416,19 +416,14 @@ function SearchContent() {
                           const short = isShortVideo(video);
                           const live = isLiveVideo(video);
                           const href = `/feed?reel=${video.id}&muted=1&playing=1`;
-                          const row = Math.floor(i / 3);
-                          const col = i % 3;
-                          const isPreview = (row % 2 === 0 ? col === 2 : col === 0) && Boolean(video.videoUrl);
                           const thumb = video.posterUrl || video.backdropUrl || "";
                           return (
                             <Link key={video.id} href={href} onClick={(e) => { saveRecentSearch(query); openTheaterIfDesktop(e, video); }} className="flex flex-col group">
                               <div className="relative aspect-[3/5] rounded-none lg:rounded-xl overflow-hidden bg-[#1c1c1e] mb-2 md:mb-3 border-0 lg:border border-white/5 shadow-none lg:shadow-lg">
-                                {isPreview ? (
+                                {video.videoUrl ? (
                                   <GridPreviewVideo src={video.videoUrl} poster={thumb} />
-                                ) : thumb ? (
-                                  <GridPoster src={thumb} alt={video.title || ""} className="group-hover:scale-105 transition duration-500" />
                                 ) : (
-                                  <GridPreviewVideo src={video.videoUrl} poster="" />
+                                  <GridPoster src={thumb} alt={video.title || ""} className="group-hover:scale-105 transition duration-500" />
                                 )}
                                 <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition" />
                                 {live && <span className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider bg-[#E53945] text-white px-2 py-0.5 rounded-full">Live</span>}
@@ -485,18 +480,13 @@ function SearchContent() {
                       .map((video, i) => {
                         const short = isShortVideo(video);
                         const href = `/feed?reel=${video.id}&muted=1&playing=1`;
-                        const row = Math.floor(i / 3);
-                        const col = i % 3;
-                        const isPreview = (row % 2 === 0 ? col === 2 : col === 0) && Boolean(video.videoUrl);
                         const thumb = video.posterUrl || video.backdropUrl || "";
                         return (
                           <Link key={video.id} href={href} onClick={(e) => openTheaterIfDesktop(e, video)} className="relative aspect-[3/5] overflow-hidden bg-[#141418] block">
-                            {isPreview ? (
+                            {video.videoUrl ? (
                               <GridPreviewVideo src={video.videoUrl} poster={thumb} />
-                            ) : thumb ? (
-                              <GridPoster src={thumb} alt={video.title || ""} />
                             ) : (
-                              <GridPreviewVideo src={video.videoUrl} poster="" />
+                              <GridPoster src={thumb} alt={video.title || ""} />
                             )}
                           </Link>
                         );
