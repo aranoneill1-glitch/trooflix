@@ -95,7 +95,7 @@ function VideoPreview({ video, active, muted }: { video: any; active: boolean; m
       {(remaining !== null || video.duration) && (
         <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white">
           {active
-            ? `-${remaining !== null ? formatCountdown(remaining) : video.duration}`
+            ? (remaining !== null ? formatCountdown(remaining) : video.duration)
             : video.duration || (remaining !== null ? formatCountdown(remaining) : "")}
         </span>
       )}
