@@ -4,42 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useSpring } from "framer-motion";
-import { Home, User, MessageCircle } from "lucide-react";
+import { Home, CirclePlay, User, MessageCircle } from "lucide-react";
 import { getCachedUser } from "@/lib/cache";
 import { DashboardHeartIcon } from "@/components/StudioWidgets";
 import { createClient } from "@/utils/supabase/client";
-
-/** Hand-drawn / sketched play button for the Reels tab. */
-function SketchedPlayIcon({ size = 26, className }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      {/* rough, slightly imperfect hand-drawn circle */}
-      <path
-        d="M12.1 2.4C17.9 2.2 21.8 6.1 21.7 11.9c.2 5.7-3.8 9.8-9.6 9.7-5.8.2-9.9-3.9-9.8-9.6-.2-5.8 3.9-9.9 9.8-9.6Z"
-        stroke="currentColor"
-        strokeWidth="1.55"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* subtle second sketch stroke */}
-      <path
-        d="M4.2 7.6C6 4.3 8.8 2.8 12.4 2.8"
-        stroke="currentColor"
-        strokeWidth="1.05"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-      {/* sketched play triangle */}
-      <path
-        d="M9.7 8.3c2.1-1.1 4.3.2 5.7 1.9.9 1.1.9 2-.1 3-1.3 1.4-3.2 2.4-5.4 1.6-.5-.2-.6-.8-.5-1.7.1-1.4.1-3.3.3-4.8Z"
-        stroke="currentColor"
-        strokeWidth="1.55"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
@@ -199,7 +167,7 @@ export default function MobileBottomNav() {
         </Link>
 
         <Link href="/feed" data-tab-index={1} className="flex items-center justify-center min-w-0 flex-1 pt-1.5 pb-0" aria-label="Reels">
-          <SketchedPlayIcon size={26} className={isActive("/feed") ? "text-white" : "text-white/45"} />
+          <CirclePlay size={26} strokeWidth={1.8} className={isActive("/feed") ? "text-white" : "text-white/45"} />
         </Link>
 
         <Link
