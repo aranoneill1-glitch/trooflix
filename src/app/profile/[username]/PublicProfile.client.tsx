@@ -739,9 +739,6 @@ export default function PublicProfilePage() {
                         return (
                           <Link key={video.id} href={`/feed?creator_user_id=${encodeURIComponent(profile.user_id)}${resolvedCreatorId ? `&creator_id=${resolvedCreatorId}` : ""}&reel=${video.id}&muted=0&playing=1`} aria-label={`Watch ${video.title}`} className="group relative aspect-[3/4] overflow-hidden bg-[#111114] lg:rounded-xl lg:border lg:border-white/10 lg:shadow-lg">
                             <img src={video.posterUrl || video.backdropUrl} alt="" loading="lazy" className="w-full h-full object-cover" />
-                            <div className="absolute top-2 left-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-sm border border-white/10 text-white shadow-md" title={isPodcast ? "Podcast" : "Long video"}>
-                              {isPodcast ? <Mic size={13} /> : <Film size={13} />}
-                            </div>
                           </Link>
                         );
                       })}
@@ -782,9 +779,6 @@ export default function PublicProfilePage() {
                               <img src={video.posterUrl || video.backdropUrl} alt="" className="w-full h-full object-cover" />
                             </div>
                             <ProfileVideoListMeta video={video} />
-                            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-white">
-                              {isPodcast ? <Mic size={14} /> : <Film size={14} />}
-                            </div>
                           </Link>
                         );
                       })}
