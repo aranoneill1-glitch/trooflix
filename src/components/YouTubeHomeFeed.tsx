@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, MoreHorizontal, Play, Send, User, Volume2, VolumeX, X } from "lucide-react";
 import LikeButton from "@/components/LikeButton";
@@ -39,7 +40,7 @@ function formatCountdown(seconds: number): string {
   return `${m}:${String(r).padStart(2, "0")}`;
 }
 
-function VideoPreview({ video, active, muted }: { video: any; active: boolean; muted: boolean }) {
+function VideoPreview({ video, active, muted, paused, registerRef }: { video: any; active: boolean; muted: boolean; paused: boolean; registerRef?: (el: HTMLVideoElement | null) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const src = video.videoUrl || video.bitchuteUrl || "";
   const poster = video.posterUrl || video.backdropUrl || "";
@@ -52,21 +53,26 @@ function VideoPreview({ video, active, muted }: { video: any; active: boolean; m
   }, [muted, active, src]);
 
   useEffect(() => {
+    registerRef?.(ref.current);
+    return () => registerRef?.(null);
+  }, [src]);
+
+  useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (active && src) {
+    if (active && src && !paused) {
       el.muted = muted;
       el.play().catch(() => {});
     } else {
       el.pause();
       el.muted = true;
       // Freeze on the opening frame so uncentred cards show a still image.
-      if (el.readyState >= 1 && el.currentTime > 0.3) {
+      if (!paused && el.readyState >= 1 && el.currentTime > 0.3) {
         try { el.currentTime = 0.05; } catch {}
       }
-      setRemaining(null);
+      if (!active || paused) setRemaining(null);
     }
-  }, [active, src, muted]);
+  }, [active, src, muted, paused]);
 
   const updateRemaining = (el: HTMLVideoElement) => {
     if (!Number.isFinite(el.duration) || el.duration <= 0) return;
@@ -132,7 +138,51 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
   const [menuVideoId, setMenuVideoId] = useState<number | null>(null);
   const [activePreviewId, setActivePreviewId] = useState<number | null>(null);
   const [unmutedVideoId, setUnmutedVideoId] = useState<number | null>(null);
+  const [pausedByOverlay, setPausedByOverlay] = useState(false);
+  const pathname = usePathname();
   const cardRefs = useRef<Map<number, HTMLElement>>(new Map());
+  const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map());
+
+  // Stop home previews whenever an overlay/modal opens, the tab is hidden, or we leave Home.
+  useEffect(() => {
+    const pause = () => setPausedByOverlay(true);
+    const resume = () => {
+      if (document.visibilityState === "visible") setPausedByOverlay(false);
+    };
+    const onVisibility = () => {
+      if (document.hidden) pause(); else resume();
+    };
+    const onOpenCreate = () => pause();
+    const onCloseCreate = () => resume();
+    const onAnyModal = () => pause();
+
+    window.addEventListener("trooflix:pause-home-previews", pause);
+    window.addEventListener("trooflix:resume-home-previews", resume);
+    window.addEventListener("open-create-menu", onOpenCreate as EventListener);
+    window.addEventListener("close-create-menu", onCloseCreate as EventListener);
+    window.addEventListener("open-tip-modal", onAnyModal as EventListener);
+    window.addEventListener("player-open", onAnyModal as EventListener);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("trooflix:pause-home-previews", pause);
+      window.removeEventListener("trooflix:resume-home-previews", resume);
+      window.removeEventListener("open-create-menu", onOpenCreate as EventListener);
+      window.removeEventListener("close-create-menu", onCloseCreate as EventListener);
+      window.removeEventListener("open-tip-modal", onAnyModal as EventListener);
+      window.removeEventListener("player-open", onAnyModal as EventListener);
+      document.removeEventListener("visibilitychange", onVisibility);
+      // Hard-stop every video element on unmount (route change).
+      videoRefs.current.forEach((v) => { try { v.pause(); v.muted = true; } catch {} });
+      videoRefs.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      setPausedByOverlay(true);
+      videoRefs.current.forEach((v) => { try { v.pause(); v.muted = true; } catch {} });
+    }
+  }, [pathname]);
 
   useEffect(() => {
     getCachedUser().then((u: any) => setCurrentUserId(u?.id || null)).catch(() => {});
@@ -243,7 +293,13 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
                 className="relative block w-full aspect-video overflow-hidden bg-[#121216] cursor-pointer"
                 aria-label={`Play ${video.title}`}
               >
-                <VideoPreview video={video} active={activePreviewId === video.id} muted={unmutedVideoId !== video.id} />
+                <VideoPreview
+                  video={video}
+                  active={activePreviewId === video.id}
+                  muted={unmutedVideoId !== video.id}
+                  paused={pausedByOverlay || commentVideoId !== null || menuVideoId === video.id}
+                  registerRef={(el) => { if (el) videoRefs.current.set(video.id, el); else videoRefs.current.delete(video.id); }}
+                />
                 {!thumb && !(video.videoUrl || video.bitchuteUrl) && (
                   <div className="absolute inset-0 flex items-center justify-center bg-[#121216]">
                     <Play size={36} className="text-white/30" />

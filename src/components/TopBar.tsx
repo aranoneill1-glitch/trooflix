@@ -59,13 +59,29 @@ export default function TopBar({ onMenu }: Props) {
 
   useEffect(() => {
     const openCreateMenu = async () => {
+      window.dispatchEvent(new Event("trooflix:pause-home-previews"));
       const u = await getCachedUser();
-      if (!u) { router.push("/login"); return; }
+      if (!u) { window.dispatchEvent(new Event("trooflix:resume-home-previews")); router.push("/login"); return; }
       setShowCreateMenu(true);
     };
+    const closeCreateMenu = () => {
+      setShowCreateMenu(false);
+      window.dispatchEvent(new Event("trooflix:resume-home-previews"));
+    };
     document.addEventListener("open-create-menu", openCreateMenu);
-    return () => document.removeEventListener("open-create-menu", openCreateMenu);
-  }, []);
+    window.addEventListener("close-create-menu", closeCreateMenu);
+    return () => {
+      document.removeEventListener("open-create-menu", openCreateMenu);
+      window.removeEventListener("close-create-menu", closeCreateMenu);
+    };
+  }, [router]);
+
+  useEffect(() => {
+    if (!showCreateMenu) return;
+    const onEsc = (e: KeyboardEvent) => { if (e.key === "Escape") window.dispatchEvent(new Event("close-create-menu")); };
+    window.addEventListener("keydown", onEsc);
+    return () => window.removeEventListener("keydown", onEsc);
+  }, [showCreateMenu]);
 
   useEffect(() => {
     getCachedUser().then((u) => {
@@ -322,7 +338,7 @@ export default function TopBar({ onMenu }: Props) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setShowCreateMenu(false)}
+              onClick={() => window.dispatchEvent(new Event("close-create-menu"))}
               className="fixed inset-0 z-[300] bg-black/50"
             />
             <motion.div
@@ -335,7 +351,7 @@ export default function TopBar({ onMenu }: Props) {
               <div className="w-12 h-1.5 bg-white/25 rounded-full mx-auto mb-6 lg:hidden" />
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-2xl font-black text-white tracking-tight">Add Content</h3>
-                <button onClick={() => setShowCreateMenu(false)} className="p-2.5 bg-white/10 rounded-full hover:bg-white/15 transition text-white border border-white/15">
+                <button onClick={() => window.dispatchEvent(new Event("close-create-menu"))} className="p-2.5 bg-white/10 rounded-full hover:bg-white/15 transition text-white border border-white/15">
                   <X size={18} />
                 </button>
               </div>
@@ -343,7 +359,7 @@ export default function TopBar({ onMenu }: Props) {
               <div className="flex flex-col gap-3">
                 <Link
                   href="/creator-dashboard/upload/photos"
-                  onClick={() => setShowCreateMenu(false)}
+                  onClick={() => window.dispatchEvent(new Event("close-create-menu"))}
                   className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-sky-400/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden text-left"
                 >
                   <div className="w-12 h-12 rounded-xl bg-sky-500/20 flex items-center justify-center flex-shrink-0 border border-white/10">
@@ -357,7 +373,7 @@ export default function TopBar({ onMenu }: Props) {
 
                 <Link 
                   href="/creator-dashboard/upload"
-                  onClick={async () => { const u = await getCachedUser(); if (!u) { router.push("/login"); return; } setShowCreateMenu(false); }}
+                  onClick={async () => { const u = await getCachedUser(); if (!u) { router.push("/login"); return; } window.dispatchEvent(new Event("close-create-menu")); }}
                   className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-white/20 p-4 rounded-2xl transition-all duration-300 overflow-hidden"
                 >
                   <div className="w-12 h-12 rounded-xl bg-[#E53945]/20 flex items-center justify-center flex-shrink-0 border border-white/10">
@@ -371,7 +387,7 @@ export default function TopBar({ onMenu }: Props) {
 
                 <Link 
                   href="/creator-dashboard/live"
-                  onClick={() => setShowCreateMenu(false)}
+                  onClick={() => window.dispatchEvent(new Event("close-create-menu"))}
                   className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-[#E53945]/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden"
                 >
                   <div className="w-12 h-12 rounded-xl bg-[#E53945]/20 flex items-center justify-center flex-shrink-0 border border-white/10">
@@ -385,7 +401,7 @@ export default function TopBar({ onMenu }: Props) {
 
                 <Link 
                   href="/creator-dashboard/shop"
-                  onClick={() => setShowCreateMenu(false)}
+                  onClick={() => window.dispatchEvent(new Event("close-create-menu"))}
                   className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-purple-400/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden"
                 >
                   <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0 border border-white/10 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
