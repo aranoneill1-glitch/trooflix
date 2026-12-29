@@ -4,7 +4,7 @@ import { getThemeBackdropStyle, parseThemeBackdrop, DEFAULT_BACKDROP_IMAGE } fro
 
 import { useEffect, useState , useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { CreditCard, Wallet, UserPlus, MessageSquare, CheckCircle2, LayoutGrid, List, ShoppingBag, Star, Lock, GripVertical, X, Film, Mic, Video, Music, Images, Repeat2, Heart, MessageCircle, Coins, Eye } from "lucide-react";
+import { CreditCard, Wallet, UserPlus, MessageSquare, CheckCircle2, Check, LayoutGrid, List, ShoppingBag, Star, Lock, GripVertical, X, Film, Mic, Video, Music, Images, Repeat2, Heart, MessageCircle, Coins, Eye } from "lucide-react";
 import CommentSheet from "@/components/CommentSheet";
 import Comments from "@/components/Comments";
 import Link from "next/link";
@@ -467,9 +467,11 @@ export default function PublicProfilePage() {
                   <button
                     onClick={handleFollow}
                     disabled={isSubmittingFollow}
+                    aria-label={isFollowing ? "Following — tap to unfollow" : "Follow"}
+                    title={isFollowing ? "Following" : "Follow"}
                     className={`inline-flex items-center justify-center gap-2 font-bold px-4 py-2.5 rounded-full text-sm transition backdrop-blur-xl border ${isSubmittingFollow ? "opacity-50 cursor-wait" : isFollowing ? "bg-white/[0.08] text-white border-white/15 hover:bg-white/[0.12]" : "bg-white text-black border-white/20 hover:bg-white/90"}`}
                   >
-                    <UserPlus size={16} /> {isFollowing ? "Following" : "Follow"}
+                    {isFollowing ? <Check size={17} strokeWidth={2.6} /> : <><UserPlus size={16} /> Follow</>}
                   </button>
                   {isSubscribed ? (
                     <button onClick={handleCancelSubscription} disabled={cancelLoading} className="inline-flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-red-500/15 text-red-400 font-bold px-4 py-2.5 rounded-full text-sm transition backdrop-blur-xl border border-red-500/25 disabled:opacity-50">
@@ -548,9 +550,11 @@ export default function PublicProfilePage() {
                 <button
                   onClick={handleFollow}
                   disabled={isSubmittingFollow}
+                  aria-label={isFollowing ? "Following — tap to unfollow" : "Follow"}
+                  title={isFollowing ? "Following" : "Follow"}
                   className={`inline-flex items-center justify-center gap-1.5 font-bold px-3 py-2.5 rounded-full text-[13px] transition backdrop-blur-xl border ${isSubmittingFollow ? "opacity-50 cursor-wait" : isFollowing ? "bg-white/[0.08] text-white border-white/15 hover:bg-white/[0.12]" : "bg-white text-black border-white/20 hover:bg-white/90"}`}
                 >
-                  <UserPlus size={15} /> {isFollowing ? "Following" : "Follow"}
+                  {isFollowing ? <Check size={16} strokeWidth={2.6} /> : <><UserPlus size={15} /> Follow</>}
                 </button>
                 {isSubscribed ? (
                   <button onClick={handleCancelSubscription} disabled={cancelLoading} className="inline-flex items-center justify-center gap-1.5 bg-white/[0.08] hover:bg-red-500/15 text-red-400 font-bold px-3 py-2.5 rounded-full text-[13px] transition backdrop-blur-xl border border-red-500/25 disabled:opacity-50">
