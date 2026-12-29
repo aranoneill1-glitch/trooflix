@@ -2,14 +2,13 @@
 
 import { useState, useEffect, useMemo, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Clapperboard, Clock, Filter, ShoppingBag } from "lucide-react";
+import { Clock, Filter } from "lucide-react";
 import Link from "next/link";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import { extractHashtags, videoHashtags } from "@/lib/hashtags";
 import TopBar from "@/components/TopBar";
 import { createClient } from "@/utils/supabase/client";
 import VerifiedBadge from "@/components/VerifiedBadge";
-import { CollabMark } from "@/components/collaborate/CollabUI";
 
 const PRIMARY_CATEGORIES = [
   { name: "Documentaries", color: "bg-[#E13377]/60", image: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=600&auto=format&fit=crop" },
@@ -325,25 +324,6 @@ function SearchContent() {
         <div className="w-full max-w-[1600px] mx-auto px-4 lg:px-10 pt-[calc(env(safe-area-inset-top)+56px)] lg:pt-20 pb-[calc(env(safe-area-inset-bottom)+80px)]">
 
           {/* Search input lives in TopBar on /search */}
-          {/* Quick destinations */}
-          <div className="mb-7 grid w-full max-w-md grid-cols-3 gap-2.5">
-            {[
-              { label: "Reels", href: "/feed", icon: <Clapperboard size={20} strokeWidth={1.8} /> },
-              { label: "Collaborate", href: "/collaborate", icon: <CollabMark size={20} /> },
-              { label: "Market", href: "/merchandise", icon: <ShoppingBag size={20} strokeWidth={1.8} /> },
-            ].map((c) => (
-              <Link
-                key={c.href}
-                href={c.href}
-                className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.06] to-white/[0.01] py-4 transition hover:border-[#E53945]/40 hover:from-[#E53945]/10 active:scale-[0.98]"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition group-hover:border-[#E53945]/50 group-hover:text-[#ff8a91]">
-                  {c.icon}
-                </span>
-                <span className="text-[11px] font-bold tracking-tight text-white/65 transition group-hover:text-white">{c.label}</span>
-              </Link>
-            ))}
-          </div>
 
           {query.trim().length > 0 ? (
             <div className="w-full">
