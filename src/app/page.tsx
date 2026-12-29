@@ -304,7 +304,7 @@ export default function Home() {
   const showingFiltered = activeCategory || activeTab !== "Home" || filtered;
 
   const openReelPlayer = (video: Video) => {
-    router.push(`/feed?reel=${video.id}&muted=0&playing=1`);
+    router.push(`/watch?v=${video.id}`);
   };
 
   const refreshHome = async () => {
