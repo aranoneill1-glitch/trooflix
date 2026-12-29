@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Play, Pause, RotateCcw, RotateCw, Volume2, VolumeX, Maximize, Minimize, Loader2 } from "lucide-react";
+import { Play, Pause, RotateCcw, RotateCw, Volume2, VolumeX, Maximize, Minimize, Loader2, MessageCircle } from "lucide-react";
 import { getCachedVideos, getCachedCreators } from "@/lib/cache";
+import CommentSheet from "@/components/CommentSheet";
 
 type VideoItem = {
   id: number;
@@ -62,6 +63,7 @@ function WatchPlayerInner() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
   const [scrubValue, setScrubValue] = useState(0);
+  const [commentsOpen, setCommentsOpen] = useState(false);
 
   useEffect(() => {
     if (!videoId) { setNotFound(true); setLoading(false); return; }
@@ -314,15 +316,22 @@ function WatchPlayerInner() {
             </button>
             <button
               type="button"
-              onClick={toggleFullscreen}
-              aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
+              onClick={() => setCommentsOpen(true)}
+              aria-label="Comments"
               className="flex h-11 w-11 items-center justify-center text-white active:opacity-60 transition"
             >
-              {isFullscreen ? <Minimize size={24} strokeWidth={1.7} /> : <Maximize size={24} strokeWidth={1.7} />}
+              <MessageCircle size={24} strokeWidth={1.7} />
             </button>
           </div>
         </div>
       </div>
+
+      <CommentSheet
+        videoId={commentsOpen ? Number(videoId) : null}
+        open={commentsOpen}
+        onClose={() => setCommentsOpen(false)}
+        caption={video ? { name: creatorName, avatar: null, text: video.description || video.title || "" } : undefined}
+      />
     </div>
   );
 }
