@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, MoreHorizontal, Play, Send, User, X } from "lucide-react";
+import { MessageCircle, MoreHorizontal, Play, Send, User, Volume2, VolumeX, X } from "lucide-react";
 import LikeButton from "@/components/LikeButton";
 import CommentSheet from "@/components/CommentSheet";
 import { getCachedUser } from "@/lib/cache";
@@ -31,7 +31,7 @@ const CATEGORIES = [
   "News & Current Events",
 ];
 
-function VideoPreview({ video, active }: { video: any; active: boolean }) {
+function VideoPreview({ video, active, muted }: { video: any; active: boolean; muted: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const src = video.videoUrl || video.bitchuteUrl || "";
   const poster = video.posterUrl || video.backdropUrl || "";
@@ -39,11 +39,19 @@ function VideoPreview({ video, active }: { video: any; active: boolean }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    el.muted = muted;
+  }, [muted, active, src]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
     if (active && src) {
       el.currentTime = 0;
+      el.muted = muted;
       el.play().catch(() => {});
     } else {
       el.pause();
+      try { el.currentTime = 0; } catch {}
     }
   }, [active, src]);
 
@@ -54,7 +62,7 @@ function VideoPreview({ video, active }: { video: any; active: boolean }) {
         <video
           ref={ref}
           src={src}
-          muted
+          muted={muted}
           loop
           playsInline
           preload="metadata"
@@ -94,6 +102,7 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [menuVideoId, setMenuVideoId] = useState<number | null>(null);
   const [activePreviewId, setActivePreviewId] = useState<number | null>(null);
+  const [unmutedVideoId, setUnmutedVideoId] = useState<number | null>(null);
   const cardRefs = useRef<Map<number, HTMLElement>>(new Map());
 
   useEffect(() => {
@@ -120,22 +129,34 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
     return bt - at;
   });
 
+  // Autoplay the video card closest to the vertical centre of the screen, muted.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) {
-          const id = Number((visible.target as HTMLElement).dataset.videoId);
-          setActivePreviewId(id || null);
-        }
-      },
-      { threshold: [0.55, 0.8] }
-    );
-    cardRefs.current.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [sorted.length]);
+    let raf = 0;
+    const pickCentered = () => {
+      raf = 0;
+      const center = window.innerHeight / 2;
+      let bestId: number | null = null;
+      let bestDist = Infinity;
+      cardRefs.current.forEach((el, id) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        const dist = Math.abs(r.top + r.height / 2 - center);
+        if (dist < bestDist) { bestDist = dist; bestId = id; }
+      });
+      setActivePreviewId(bestId);
+      // New centred card always starts muted again.
+      setUnmutedVideoId((prev) => (prev !== null && prev !== bestId ? null : prev));
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(pickCentered); };
+    pickCentered();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [sorted.length, category]);
 
   const resolveCreator = (v: any) =>
     creators.find((c: any) => String(c.id) === String(v.creatorId))
@@ -185,30 +206,49 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
               ref={(el) => { if (el) cardRefs.current.set(video.id, el); else cardRefs.current.delete(video.id); }}
             >
               {/* 16:9 thumbnail with first-second video preview */}
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={() => onVideoSelect(video)}
-                className="relative block w-full aspect-video overflow-hidden bg-[#121216]"
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onVideoSelect(video); } }}
+                className="relative block w-full aspect-video overflow-hidden bg-[#121216] cursor-pointer"
                 aria-label={`Play ${video.title}`}
               >
-                <VideoPreview video={video} active={activePreviewId === video.id} />
+                <VideoPreview video={video} active={activePreviewId === video.id} muted={unmutedVideoId !== video.id} />
                 {!thumb && !(video.videoUrl || video.bitchuteUrl) && (
                   <div className="absolute inset-0 flex items-center justify-center bg-[#121216]">
                     <Play size={36} className="text-white/30" />
                   </div>
                 )}
                 <div className="pointer-events-none absolute inset-0 bg-black/10" />
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm ring-1 ring-white/20">
-                    <Play size={22} className="ml-0.5 text-white" fill="currentColor" />
-                  </div>
-                </div>
+                {activePreviewId === video.id && (video.videoUrl || video.bitchuteUrl) && (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    aria-label={unmutedVideoId === video.id ? "Mute preview" : "Unmute preview"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setUnmutedVideoId((prev) => (prev === video.id ? null : video.id));
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        setUnmutedVideoId((prev) => (prev === video.id ? null : video.id));
+                      }
+                    }}
+                    className="absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm ring-1 ring-white/20 transition active:scale-90"
+                  >
+                    {unmutedVideoId === video.id ? <Volume2 size={18} /> : <VolumeX size={18} />}
+                  </span>
+                )}
                 {video.duration && (
-                  <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white">
+                  <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white">
                     {video.duration}
                   </span>
                 )}
-              </button>
+              </div>
 
               {/* Meta + actions */}
               <div className="px-3 pt-2.5">
