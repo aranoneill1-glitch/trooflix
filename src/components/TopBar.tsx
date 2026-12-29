@@ -279,15 +279,6 @@ export default function TopBar({ onMenu }: Props) {
             {/* RIGHT */}
             <div className="ml-auto flex items-center gap-0.5 md:gap-1 shrink-0">
 
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition"
-                aria-label="Search"
-              >
-                <Search size={21} />
-              </button>
-
               <Link href="/merchandise" className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition" aria-label="Shop">
                 <ShoppingBag size={18} />
               </Link>
