@@ -47,7 +47,6 @@ const PAGES = [
   { label: "Wallet", href: "/wallet", icon: Wallet },
   { label: "Creator Studio", href: "/creator-dashboard", icon: Sparkles },
   { label: "Upload", href: "/creator-dashboard/upload", icon: Upload },
-  { label: "Go Live", href: "/creator-dashboard/live", icon: Radio },
 ];
 
 function creatorSlug(c: any) {

@@ -67,6 +67,18 @@ export default function ReelsPage() {
 
       setVideos(ordered);
       setCreators(Array.isArray(cData) ? cData : []);
+
+      // Any long-form video opened via ?reel=<id> belongs in the /watch player,
+      // not the Reels player. Shorts/reels stay here.
+      if (requestedReelId) {
+        const requested = all.find((v: any) => String(v.id) === requestedReelId);
+        const t = String(requested?.type || "").toLowerCase();
+        if (requested && t !== "short" && t !== "reel") {
+          window.location.replace(`/watch?v=${encodeURIComponent(requestedReelId)}`);
+          return;
+        }
+      }
+
       if (ordered[0]) setActiveId(ordered[0].id);
       setLoaded(true);
 

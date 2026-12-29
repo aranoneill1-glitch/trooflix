@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X, Sparkles, ShoppingBag, Radio, Crown, Coins } from "lucide-react";
+import { X, Sparkles, ShoppingBag, Crown, Coins } from "lucide-react";
 import Link from "next/link";
 
 export default function UnlockCreatorToolsPopup() {
@@ -52,21 +52,15 @@ export default function UnlockCreatorToolsPopup() {
           </h2>
 
           <p className="text-sm text-white/60 leading-relaxed mb-6">
-            Buy any coin pack to unlock <span className="text-white font-semibold">Shop</span>, <span className="text-white font-semibold">Live</span>, and <span className="text-white font-semibold">Premium</span>. Your coins go straight to creators — <span className="text-white font-semibold">not us</span>.
+            Buy any coin pack to unlock <span className="text-white font-semibold">Shop</span> and <span className="text-white font-semibold">Premium</span>. Your coins go straight to creators — <span className="text-white font-semibold">not us</span>.
           </p>
 
-          <div className="grid grid-cols-3 gap-2 mb-6">
+          <div className="grid grid-cols-2 gap-2 mb-6">
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-center">
               <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#E53945]/15 text-[#ff6b75]">
                 <ShoppingBag size={16} />
               </div>
               <p className="text-[11px] font-semibold text-white/80">Shop</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-center">
-              <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#E53945]/15 text-[#ff6b75]">
-                <Radio size={16} />
-              </div>
-              <p className="text-[11px] font-semibold text-white/80">Go Live</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-center">
               <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#E53945]/15 text-[#ff6b75]">

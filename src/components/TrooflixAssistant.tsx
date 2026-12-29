@@ -30,7 +30,6 @@ const QUICK_ACTIONS = [
   { label: "Notifications", prompt: "open notifications", icon: Bell },
   { label: "Dashboard", prompt: "open creator dashboard", icon: LayoutDashboard },
   { label: "Upload", prompt: "upload a video", icon: Upload },
-  { label: "Go Live", prompt: "go live", icon: Radio },
 ];
 
 function normalizeAction(a: Action): Action | null {

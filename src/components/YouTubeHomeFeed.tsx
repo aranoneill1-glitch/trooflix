@@ -385,7 +385,7 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
                   <button
                     type="button"
                     onClick={() => {
-                      const url = `${window.location.origin}/feed?reel=${video.id}`;
+                      const url = `${window.location.origin}/watch?v=${video.id}`;
                       if (navigator.share) navigator.share({ title: video.title, url }).catch(() => {});
                       else navigator.clipboard.writeText(url).catch(() => {});
                     }}
@@ -404,7 +404,7 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
                     <button
                       type="button"
                       onClick={() => {
-                        const url = `${window.location.origin}/feed?reel=${video.id}`;
+                        const url = `${window.location.origin}/watch?v=${video.id}`;
                         navigator.clipboard.writeText(url).catch(() => {});
                         setMenuVideoId(null);
                       }}

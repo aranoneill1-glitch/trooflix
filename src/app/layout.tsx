@@ -1,7 +1,6 @@
 import TipModal from "@/components/TipModal";
 import PushNotificationManager from "@/components/PushNotificationManager";
 import GlobalIncomingCall from "@/components/GlobalIncomingCall";
-import GlobalLiveInvite from "@/components/GlobalLiveInvite";
 import TrooflixAssistant from "@/components/TrooflixAssistant";
 import UnlockCreatorToolsPopup from "@/components/UnlockCreatorToolsPopup";
 import type { Metadata, Viewport } from "next";
@@ -80,7 +79,6 @@ export default function RootLayout({
       <body className={`${geist.className} antialiased`}>
         
         <GlobalIncomingCall />
-        <GlobalLiveInvite />
         <TipModal />
         <UnlockCreatorToolsPopup />
         <Toaster theme="dark" position="bottom-right" toastOptions={{ style: { background: "#141419", border: "1px solid rgba(255,255,255,0.1)", color: "#fff" } }} />

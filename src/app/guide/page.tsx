@@ -64,7 +64,6 @@ const ABOUT_FEATURES = [
   { icon: Shield, title: "Freedom of Speech", desc: "A platform built for open expression, without the mainstream noise." },
   { icon: CoinsIcon, title: "Get Rewarded", desc: "Earn from your hard work through tips, support, and creator monetization." },
   { icon: Video, title: "Videos, Shorts & Podcasts", desc: "Create and share long-form videos, reels, and podcasts in one place." },
-  { icon: Radio, title: "Go Live", desc: "Stream live and connect with your audience in real time." },
   { icon: ShoppingBag, title: "Creator Shop", desc: "Sell merch and products directly to your community." },
   { icon: Star, title: "Premium Subscriptions", desc: "Offer exclusive content and build a loyal subscriber base." },
   { icon: MessageCircle, title: "Messages & Community", desc: "Chat, comment, and build real connections with your audience." },
@@ -247,14 +246,6 @@ const SECTIONS: GuideSection[] = [
         how: "Use Dashboard → Import to upload supported export files. Trooflix processes the import, detects media/captions where possible, and creates content entries for you.",
         href: "/creator-dashboard/import",
         cta: "Import content",
-      },
-      {
-        icon: Camera,
-        title: "Go Live",
-        what: "Stream live to your audience with real-time interaction.",
-        how: "Open Go Live from the dashboard/create menu. Set up your camera/mic, choose visibility (everyone or subscribers where available), start streaming, and interact through live chat, likes, and tips. You can also manage guest/invite flows on supported live setups.",
-        href: "/creator-dashboard/live",
-        cta: "Go Live",
       },
       {
         icon: Eye,

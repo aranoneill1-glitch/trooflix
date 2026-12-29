@@ -497,19 +497,6 @@ export default function ManageContentPage() {
                   </div>
                 </button>
 
-                <button
-                  onClick={() => { setShowAddContentMenu(false); router.push("/creator-dashboard/live"); }}
-                  className="group relative flex items-center gap-4 bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 hover:border-[#E53945]/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden text-left w-full shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#E53945]/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="w-12 h-12 rounded-xl bg-[#E53945]/20 flex items-center justify-center flex-shrink-0 shadow-[0_0_15px_rgba(229,57,69,0.2)]">
-                    <Radio className="text-[#E53945]" size={24} />
-                  </div>
-                  <div className="relative z-10">
-                    <h4 className="font-bold text-white text-base">Go Live</h4>
-                    <p className="text-xs text-white/50">Start a live stream with your fans</p>
-                  </div>
-                </button>
               </div>
             </motion.div>
           </>

@@ -372,20 +372,6 @@ export default function TopBar({ onMenu }: Props) {
                 </Link>
 
                 <Link 
-                  href="/creator-dashboard/live"
-                  onClick={() => window.dispatchEvent(new Event("close-create-menu"))}
-                  className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-[#E53945]/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-[#E53945]/20 flex items-center justify-center flex-shrink-0 border border-white/10">
-                    <Radio className="text-[#E53945]" size={24} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white">Go Live</h4>
-                    <p className="text-xs text-white/50">Stream a live Q&A with your fans</p>
-                  </div>
-                </Link>
-
-                <Link 
                   href="/creator-dashboard/shop"
                   onClick={() => window.dispatchEvent(new Event("close-create-menu"))}
                   className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-purple-400/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden"
