@@ -357,19 +357,24 @@ export default function TopBar({ onMenu }: Props) {
               </div>
               
               <div className="flex flex-col gap-3">
-                <Link 
-                  href="/creator-dashboard/upload"
-                  onClick={async () => { const u = await getCachedUser(); if (!u) { router.push("/login"); return; } window.dispatchEvent(new Event("close-create-menu")); }}
-                  className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-white/20 p-4 rounded-2xl transition-all duration-300 overflow-hidden"
+                <button
+                  type="button"
+                  onClick={async () => {
+                    window.dispatchEvent(new Event("close-create-menu"));
+                    const u = await getCachedUser();
+                    if (!u) { router.push("/login"); return; }
+                    window.dispatchEvent(new Event("open-upload-composer"));
+                  }}
+                  className="group relative w-full flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-white/20 p-4 rounded-2xl transition-all duration-300 overflow-hidden text-left"
                 >
                   <div className="w-12 h-12 rounded-xl bg-[#E53945]/20 flex items-center justify-center flex-shrink-0 border border-white/10">
                     <Video className="text-[#E53945]" size={24} />
                   </div>
                   <div>
                     <h4 className="font-bold text-white">Upload Video</h4>
-                    <p className="text-xs text-white/50">Video, podcast, film or documentary</p>
+                    <p className="text-xs text-white/50">Post a video to Home or a Short to Reels</p>
                   </div>
-                </Link>
+                </button>
 
                 <Link 
                   href="/creator-dashboard/live"

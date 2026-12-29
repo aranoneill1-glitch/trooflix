@@ -98,6 +98,11 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
           className="absolute inset-0 h-full w-full object-cover"
         />
       )}
+      {video.__uploading && (
+        <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-[#E53945]/90 px-2.5 py-1 text-[10px] font-bold text-white shadow-lg">
+          Uploading…
+        </span>
+      )}
       {(remaining !== null || video.duration) && (
         <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white">
           {active

@@ -152,6 +152,26 @@ export function invalidateVideosCache() {
   videosFetchedAt = 0;
 }
 
+/** Insert or replace a video at the top of the cached feed and notify listeners. */
+export function upsertCachedVideo(video: Video) {
+  const list = Array.isArray(cachedVideos) ? cachedVideos.slice() : [];
+  const idx = list.findIndex((v) => String(v.id) === String(video.id));
+  if (idx >= 0) list[idx] = video;
+  else list.unshift(video);
+  cachedVideos = list;
+  videosFetchedAt = Date.now();
+  lsSet("videos", list);
+  videosListeners.forEach((fn) => fn(list));
+}
+
+export function removeCachedVideo(id: number | string) {
+  if (!Array.isArray(cachedVideos)) return;
+  const list = cachedVideos.filter((v) => String(v.id) !== String(id));
+  cachedVideos = list;
+  lsSet("videos", list);
+  videosListeners.forEach((fn) => fn(list));
+}
+
 export function onVideosChange(fn: (v: Video[]) => void) {
   videosListeners.add(fn);
   return () => videosListeners.delete(fn);
