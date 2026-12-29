@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell, Images } from "lucide-react";
+import { Menu, Mic, Plus, Search, Video, Radio, X, Play, Tag, ShoppingBag, Sparkles, ArrowLeft, Bell } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationBell from "@/components/NotificationBell";
 
@@ -357,20 +357,6 @@ export default function TopBar({ onMenu }: Props) {
               </div>
               
               <div className="flex flex-col gap-3">
-                <Link
-                  href="/creator-dashboard/upload/photos"
-                  onClick={() => window.dispatchEvent(new Event("close-create-menu"))}
-                  className="group relative flex items-center gap-4 bg-[#1d1d24] hover:bg-[#24242d] border border-white/10 hover:border-sky-400/30 p-4 rounded-2xl transition-all duration-300 overflow-hidden text-left"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-sky-500/20 flex items-center justify-center flex-shrink-0 border border-white/10">
-                    <Images className="text-sky-400" size={24} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white">Upload photo</h4>
-                    <p className="text-xs text-white/50">Add multiple photos with slide &amp; dots</p>
-                  </div>
-                </Link>
-
                 <Link 
                   href="/creator-dashboard/upload"
                   onClick={async () => { const u = await getCachedUser(); if (!u) { router.push("/login"); return; } window.dispatchEvent(new Event("close-create-menu")); }}
