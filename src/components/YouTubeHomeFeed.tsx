@@ -31,10 +31,19 @@ const CATEGORIES = [
   "News & Current Events",
 ];
 
+function formatCountdown(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const s = Math.ceil(seconds);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
 function VideoPreview({ video, active, muted }: { video: any; active: boolean; muted: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const src = video.videoUrl || video.bitchuteUrl || "";
   const poster = video.posterUrl || video.backdropUrl || "";
+  const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -55,8 +64,14 @@ function VideoPreview({ video, active, muted }: { video: any; active: boolean; m
       if (el.readyState >= 1 && el.currentTime > 0.3) {
         try { el.currentTime = 0.05; } catch {}
       }
+      setRemaining(null);
     }
   }, [active, src, muted]);
+
+  const updateRemaining = (el: HTMLVideoElement) => {
+    if (!Number.isFinite(el.duration) || el.duration <= 0) return;
+    setRemaining(Math.max(0, el.duration - el.currentTime));
+  };
 
   return (
     <>
@@ -70,10 +85,19 @@ function VideoPreview({ video, active, muted }: { video: any; active: boolean; m
           playsInline
           preload="metadata"
           onLoadedMetadata={(e) => {
+            updateRemaining(e.currentTarget);
             if (!active) { try { e.currentTarget.currentTime = 0.05; } catch {} }
           }}
+          onTimeUpdate={(e) => { if (active) updateRemaining(e.currentTarget); }}
           className="absolute inset-0 h-full w-full object-cover"
         />
+      )}
+      {(remaining !== null || video.duration) && (
+        <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white">
+          {active
+            ? `-${remaining !== null ? formatCountdown(remaining) : video.duration}`
+            : video.duration || (remaining !== null ? formatCountdown(remaining) : "")}
+        </span>
       )}
     </>
   );
@@ -246,11 +270,6 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
                     className="absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm ring-1 ring-white/20 transition active:scale-90"
                   >
                     {unmutedVideoId === video.id ? <Volume2 size={18} /> : <VolumeX size={18} />}
-                  </span>
-                )}
-                {video.duration && (
-                  <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white">
-                    {video.duration}
                   </span>
                 )}
               </div>
