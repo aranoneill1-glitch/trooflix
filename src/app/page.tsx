@@ -46,7 +46,7 @@ import LikeButton from "@/components/LikeButton";
 import SearchResults from "@/components/SearchResults";
 import DirectoryHome from "@/components/DirectoryHome";
 import DesktopHome from "@/components/DesktopHome";
-import InstagramHomeFeed from "@/components/InstagramHomeFeed";
+import YouTubeHomeFeed from "@/components/YouTubeHomeFeed";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import TextOverlayRenderer from "@/components/TextOverlay";
 import CommentSheet from "@/components/CommentSheet";
@@ -468,11 +468,10 @@ export default function Home() {
             />
           </div>
           <div className="lg:hidden">
-            <InstagramHomeFeed
+            <YouTubeHomeFeed
               videos={videos}
               creators={creators}
               onVideoSelect={handleCardSelect}
-              showWelcome={!user}
               onRefresh={refreshHome}
             />
           </div>
