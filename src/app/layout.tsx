@@ -10,7 +10,6 @@ import "./globals.css";
 import TVNavigation from "@/components/TVNavigation";
 import { SearchProvider } from "@/context/SearchContext";
 import CacheWarmer from "@/components/CacheWarmer";
-import UploadComposerSheet from "@/components/UploadComposerSheet";
 import DesktopShell from "@/components/DesktopShell";
 import PWAInstallPopup from "@/components/PWAInstallPopup"; // <-- Import
 import AppThemeProvider from "@/components/AppThemeProvider";
@@ -121,7 +120,6 @@ export default function RootLayout({
             {children}
           </div>
           <TrooflixAssistant />
-          <UploadComposerSheet />
           <PWAInstallPopup /> {/* <-- ADDED HERE */}
         </SearchProvider>
       </body>
