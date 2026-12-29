@@ -49,11 +49,19 @@ export default function ReelsPage() {
       getCachedCreators().catch(() => []),
     ]).then(([vData, cData]) => {
       const all = Array.isArray(vData) ? vData : [];
+
+      // Every video click opens the unified /watch player.
+      if (requestedReelId) {
+        const requested = all.find((v: any) => String(v.id) === requestedReelId);
+        if (requested) {
+          window.location.replace(`/watch?v=${encodeURIComponent(requestedReelId)}`);
+          return;
+        }
+      }
+
+      // Reels tab shows all videos in full-screen swipe mode.
       const reels = all.filter((v: any) => {
-        const t = String(v.type || "").toLowerCase();
-        const isReel = t === "short" || t === "reel";
-        const isRequested = requestedReelId && String(v.id) === requestedReelId;
-        if (!isReel && !isRequested) return false;
+        if (v.feed_visible === false) return false;
         if (!requestedCreatorUserId && !requestedCreatorId) return true;
         const matchesUser = requestedCreatorUserId && String(v.uploaderUserId || "") === requestedCreatorUserId;
         const matchesCreator = requestedCreatorId && String(v.creatorId || "") === requestedCreatorId;
@@ -67,17 +75,6 @@ export default function ReelsPage() {
 
       setVideos(ordered);
       setCreators(Array.isArray(cData) ? cData : []);
-
-      // Any long-form video opened via ?reel=<id> belongs in the /watch player,
-      // not the Reels player. Shorts/reels stay here.
-      if (requestedReelId) {
-        const requested = all.find((v: any) => String(v.id) === requestedReelId);
-        const t = String(requested?.type || "").toLowerCase();
-        if (requested && t !== "short" && t !== "reel") {
-          window.location.replace(`/watch?v=${encodeURIComponent(requestedReelId)}`);
-          return;
-        }
-      }
 
       if (ordered[0]) setActiveId(ordered[0].id);
       setLoaded(true);

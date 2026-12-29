@@ -45,6 +45,7 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
   const src = video.videoUrl || video.bitchuteUrl || "";
   const poster = video.posterUrl || video.backdropUrl || "";
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [isVertical, setIsVertical] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -81,7 +82,16 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
 
   return (
     <>
-      {poster && <img src={poster} alt={video.title || ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+      {/* Blurred backdrop for vertical 9:16 videos so the card is never bare */}
+      {isVertical && poster && (
+        <img src={poster} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-45" />
+      )}
+      {poster && !isVertical && (
+        <img src={poster} alt={video.title || ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      )}
+      {isVertical && poster && !active && (
+        <img src={poster} alt={video.title || ""} loading="lazy" className="absolute left-1/2 top-1/2 h-[70%] w-auto aspect-[9/16] -translate-x-1/2 -translate-y-1/2 rounded-lg object-cover shadow-[0_8px_30px_rgba(0,0,0,0.6)]" />
+      )}
       {src && (
         <video
           ref={ref}
@@ -91,11 +101,17 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
           playsInline
           preload="metadata"
           onLoadedMetadata={(e) => {
-            updateRemaining(e.currentTarget);
-            if (!active) { try { e.currentTarget.currentTime = 0.05; } catch {} }
+            const el = e.currentTarget;
+            if (el.videoWidth && el.videoHeight) setIsVertical(el.videoHeight > el.videoWidth);
+            updateRemaining(el);
+            if (!active) { try { el.currentTime = 0.05; } catch {} }
           }}
           onTimeUpdate={(e) => { if (active) updateRemaining(e.currentTarget); }}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={
+            isVertical
+              ? "absolute left-1/2 top-1/2 h-[70%] w-auto aspect-[9/16] -translate-x-1/2 -translate-y-1/2 rounded-lg object-cover shadow-[0_8px_30px_rgba(0,0,0,0.6)]"
+              : "absolute inset-0 h-full w-full object-cover"
+          }
         />
       )}
       {video.__uploading && (
@@ -197,10 +213,10 @@ export default function YouTubeHomeFeed({ videos, creators, onVideoSelect, onRef
       .catch(() => {});
   }, []);
 
-  // Long-form videos only — reels/shorts live in their own tab.
+  // All videos appear on Home — vertical and horizontal use the same card & player.
   const longVideos = videos.filter((v: any) => {
     const t = String(v.type || "").toLowerCase();
-    return v.feed_visible !== false && t !== "short" && t !== "reel" && t !== "image" && t !== "Merchandise";
+    return v.feed_visible !== false && t !== "image" && t !== "Merchandise";
   });
 
   const filtered = category === "For You"

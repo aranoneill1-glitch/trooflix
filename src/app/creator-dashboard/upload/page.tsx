@@ -57,10 +57,6 @@ function UploadContent() {
   const isAudio = searchParams.get("kind") === "audio";
 
   const [step, setStep] = useState(1);
-  const postFormatParam = searchParams.get("type");
-  const [postFormat, setPostFormat] = useState<"video" | "short" | null>(
-    postFormatParam === "short" ? "short" : postFormatParam && postFormatParam !== "short" ? "video" : null
-  );
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [mediaDuration, setMediaDuration] = useState(0);
   const [thumbnailBlob, setThumbnailBlob] = useState<Blob | null>(null);
@@ -109,21 +105,14 @@ function UploadContent() {
     setThumbnailBlob(await generateThumbnail(f));
   };
 
-  const totalSteps = isAudio ? 4 : 5;
+  const totalSteps = 4;
 
   const next = () => {
-    if (isAudio) {
-      if (step === 1 && !mediaFile) { setError("Please choose an audio file first."); return; }
-      if (step === 2 && !description.trim()) { setError("Please write a description."); return; }
-      if (step === 3 && !audioType) { setError("Please choose an audio type."); return; }
-      if (step === 4 && !(subCategory || customCategory.trim())) { setError("Please choose or enter a category."); return; }
-    } else {
-      if (step === 1 && !postFormat) { setError("Please choose Video or Short to continue."); return; }
-      if (step === 2 && !mediaFile) { setError("Please choose a video first."); return; }
-      if (step === 3 && !description.trim()) { setError("Please write a description."); return; }
-      if (step === 4 && !mainType) { setError("Please choose a main category."); return; }
-      if (step === 5 && !(subCategory || customCategory.trim())) { setError("Please choose or enter a category."); return; }
-    }
+    if (step === 1 && !mediaFile) { setError(isAudio ? "Please choose an audio file first." : "Please choose a video first."); return; }
+    if (step === 2 && !description.trim()) { setError("Please write a description."); return; }
+    if (step === 3 && !isAudio && !mainType) { setError("Please choose a main category."); return; }
+    if (step === 3 && isAudio && !audioType) { setError("Please choose an audio type."); return; }
+    if (step === 4 && !(subCategory || customCategory.trim())) { setError("Please choose or enter a category."); return; }
     setError("");
     if (step < totalSteps) setStep(step + 1);
     else void publish();
@@ -150,7 +139,7 @@ function UploadContent() {
       }
 
       setProgress(100);
-      const typeToSave = isAudio ? audioType : postFormat === "short" ? "short" : mainType === "short" ? "other" : mainType;
+      const typeToSave = isAudio ? audioType : mainType === "short" ? "other" : mainType;
       const res = await fetch("/api/save-video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -203,41 +192,9 @@ function UploadContent() {
           <span className="w-10 text-right text-xs text-white/40">{step}/{totalSteps}</span>
         </div>
 
-        {step === 1 && !isAudio && (
+        {step === 1 && (
           <div>
-            <h1 className="text-2xl font-black mb-1">What are you posting?</h1>
-            <p className="text-sm text-white/50 mb-6">Pick a format so you know exactly where it will appear.</p>
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={() => { setPostFormat("video"); setError(""); }}
-                className={`w-full p-5 rounded-2xl border text-left transition ${postFormat === "video" ? "bg-[#E53945]/15 border-[#E53945]" : "bg-[#1c1c1e] border-white/10 hover:border-white/25"}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-lg font-black text-white">Video</span>
-                  <span className="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[11px] font-semibold text-white/60">16:9</span>
-                </div>
-                <p className="mt-2 text-sm font-semibold text-white/80">Displayed on the Home page</p>
-                <p className="mt-1 text-xs text-white/45">Best for horizontal (16:9) videos — films, documentaries, podcasts and more.</p>
-              </button>
-
-              <button
-                onClick={() => { setPostFormat("short"); setError(""); }}
-                className={`w-full p-5 rounded-2xl border text-left transition ${postFormat === "short" ? "bg-[#E53945]/15 border-[#E53945]" : "bg-[#1c1c1e] border-white/10 hover:border-white/25"}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-lg font-black text-white">Short / Reel</span>
-                  <span className="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[11px] font-semibold text-white/60">9:16</span>
-                </div>
-                <p className="mt-2 text-sm font-semibold text-white/80">Displayed on the Reels page</p>
-                <p className="mt-1 text-xs text-white/45">Best for vertical (9:16) videos — quick full-screen clips people swipe through.</p>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {(step === (isAudio ? 1 : 2)) && (
-          <div>
-            <h1 className="text-2xl font-black mb-1">{isAudio ? "Upload audio" : `Upload ${postFormat === "short" ? "short" : "video"}`}</h1>
+            <h1 className="text-2xl font-black mb-1">{isAudio ? "Upload audio" : "Upload video"}</h1>
             <p className="text-sm text-white/50 mb-6">{isAudio ? "Choose an audio file from your device." : "Choose a video from your camera roll."}</p>
             <div onClick={() => document.getElementById("upload-media-input")?.click()} className="w-full bg-[#1c1c1e] border border-dashed border-white/20 rounded-2xl p-10 flex flex-col items-center justify-center cursor-pointer hover:border-[#E53945] transition min-h-[240px]">
               {!isAudio && thumbnailBlob ? (
@@ -249,13 +206,12 @@ function UploadContent() {
               )}
               <span className="text-sm font-bold text-white text-center">{mediaFile ? mediaFile.name : (isAudio ? "Tap to choose an audio file" : "Tap to choose a video")}</span>
               {isAudio && <span className="text-xs text-white/40 mt-2">Song, audio podcast, audiobook & more</span>}
-              {!isAudio && <span className="text-xs text-white/40 mt-2">{postFormat === "short" ? "Best for 9:16 vertical clips · Reels page" : "Best for 16:9 horizontal videos · Home page"}</span>}
-            </div>
+                          </div>
             <input id="upload-media-input" type="file" accept={isAudio ? "audio/*" : "video/*"} className="hidden" onChange={e => { void onPick(e.target.files?.[0]); e.target.value = ""; }} />
           </div>
         )}
 
-        {(step === (isAudio ? 2 : 3)) && (
+        {step === 2 && (
           <div>
             <h1 className="text-2xl font-black mb-1">Description</h1>
             <p className="text-sm text-white/50 mb-6">{isAudio ? "Tell people what this audio is about." : "Tell people what this video is about."}</p>
@@ -263,7 +219,7 @@ function UploadContent() {
           </div>
         )}
 
-        {(step === (isAudio ? 3 : 4)) && (
+        {step === 3 && (
           <div>
             <h1 className="text-2xl font-black mb-1">{isAudio ? "Audio type" : "Main category"}</h1>
             <p className="text-sm text-white/50 mb-6">{isAudio ? "What kind of audio is this?" : "What kind of video is this?"}</p>
@@ -281,24 +237,18 @@ function UploadContent() {
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  {MAIN_TYPES.filter(t => (tier === "creator" || t.id === "short") && (postFormat === "short" ? true : t.id !== "short")).map(t => (
+                  {MAIN_TYPES.filter(t => t.id !== "short").map(t => (
                     <button key={t.id} onClick={() => setMainType(t.id)} className={`p-5 rounded-2xl border text-left transition ${mainType === t.id ? "bg-[#E53945]/15 border-[#E53945] text-white" : "bg-[#1c1c1e] border-white/10 text-white/60 hover:border-white/25"}`}>
                       <span className="text-base font-bold">{t.label}</span>
-                      {tier !== "creator" && t.id !== "short" && <span className="block text-[11px] text-white/30 mt-1">Creator only</span>}
                     </button>
                   ))}
                 </div>
-                {tier !== "creator" && (
-                  <Link href="/upgrade" className="block mt-4 text-center text-xs text-[#F06A72] font-semibold">
-                    Upgrade to Creator to upload videos, podcasts, films and documentaries →
-                  </Link>
-                )}
               </>
             )}
           </div>
         )}
 
-        {(step === (isAudio ? 4 : 5)) && (
+        {step === 4 && (
           <div>
             <h1 className="text-2xl font-black mb-1">Sub-category</h1>
             <p className="text-sm text-white/50 mb-6">Pick a topic, or type your own.</p>
