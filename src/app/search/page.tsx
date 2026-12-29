@@ -105,16 +105,35 @@ function scoreMatch(text: string, query: string, terms: string[]) {
   return score;
 }
 
+function GridPoster({ src, alt = "", className = "" }: { src: string; alt?: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [src]);
+  if (!src || failed) {
+    return (
+      <div className="absolute inset-0 h-full w-full bg-gradient-to-br from-[#2a1a1c] via-[#18181b] to-[#0a0a0b]">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center">
+            <div className="ml-0.5 h-0 w-0 border-y-[6px] border-y-transparent border-l-[10px] border-l-white/35" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return <img src={src} alt={alt} className={`absolute inset-0 h-full w-full object-cover ${className}`.trim()} loading="lazy" onError={() => setFailed(true)} />;
+}
+
 function GridPreviewVideo({ src, poster }: { src: string; poster: string }) {
   const ref = useRef<HTMLVideoElement | null>(null);
   const [failed, setFailed] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
 
   useEffect(() => {
     setFailed(false);
+    setPosterFailed(false);
   }, [src, poster]);
 
   useEffect(() => {
-    if (failed) return;
+    if (failed || !src) return;
     const el = ref.current;
     if (!el) return;
     const obs = new IntersectionObserver((entries) => {
@@ -131,28 +150,41 @@ function GridPreviewVideo({ src, poster }: { src: string; poster: string }) {
     return () => obs.disconnect();
   }, [failed, src]);
 
+  const showPoster = Boolean(poster) && !posterFailed;
+  const fallback = (
+    <div className="absolute inset-0 h-full w-full bg-gradient-to-br from-[#2a1a1c] via-[#18181b] to-[#0a0a0b]">
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="h-10 w-10 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center">
+          <div className="ml-0.5 h-0 w-0 border-y-[6px] border-y-transparent border-l-[10px] border-l-white/35" />
+        </div>
+      </div>
+    </div>
+  );
+
   if (failed || !src) {
-    return poster ? (
-      <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-    ) : (
-      <div className="absolute inset-0 h-full w-full bg-gradient-to-br from-white/[0.06] to-black" />
-    );
+    return showPoster ? (
+      <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" onError={() => setPosterFailed(true)} />
+    ) : fallback;
   }
 
   const previewSrc = src.includes("#") ? src : `${src}#t=0.001`;
 
   return (
-    <video
-      ref={ref}
-      src={previewSrc}
-      poster={poster}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      onError={() => setFailed(true)}
-      className="absolute inset-0 h-full w-full object-cover"
-    />
+    <>
+      {showPoster ? (
+        <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" onError={() => setPosterFailed(true)} />
+      ) : fallback}
+      <video
+        ref={ref}
+        src={previewSrc}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        onError={() => setFailed(true)}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    </>
   );
 }
 
@@ -394,7 +426,7 @@ function SearchContent() {
                                 {isPreview ? (
                                   <GridPreviewVideo src={video.videoUrl} poster={thumb} />
                                 ) : thumb ? (
-                                  <img src={thumb} alt="" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                                  <GridPoster src={thumb} alt={video.title || ""} className="group-hover:scale-105 transition duration-500" />
                                 ) : (
                                   <GridPreviewVideo src={video.videoUrl} poster="" />
                                 )}
@@ -462,7 +494,7 @@ function SearchContent() {
                             {isPreview ? (
                               <GridPreviewVideo src={video.videoUrl} poster={thumb} />
                             ) : thumb ? (
-                              <img src={thumb} alt={video.title || ""} className="absolute inset-0 h-full w-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                              <GridPoster src={thumb} alt={video.title || ""} />
                             ) : (
                               <GridPreviewVideo src={video.videoUrl} poster="" />
                             )}

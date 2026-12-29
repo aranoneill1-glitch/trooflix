@@ -101,10 +101,25 @@ function WatchPlayerInner() {
     }, 3500);
   }, [scrubbing]);
 
+  const stopPlayback = useCallback(() => {
+    const v = videoRef.current;
+    if (v) {
+      try { v.pause(); v.muted = true; v.removeAttribute("src"); v.load(); } catch {}
+    }
+    document.querySelectorAll<HTMLVideoElement>("video[data-short-player]").forEach((el) => {
+      try { el.pause(); el.muted = true; } catch {}
+    });
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }, []);
+
   useEffect(() => {
     showControls();
-    return () => { if (hideTimerRef.current) clearTimeout(hideTimerRef.current); };
-  }, [showControls]);
+    return () => {
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+      // Hard-stop audio/video when leaving the full-screen player.
+      stopPlayback();
+    };
+  }, [showControls, stopPlayback]);
 
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
@@ -152,11 +167,11 @@ function WatchPlayerInner() {
       else if (e.key === "ArrowLeft") { e.preventDefault(); skip(-10); }
       else if (e.key === "m") { e.preventDefault(); toggleMute(); }
       else if (e.key === "f") { e.preventDefault(); toggleFullscreen(); }
-      else if (e.key === "Escape") router.back();
+      else if (e.key === "Escape") { stopPlayback(); router.back(); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [togglePlay, skip, toggleMute, toggleFullscreen, router]);
+  }, [togglePlay, skip, toggleMute, toggleFullscreen, stopPlayback, router]);
 
   const src = video?.videoUrl || video?.bitchuteUrl || "";
   const displayTime = scrubbing ? scrubValue : currentTime;
@@ -195,7 +210,7 @@ function WatchPlayerInner() {
       >
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => { stopPlayback(); router.back(); }}
           className="text-[16px] font-semibold text-[#0A84FF] active:opacity-60"
         >
           Done
