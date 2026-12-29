@@ -45,7 +45,6 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
   const src = video.videoUrl || video.bitchuteUrl || "";
   const poster = video.posterUrl || video.backdropUrl || "";
   const [remaining, setRemaining] = useState<number | null>(null);
-  const [isVertical, setIsVertical] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -82,16 +81,7 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
 
   return (
     <>
-      {/* Blurred backdrop for vertical 9:16 videos so the card is never bare */}
-      {isVertical && poster && (
-        <img src={poster} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-45" />
-      )}
-      {poster && !isVertical && (
-        <img src={poster} alt={video.title || ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      )}
-      {isVertical && poster && !active && (
-        <img src={poster} alt={video.title || ""} loading="lazy" className="absolute left-1/2 top-1/2 h-[70%] w-auto aspect-[9/16] -translate-x-1/2 -translate-y-1/2 rounded-lg object-cover shadow-[0_8px_30px_rgba(0,0,0,0.6)]" />
-      )}
+      {poster && <img src={poster} alt={video.title || ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
       {src && (
         <video
           ref={ref}
@@ -102,16 +92,11 @@ function VideoPreview({ video, active, muted, paused, registerRef }: { video: an
           preload="metadata"
           onLoadedMetadata={(e) => {
             const el = e.currentTarget;
-            if (el.videoWidth && el.videoHeight) setIsVertical(el.videoHeight > el.videoWidth);
             updateRemaining(el);
             if (!active) { try { el.currentTime = 0.05; } catch {} }
           }}
           onTimeUpdate={(e) => { if (active) updateRemaining(e.currentTarget); }}
-          className={
-            isVertical
-              ? "absolute left-1/2 top-1/2 h-[70%] w-auto aspect-[9/16] -translate-x-1/2 -translate-y-1/2 rounded-lg object-cover shadow-[0_8px_30px_rgba(0,0,0,0.6)]"
-              : "absolute inset-0 h-full w-full object-cover"
-          }
+          className="absolute inset-0 h-full w-full object-cover"
         />
       )}
       {video.__uploading && (
