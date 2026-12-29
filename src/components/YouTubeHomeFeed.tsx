@@ -39,21 +39,24 @@ function VideoPreview({ video, active, muted }: { video: any; active: boolean; m
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.muted = muted;
+    el.muted = muted || !active;
   }, [muted, active, src]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (active && src) {
-      el.currentTime = 0;
       el.muted = muted;
       el.play().catch(() => {});
     } else {
       el.pause();
-      try { el.currentTime = 0; } catch {}
+      el.muted = true;
+      // Freeze on the opening frame so uncentred cards show a still image.
+      if (el.readyState >= 1 && el.currentTime > 0.3) {
+        try { el.currentTime = 0.05; } catch {}
+      }
     }
-  }, [active, src]);
+  }, [active, src, muted]);
 
   return (
     <>
@@ -62,12 +65,14 @@ function VideoPreview({ video, active, muted }: { video: any; active: boolean; m
         <video
           ref={ref}
           src={src}
-          muted={muted}
+          muted={muted || !active}
           loop
           playsInline
           preload="metadata"
+          onLoadedMetadata={(e) => {
+            if (!active) { try { e.currentTarget.currentTime = 0.05; } catch {} }
+          }}
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ opacity: active ? 1 : 0, transition: "opacity 250ms ease" }}
         />
       )}
     </>
