@@ -32,13 +32,25 @@ function ProfileVideoListMeta({ video }: { video: any }) {
   }, [video.id]);
 
   const views = Number(video.views ?? video.viewCount ?? video.view_count ?? 0) || 0;
+  const rawType = String(video.type || "").trim();
+  const typeLabel = rawType
+    ? rawType.split(/[_-]+/).map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ")
+    : "";
+  const category = String(video.category || "").trim();
 
   return (
     <div className="min-w-0 flex-1 flex flex-col justify-center gap-1.5">
       {/* Row 1: title */}
       <div className="text-[15px] font-extrabold text-white leading-snug line-clamp-2">{video.title}</div>
-      {/* Row 2: counts */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-white">
+      {/* Row 2: video type + category */}
+      {(typeLabel || category) && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-white/55">
+          {typeLabel && <span className="rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-white/75">{typeLabel}</span>}
+          {category && <span className="truncate">{category}</span>}
+        </div>
+      )}
+      {/* Row 3: counts */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-white/85">
         <span className="inline-flex items-center gap-1" title="Likes"><Heart size={14} className="text-white/70" />{formatCount(counts.likes)}</span>
         <span className="inline-flex items-center gap-1" title="Comments"><MessageCircle size={14} className="text-white/70" />{formatCount(counts.comments)}</span>
         <span className="inline-flex items-center gap-1" title="Tips"><Coins size={14} className="text-white/70" />{formatCount(counts.tips)}</span>
