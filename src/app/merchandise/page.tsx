@@ -444,7 +444,7 @@ export default function MarketplacePage() {
               <p className="text-[12px] text-white/40 mt-1">Buy from people you follow. Sell what you create.</p>
             </div>
             <div className="flex items-center gap-2">
-              <Link href="/creator-dashboard/merch" className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/[0.06] border border-white/10 px-3 py-2 text-[12px] font-bold text-white/80 hover:bg-white/[0.1] transition">
+              <Link href="/creator-dashboard/shop" className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/[0.06] border border-white/10 px-3 py-2 text-[12px] font-bold text-white/80 hover:bg-white/[0.1] transition">
                 <Plus size={14} /> Sell
               </Link>
               <button onClick={() => setShowBasket(v => !v)} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] border border-white/10 text-white/80 hover:bg-white/[0.1] transition" aria-label="Basket">
@@ -554,7 +554,7 @@ export default function MarketplacePage() {
             <p className="mt-2 text-sm text-white/45 max-w-sm mx-auto">
               {searchQuery ? `No results for "${searchQuery}". Try a different search or filter.` : "Be the first to list something on the Trooflix marketplace."}
             </p>
-            <Link href="/creator-dashboard/merch" className="inline-flex mt-5 items-center gap-2 rounded-full bg-[#E53945] px-5 py-3 text-sm font-bold text-white hover:bg-[#d32f3c] transition">
+            <Link href="/creator-dashboard/shop" className="inline-flex mt-5 items-center gap-2 rounded-full bg-[#E53945] px-5 py-3 text-sm font-bold text-white hover:bg-[#d32f3c] transition">
               <Plus size={16} /> Create a listing
             </Link>
           </div>
@@ -658,7 +658,7 @@ export default function MarketplacePage() {
 
         {/* Floating sell CTA (mobile) */}
         <Link
-          href="/creator-dashboard/merch"
+          href="/creator-dashboard/shop"
           className="sm:hidden fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+86px)] z-[120] inline-flex items-center gap-2 rounded-full bg-[#E53945] px-4 py-3 text-sm font-black text-white shadow-[0_10px_30px_rgba(229,57,69,0.35)]"
         >
           <Plus size={16} /> Sell
