@@ -1,33 +1,206 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import TopBar from "@/components/TopBar";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import { ArrowLeft, ShoppingBag, Search, X, Plus, ArrowRight, Heart } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import OpportunityCard from "@/components/opportunities/OpportunityCard";
+import {
+  ArrowLeft, Search, X, Heart, Share2, ShoppingBag, Plus, MapPin,
+  Star, BadgeCheck, Calendar, Clock, Package, Download, Video, Users,
+  ChevronRight, SlidersHorizontal, Bookmark, Sparkles, Store
+} from "lucide-react";
 
-export default function MerchandisePage() {
+type ListingType = "physical" | "digital" | "course" | "live_session" | "one_on_one" | "service" | "opportunity";
+
+type FeedItem = {
+  key: string;
+  kind: "product" | "opportunity";
+  id: string | number;
+  type: ListingType;
+  title: string;
+  description: string;
+  priceLabel: string;
+  priceCents?: number;
+  media: string[];
+  sellerId?: string | number;
+  sellerName: string;
+  sellerAvatar: string;
+  sellerSlug: string;
+  sellerVerified?: boolean;
+  socialProof: string;
+  ratingAvg?: number;
+  ratingCount?: number;
+  createdAt?: string;
+  location?: string;
+  stock?: number;
+  raw: any;
+};
+
+const TYPE_FILTERS = [
+  { key: "all", label: "All" },
+  { key: "physical", label: "Merch" },
+  { key: "digital", label: "Digital" },
+  { key: "course", label: "Courses" },
+  { key: "live_session", label: "Live & 1:1" },
+  { key: "opportunity", label: "Opportunities" },
+] as const;
+
+function normalizeType(p: any): ListingType {
+  const t = String(p?.type || p?.metadata?.listing_type || "physical").toLowerCase();
+  if (t.includes("digital")) return "digital";
+  if (t.includes("course") || t.includes("workshop")) return "course";
+  if (t.includes("live")) return "live_session";
+  if (t.includes("one") || t.includes("1:1") || t.includes("service") || t.includes("coaching")) return "one_on_one";
+  if (t.includes("opportun")) return "opportunity";
+  return "physical";
+}
+
+function typeLabel(type: ListingType) {
+  switch (type) {
+    case "digital": return "Digital";
+    case "course": return "Course";
+    case "live_session": return "Live session";
+    case "one_on_one": return "1:1 service";
+    case "service": return "Service";
+    case "opportunity": return "Opportunity";
+    default: return "Merch";
+  }
+}
+
+function ctaLabel(type: ListingType) {
+  switch (type) {
+    case "digital": return "Get instant access";
+    case "course": return "View course";
+    case "live_session": return "Book spot";
+    case "one_on_one": return "Book session";
+    case "service": return "Book";
+    case "opportunity": return "View opportunity";
+    default: return "Buy";
+  }
+}
+
+function TypeIcon({ type, size = 14 }: { type: ListingType; size?: number }) {
+  const cls = "shrink-0";
+  if (type === "digital") return <Download size={size} className={cls} />;
+  if (type === "course") return <Sparkles size={size} className={cls} />;
+  if (type === "live_session") return <Video size={size} className={cls} />;
+  if (type === "one_on_one") return <Users size={size} className={cls} />;
+  if (type === "opportunity") return <Store size={size} className={cls} />;
+  return <Package size={size} className={cls} />;
+}
+
+function money(cents?: number, currency = "£") {
+  if (cents == null || Number.isNaN(Number(cents))) return "Free";
+  return `${currency}${(Number(cents) / 100).toFixed(2)}`;
+}
+
+function timeAgo(iso?: string) {
+  if (!iso) return "";
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
+function productSocialProof(p: any) {
+  const sales = Number(p?.metadata?.sales_count || p?.sales_count || 0);
+  if (sales > 0) return `${sales.toLocaleString()} sold`;
+  const stock = Number(p?.inventory_count ?? p?.stock ?? 0);
+  if (stock > 0 && stock <= 10) return `Only ${stock} left`;
+  if (p?.created_at) return `Listed ${timeAgo(p.created_at)}`;
+  return "New on Trooflix";
+}
+
+function opportunityPriceLabel(o: any) {
+  if (o.compensation === "paid") return o.amount_tc ? `${Number(o.amount_tc).toLocaleString()} TC` : "Paid";
+  if (o.compensation === "revshare") return "Revenue share";
+  if (o.compensation === "unpaid") return "Unpaid";
+  return "Open to discuss";
+}
+
+function MediaBlock({ item, priority = false }: { item: FeedItem; priority?: boolean }) {
+  const src = item.media[0] || "";
+  const video = /\.(mp4|webm|mov)(\?|$)/i.test(src);
+  const ref = useRef<HTMLVideoElement | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => { setFailed(false); }, [src]);
+
+  useEffect(() => {
+    if (!video || !ref.current || failed) return;
+    const el = ref.current;
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { el.play().catch(() => {}); }
+        else { el.pause(); }
+      });
+    }, { threshold: 0.35 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [video, failed, src]);
+
+  if (!src || failed) {
+    return (
+      <div className="absolute inset-0 bg-gradient-to-br from-[#2a1a1c] via-[#18181b] to-[#0a0a0b] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-white/25">
+          <ShoppingBag size={34} />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">Trooflix Marketplace</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (video) {
+    return (
+      <video
+        ref={ref}
+        src={src}
+        muted
+        loop
+        playsInline
+        preload={priority ? "metadata" : "metadata"}
+        poster={item.media[1] || undefined}
+        onError={() => setFailed(true)}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    );
+  }
+
+  return <img src={src} alt={item.title} className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} onError={() => setFailed(true)} />;
+}
+
+export default function MarketplacePage() {
   const router = useRouter();
   const [products, setProducts] = useState<any[]>([]);
+  const [opportunities, setOpportunities] = useState<any[]>([]);
+  const [creatorProfiles, setCreatorProfiles] = useState<any[]>([]);
+  const [followingIds, setFollowingIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<"All" | "Merchandise" | "Opportunities">("All");
-  const [opportunities, setOpportunities] = useState<any[]>([]);
-  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [activeFilter, setActiveFilter] = useState<(typeof TYPE_FILTERS)[number]["key"]>("all");
+  const [followedOnly, setFollowedOnly] = useState(false);
+  const [selected, setSelected] = useState<FeedItem | null>(null);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [basket, setBasket] = useState<any[]>([]);
-  const [creatorProfiles, setCreatorProfiles] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
   const [wishlistedIds, setWishlistedIds] = useState<number[]>([]);
-  const [showWishlist, setShowWishlist] = useState(false);
+  const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
+  const [showBuyModal, setShowBuyModal] = useState(false);
+  const [buyLoading, setBuyLoading] = useState(false);
+  const [shipping, setShipping] = useState({ name: "", address: "", city: "", postalCode: "", country: "" });
+  const [buyError, setBuyError] = useState("");
+  const [showBasket, setShowBasket] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.from("profiles").select("user_id, username, avatar_url, display_name").not("avatar_url", "is", null)
+    supabase.from("profiles").select("user_id, username, avatar_url, display_name, verification_tick").not("avatar_url", "is", null)
       .then(({ data }) => { if (data) setCreatorProfiles(data); });
 
     fetch("/api/products/global")
@@ -44,37 +217,165 @@ export default function MerchandisePage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) {
-        setUser(data.user);
-        fetch(`/api/wishlist?userId=${data.user.id}`)
-          .then(r => r.json())
-          .then(d => {
-            if (d.items) setWishlistedIds(d.items.map((i: any) => i.id));
-          });
-      }
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      setUser(data.user);
+      fetch(`/api/wishlist?userId=${data.user.id}`)
+        .then(r => r.json())
+        .then(d => { if (d.items) setWishlistedIds(d.items.map((i: any) => i.id)); })
+        .catch(() => {});
+      // best-effort follows (may not exist in all schemas)
+      try {
+        const { data: follows } = await supabase.from("follows").select("following_id").eq("follower_id", data.user.id);
+        if (Array.isArray(follows)) setFollowingIds(new Set(follows.map((f: any) => String(f.following_id))));
+      } catch {}
     });
   }, []);
 
   useEffect(() => {
     const stored = localStorage.getItem("trooflix_basket");
-    if (stored) {
-      try { setBasket(JSON.parse(stored)); } catch (e) {}
-    }
+    if (stored) { try { setBasket(JSON.parse(stored)); } catch {} }
+    const saved = localStorage.getItem("trooflix_market_saved");
+    if (saved) { try { setSavedKeys(new Set(JSON.parse(saved))); } catch {} }
   }, []);
 
-  const [showBuyModal, setShowBuyModal] = useState(false);
-  const [buyLoading, setBuyLoading] = useState(false);
-  const [shipping, setShipping] = useState({ name: "", address: "", city: "", postalCode: "", country: "" });
-  const [buyError, setBuyError] = useState("");
+  const profileMap = useMemo(() => {
+    const m = new Map<string, any>();
+    for (const p of creatorProfiles) m.set(String(p.user_id), p);
+    return m;
+  }, [creatorProfiles]);
 
-  const openBuyModal = () => {
-    setShowBuyModal(true);
-    setBuyError("");
+  const feedItems: FeedItem[] = useMemo(() => {
+    const items: FeedItem[] = [];
+
+    for (const p of products) {
+      const type = normalizeType(p);
+      const profile = profileMap.get(String(p.creator_id));
+      const sellerName = p.creatorName || profile?.display_name || profile?.username || "Trooflix Creator";
+      const sellerAvatar = p.creatorPhoto || profile?.avatar_url || "";
+      const sellerSlug = p.creatorSlug || profile?.username || "";
+      const media = [p.image_url, ...(Array.isArray(p?.metadata?.images) ? p.metadata.images : [])].filter(Boolean);
+      const ratingAvg = Number(p?.metadata?.rating_avg || 0) || undefined;
+      const ratingCount = Number(p?.metadata?.rating_count || 0) || undefined;
+      items.push({
+        key: `product-${p.id}`,
+        kind: "product",
+        id: p.id,
+        type,
+        title: p.name || "Untitled listing",
+        description: p.description || "",
+        priceLabel: money(p.price_cents),
+        priceCents: p.price_cents,
+        media,
+        sellerId: p.creator_id,
+        sellerName,
+        sellerAvatar,
+        sellerSlug,
+        sellerVerified: Boolean(profile?.verification_tick && profile.verification_tick !== "none"),
+        socialProof: ratingCount ? `${ratingAvg?.toFixed(1)} ★ (${ratingCount})` : productSocialProof(p),
+        ratingAvg,
+        ratingCount,
+        createdAt: p.created_at,
+        stock: p.inventory_count ?? p.stock,
+        raw: p,
+      });
+    }
+
+    for (const o of opportunities) {
+      const owner = o.owner || {};
+      items.push({
+        key: `opportunity-${o.id}`,
+        kind: "opportunity",
+        id: o.id,
+        type: "opportunity",
+        title: o.title || "Opportunity",
+        description: o.description || "",
+        priceLabel: opportunityPriceLabel(o),
+        media: [],
+        sellerId: owner.user_id,
+        sellerName: owner.display_name || "Trooflix Creator",
+        sellerAvatar: owner.avatar_url || "",
+        sellerSlug: owner.username || "",
+        socialProof: o.location ? `${o.location === "remote" ? "Remote" : o.location === "hybrid" ? "Hybrid" : "In person"}${o.created_at ? ` · ${timeAgo(o.created_at)}` : ""}` : (o.created_at ? `Posted ${timeAgo(o.created_at)}` : "Open now"),
+        createdAt: o.created_at,
+        location: o.location,
+        raw: o,
+      });
+    }
+
+    // Ranking: followed sellers first, then rating/sales signal, then recency
+    return items.sort((a, b) => {
+      const af = a.sellerId && followingIds.has(String(a.sellerId)) ? 1 : 0;
+      const bf = b.sellerId && followingIds.has(String(b.sellerId)) ? 1 : 0;
+      if (bf !== af) return bf - af;
+      const as = (a.ratingCount || 0) + (Number(a.raw?.metadata?.sales_count || 0) > 0 ? 5 : 0);
+      const bs = (b.ratingCount || 0) + (Number(b.raw?.metadata?.sales_count || 0) > 0 ? 5 : 0);
+      if (bs !== as) return bs - as;
+      const at = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const bt = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return bt - at;
+    });
+  }, [products, opportunities, profileMap, followingIds]);
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return feedItems.filter((item) => {
+      const typeMatch =
+        activeFilter === "all" ? true :
+        activeFilter === "live_session" ? (item.type === "live_session" || item.type === "one_on_one" || item.type === "service") :
+        item.type === activeFilter;
+      if (!typeMatch) return false;
+      if (followedOnly && !(item.sellerId && followingIds.has(String(item.sellerId)))) return false;
+      if (!q) return true;
+      const hay = `${item.title} ${item.description} ${item.sellerName} ${typeLabel(item.type)} ${item.raw?.category || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [feedItems, searchQuery, activeFilter, followedOnly, followingIds]);
+
+  const toggleSave = async (e: React.MouseEvent | null, item: FeedItem) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    // for real merch products keep existing wishlist API
+    if (item.kind === "product") {
+      if (!user) { alert("Please log in to save items."); return; }
+      const productId = Number(item.id);
+      const isWishlisted = wishlistedIds.includes(productId);
+      setWishlistedIds(prev => isWishlisted ? prev.filter(id => id !== productId) : [...prev, productId]);
+      await fetch("/api/wishlist", {
+        method: isWishlisted ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, productId }),
+      }).catch(() => {});
+      return;
+    }
+    // opportunities/local save
+    setSavedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(item.key)) next.delete(item.key); else next.add(item.key);
+      try { localStorage.setItem("trooflix_market_saved", JSON.stringify([...next])); } catch {}
+      return next;
+    });
   };
 
+  const isSaved = (item: FeedItem) => item.kind === "product" ? wishlistedIds.includes(Number(item.id)) : savedKeys.has(item.key);
+
+  const shareItem = async (e: React.MouseEvent | null, item: FeedItem) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    const url = item.kind === "opportunity"
+      ? `${window.location.origin}/opportunities/${item.id}`
+      : `${window.location.origin}/merchandise?item=${item.id}`;
+    const title = item.title;
+    if (navigator.share) {
+      try { await navigator.share({ title, text: item.description?.slice(0, 120) || title, url }); return; } catch {}
+    }
+    try { await navigator.clipboard.writeText(url); alert("Link copied"); } catch {}
+  };
+
+  const openBuyModal = () => { setShowBuyModal(true); setBuyError(""); };
+
   const handleBuyCoins = async () => {
-    if (!selectedProduct) return;
+    if (!selected || selected.kind !== "product") return;
     if (!shipping.name || !shipping.address || !shipping.city || !shipping.postalCode || !shipping.country) {
       setBuyError("Please fill in all shipping details.");
       return;
@@ -82,345 +383,463 @@ export default function MerchandisePage() {
     setBuyLoading(true);
     setBuyError("");
     try {
-      const user = await createClient().auth.getUser();
-      if (!user.data.user) { router.push("/login"); return; }
+      const auth = await createClient().auth.getUser();
+      if (!auth.data.user) { router.push("/login"); return; }
       const res = await fetch("/api/wallet/buy-merch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.data.user.id, productId: selectedProduct.id, shipping }),
+        body: JSON.stringify({ userId: auth.data.user.id, productId: selected.id, shipping }),
       });
       const data = await res.json();
       if (res.ok) {
         alert("Order placed! Order code: " + data.orderCode);
         setShowBuyModal(false);
-        setSelectedProduct(null);
+        setSelected(null);
         window.location.href = "/orders";
       } else {
         setBuyError(data.error || "Purchase failed.");
       }
-    } catch (e: any) { setBuyError("Network error."); }
+    } catch { setBuyError("Network error."); }
     finally { setBuyLoading(false); }
   };
 
   const addToBasket = (product: any) => {
     const newBasket = [...basket];
-    const existing = newBasket.find(item => item.id === product.id);
-    if (existing) {
-      existing.quantity += 1;
-    } else {
-      newBasket.push({ ...product, quantity: 1, metadata: product.metadata || {} });
-    }
+    const existing = newBasket.find((item) => item.id === product.id);
+    if (existing) existing.quantity += 1;
+    else newBasket.push({ ...product, quantity: 1, metadata: product.metadata || {} });
     setBasket(newBasket);
     localStorage.setItem("trooflix_basket", JSON.stringify(newBasket));
-    alert(`Added "${product.name}" to your basket!`);
   };
 
-  const toggleWishlist = async (e: React.MouseEvent, productId: number) => {
-    e.stopPropagation();
-    if (!user) return alert("Please log in to add to wishlist.");
-    
-    const isWishlisted = wishlistedIds.includes(productId);
-    setWishlistedIds(prev => isWishlisted ? prev.filter(id => id !== productId) : [...prev, productId]);
-    
-    try {
-      if (isWishlisted) {
-        await fetch(`/api/wishlist?userId=${user.id}&productId=${productId}`, { method: "DELETE" });
-      } else {
-        await fetch("/api/wishlist", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: user.id, productId })
-        });
-      }
-    } catch (e) { console.error("Wishlist error:", e); }
+  const handlePrimaryAction = (item: FeedItem) => {
+    if (item.kind === "opportunity") {
+      router.push(`/opportunities/${item.id}`);
+      return;
+    }
+    if (item.type === "physical") {
+      setSelected(item);
+      setSelectedImageIdx(0);
+      openBuyModal();
+      return;
+    }
+    // Digital/course/live/1:1: open detail with clear next step (booking/access flow phase 2)
+    setSelected(item);
+    setSelectedImageIdx(0);
   };
 
-  const filteredProducts = useMemo(() => {
-    let result = products.filter((p) => p.type?.toLowerCase() !== "book");
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(p => p.name?.toLowerCase().includes(q) || p.creatorName?.toLowerCase().includes(q));
-    }
-    if (showWishlist) {
-      result = result.filter(p => wishlistedIds.includes(p.id));
-    }
-    return result;
-  }, [products, searchQuery, showWishlist, wishlistedIds]);
-
-  const filteredOpportunities = useMemo(() => {
-    let result = opportunities.filter(o => o.status === "open" || o.myApplication || o.owner_id === user?.id);
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(o => o.title?.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q));
-    }
-    return result;
-  }, [opportunities, searchQuery, user?.id]);
+  const basketCount = basket.reduce((s, i) => s + (i.quantity || 1), 0);
 
   return (
-    <main className="min-h-screen bg-[#09090B] text-white pb-24 lg:pb-20 font-sans selection:bg-[#E53945]/30">
+    <main className="min-h-screen bg-[#09090B] text-white pb-24 font-sans">
       <TopBar />
-      
-      <div className="pt-[calc(env(safe-area-inset-top)+72px)] px-4 md:px-8 max-w-7xl mx-auto">
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div>
-            <p className="text-[10px] md:text-xs tracking-[0.35em] text-[#E53945] font-semibold mb-1 uppercase">Explore Merchandise</p>
-            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white">
-              Creators <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-[#E53945]">Market</span>
-            </h1>
-          </div>
-          <div className="flex items-center gap-2 shrink-0 pt-1">
-            <button
-              onClick={() => setShowWishlist((v) => !v)}
-              aria-label="Show wishlist"
-              className={`relative p-2.5 border rounded-full transition ${showWishlist ? "bg-[#E53945]/20 border-[#E53945] text-[#F06A72]" : "bg-white/[0.04] border-white/10 text-white/70 hover:bg-white/10 hover:text-white"}`}
-            >
-              <Heart size={18} fill={showWishlist ? "currentColor" : "none"} />
-              {wishlistedIds.length > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#E53945] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-[#09090B]">
-                  {wishlistedIds.length}
-                </span>
-              )}
-            </button>
-            <Link href="/basket" aria-label="Open basket" className="relative p-2.5 bg-white/[0.04] border border-white/10 rounded-full hover:bg-white/10 transition text-white/70 hover:text-white">
-              <ShoppingBag size={18} />
-              {basket.length > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#E53945] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-[#09090B]">
-                  {basket.length}
-                </span>
-              )}
-            </Link>
-          </div>
-        </div>
 
-        <div className="flex items-center gap-2 mb-4">
-          {(["All", "Merchandise", "Opportunities"] as const).map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)} className={"px-4 py-2 rounded-full font-bold text-sm transition " + (activeTab === tab ? "bg-white text-black" : "bg-white/[0.04] border border-white/10 text-white/70 hover:text-white hover:bg-white/10")}>{tab}</button>
-          ))}
-        </div>
-      </div>
-
-      {/* SEARCH & ACTIONS ROW */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-2">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
-          
-          {/* Search Bar */}
-          <div className="relative w-full max-w-lg group">
-            <div className="absolute inset-0 bg-[#E53945]/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full pointer-events-none" />
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 group-focus-within:text-[#E53945] transition-colors z-10" size={18} />
-            <input
-              type="text"
-              placeholder={`Search ${activeTab === "All" ? "the marketplace" : activeTab.toLowerCase()}...`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="relative z-10 w-full bg-[#0f0f12] border border-white/10 rounded-full py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#E53945] transition-all shadow-xl"
-            />
-          </div>
-          
-          {/* Item count */}
-          <div className="text-xs font-bold text-white/40 uppercase tracking-widest hidden md:block">
-            {activeTab === "Opportunities" ? filteredOpportunities.length : filteredProducts.length} Items
-          </div>
-        </div>
-
-      </div>
-
-      {/* MARKETPLACE CONTENT */}
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="w-8 h-8 border-4 border-[#E53945]/30 border-t-[#E53945] rounded-full animate-spin" />
-        </div>
-      ) : (
-        <>
-          {(activeTab === "All" || activeTab === "Opportunities") && (
-            <div className="max-w-7xl mx-auto px-4 md:px-8 mb-10">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-black text-white">Opportunities</h2>
-                {activeTab === "All" && (
-                  <button onClick={() => setActiveTab("Opportunities")} className="text-xs font-bold text-white/40 transition hover:text-white">View all →</button>
-                )}
-              </div>
-              {filteredOpportunities.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-5 py-10 text-center text-sm text-white/35">
-                  No opportunities yet.
-                </div>
-              ) : (
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {(activeTab === "All" ? filteredOpportunities.slice(0, 4) : filteredOpportunities).map((o) => (
-                    <OpportunityCard key={o.id} o={o} />
-                  ))}
-                </div>
-              )}
-              {activeTab === "Opportunities" && (
-                <Link href="/opportunities/new" className="mt-3 flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.05] py-3.5 text-[13px] font-bold text-white transition hover:bg-white/[0.1]">
-                  <Plus size={15} /> Post an opportunity
-                </Link>
-              )}
+      <div className="relative z-10 w-full max-w-[760px] mx-auto px-0 sm:px-4 pt-[calc(env(safe-area-inset-top)+56px)] lg:pt-20">
+        {/* Header */}
+        <div className="px-4 sm:px-0 mb-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ff8a91]/80">Trooflix</p>
+              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white">Marketplace</h1>
+              <p className="text-[12px] text-white/40 mt-1">Buy from people you follow. Sell what you create.</p>
             </div>
-          )}
-
-          {(activeTab === "All" || activeTab === "Merchandise") && (
-            <>
-              {activeTab === "All" && (
-                <div className="max-w-7xl mx-auto px-4 md:px-8">
-                  <h2 className="mb-4 text-lg font-black text-white">Merchandise</h2>
-                </div>
-              )}
-              {filteredProducts.length === 0 ? (
-                <div className="text-center py-24 px-4">
-                  <ShoppingBag className="mx-auto text-white/20 mb-4" size={48} />
-                  <h3 className="text-xl font-bold text-white mb-2">No items found</h3>
-                  <p className="text-white/50 text-sm">
-                    {searchQuery ? `We couldn't find anything matching "${searchQuery}".` : `No merchandise listed yet.`}
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-[2px] lg:gap-3">
-                  {filteredProducts.map((p) => (
-                    <div
-                      key={p.id}
-                      onClick={() => { setSelectedProduct(p); setSelectedImageIdx(0); }}
-                      className="relative aspect-square bg-[#141418] cursor-pointer overflow-hidden"
-                    >
-                      <img
-                        src={p.image_url}
-                        alt={p.name}
-                        className="w-full h-full object-cover"
-                      />
-                      <button
-                        className={`absolute top-2 right-2 p-1.5 rounded-full shadow-md transition ${wishlistedIds.includes(p.id) ? "bg-[#E53945] text-white" : "bg-black/45 text-white"}`}
-                        onClick={(e) => toggleWishlist(e, p.id)}
-                        aria-label={wishlistedIds.includes(p.id) ? "Remove from wishlist" : "Add to wishlist"}
-                      >
-                        <Heart size={12} fill={wishlistedIds.includes(p.id) ? "currentColor" : "none"} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </>
-      )}
-
-      {/* PRODUCT MODAL */}
-      {showBuyModal && selectedProduct && (
-        <div className="fixed inset-0 z-[10000] bg-black/90 flex items-center justify-center p-4" onClick={() => setShowBuyModal(false)}>
-          <div className="bg-[#1c1c1e] border border-white/10 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-4 border-b border-white/10">
-              <h2 className="text-lg font-black text-white">Buy {selectedProduct.name}</h2>
-              <button onClick={() => setShowBuyModal(false)} className="p-2 bg-white/5 hover:bg-white/10 rounded-full">
-                <X size={18} className="text-white" />
+            <div className="flex items-center gap-2">
+              <Link href="/creator-dashboard/merch" className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/[0.06] border border-white/10 px-3 py-2 text-[12px] font-bold text-white/80 hover:bg-white/[0.1] transition">
+                <Plus size={14} /> Sell
+              </Link>
+              <button onClick={() => setShowBasket(v => !v)} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] border border-white/10 text-white/80 hover:bg-white/[0.1] transition" aria-label="Basket">
+                <ShoppingBag size={18} />
+                {basketCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-[#E53945] px-1 text-[10px] font-bold text-white flex items-center justify-center">{basketCount}</span>}
               </button>
             </div>
-            <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-              <div className="bg-black/40 border border-white/10 rounded-xl p-4">
-                <p className="text-xs text-white/50 mb-1">Total</p>
-                <p className="text-2xl font-black text-green-400">${(selectedProduct.price_cents / 100).toFixed(2)}</p>
-              </div>
+          </div>
 
-              <div>
-                <p className="text-xs font-bold text-white/60 uppercase tracking-wider mb-2">Shipping Details</p>
-                <div className="space-y-2">
-                  <input placeholder="Full Name" value={shipping.name} onChange={e => setShipping({...shipping, name: e.target.value})} className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#E53945]" />
-                  <input placeholder="Address" value={shipping.address} onChange={e => setShipping({...shipping, address: e.target.value})} className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#E53945]" />
-                  <div className="flex gap-2">
-                    <input placeholder="City" value={shipping.city} onChange={e => setShipping({...shipping, city: e.target.value})} className="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#E53945]" />
-                    <input placeholder="Postal Code" value={shipping.postalCode} onChange={e => setShipping({...shipping, postalCode: e.target.value})} className="w-1/2 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#E53945]" />
+          {/* Search */}
+          <div className="mt-4 flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products, courses, creators..."
+                className="w-full rounded-2xl bg-white/[0.05] border border-white/10 pl-9 pr-9 py-3 text-[14px] text-white placeholder:text-white/30 outline-none focus:border-white/20"
+              />
+              {searchQuery && (
+                <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 hover:text-white" aria-label="Clear search">
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+            <button
+              onClick={() => setFollowedOnly(v => !v)}
+              className={`shrink-0 inline-flex items-center gap-2 rounded-2xl border px-3 py-3 text-[12px] font-bold transition ${followedOnly ? "bg-[#E53945]/15 border-[#E53945]/40 text-[#ffb3b8]" : "bg-white/[0.05] border-white/10 text-white/60 hover:text-white"}`}
+              title="From people you follow"
+            >
+              <Users size={15} />
+              <span className="hidden sm:inline">Following</span>
+            </button>
+          </div>
+
+          {/* Filters */}
+          <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+            {TYPE_FILTERS.map((f) => {
+              const active = activeFilter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  onClick={() => setActiveFilter(f.key)}
+                  className={`shrink-0 rounded-full px-4 py-2 text-[12px] font-bold transition ${active ? "bg-white text-black" : "bg-white/[0.06] text-white/70 hover:bg-white/[0.1] hover:text-white border border-white/[0.06]"}`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Basket drawer */}
+        {showBasket && (
+          <div className="mx-4 sm:mx-0 mb-4 rounded-2xl border border-white/10 bg-[#141418] p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-black text-white">Basket</h2>
+              <button onClick={() => setShowBasket(false)} className="text-white/40 hover:text-white"><X size={16} /></button>
+            </div>
+            {basket.length === 0 ? (
+              <p className="text-sm text-white/40">Your basket is empty.</p>
+            ) : (
+              <div className="space-y-3">
+                {basket.map((item) => (
+                  <div key={item.id} className="flex items-center gap-3">
+                    <div className="h-12 w-12 rounded-lg bg-white/5 overflow-hidden shrink-0">
+                      {item.image_url ? <img src={item.image_url} alt="" className="h-full w-full object-cover" /> : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-white truncate">{item.name}</p>
+                      <p className="text-xs text-white/45">Qty {item.quantity} · {money(item.price_cents)}</p>
+                    </div>
+                    <button onClick={() => {
+                      const next = basket.filter((b) => b.id !== item.id);
+                      setBasket(next); localStorage.setItem("trooflix_basket", JSON.stringify(next));
+                    }} className="text-white/35 hover:text-white"><X size={14} /></button>
                   </div>
-                  <input placeholder="Country" value={shipping.country} onChange={e => setShipping({...shipping, country: e.target.value})} className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#E53945]" />
+                ))}
+                <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                  <span className="text-sm text-white/60">Total</span>
+                  <span className="text-sm font-black text-white">{money(basket.reduce((s, i) => s + (Number(i.price_cents) || 0) * (i.quantity || 1), 0))}</span>
                 </div>
               </div>
+            )}
+          </div>
+        )}
 
-              {buyError && <p className="text-xs text-red-400 font-semibold">{buyError}</p>}
+        {/* Feed */}
+        {loading ? (
+          <div className="space-y-4 px-4 sm:px-0">
+            {[0,1,2].map((i) => (
+              <div key={i} className="overflow-hidden rounded-none sm:rounded-3xl border-y sm:border border-white/[0.06] bg-[#141418] animate-pulse">
+                <div className="aspect-[4/5] bg-white/[0.05]" />
+                <div className="p-4 space-y-3">
+                  <div className="h-4 w-2/3 rounded bg-white/[0.06]" />
+                  <div className="h-3 w-1/3 rounded bg-white/[0.05]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="mx-4 sm:mx-0 rounded-3xl border border-white/[0.07] bg-[#141418] px-6 py-16 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.05] text-white/40">
+              <ShoppingBag size={24} />
+            </div>
+            <h2 className="text-lg font-black text-white">Nothing here yet</h2>
+            <p className="mt-2 text-sm text-white/45 max-w-sm mx-auto">
+              {searchQuery ? `No results for "${searchQuery}". Try a different search or filter.` : "Be the first to list something on the Trooflix marketplace."}
+            </p>
+            <Link href="/creator-dashboard/merch" className="inline-flex mt-5 items-center gap-2 rounded-full bg-[#E53945] px-5 py-3 text-sm font-bold text-white hover:bg-[#d32f3c] transition">
+              <Plus size={16} /> Create a listing
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4 sm:gap-5">
+            {filtered.map((item, index) => (
+              <article key={item.key} className="overflow-hidden rounded-none sm:rounded-3xl border-y sm:border border-white/[0.07] bg-[#111113] shadow-[0_10px_40px_rgba(0,0,0,0.25)]">
+                {/* Media */}
+                <button
+                  type="button"
+                  onClick={() => { setSelected(item); setSelectedImageIdx(0); }}
+                  className="relative block w-full aspect-[4/5] sm:aspect-[4/4.6] bg-[#18181b] overflow-hidden text-left"
+                  aria-label={`Open ${item.title}`}
+                >
+                  <MediaBlock item={item} priority={index < 2} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/10" />
+                  <div className="absolute top-3 left-3 flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/90">
+                      <TypeIcon type={item.type} size={12} />
+                      {typeLabel(item.type)}
+                    </span>
+                    {item.sellerId && followingIds.has(String(item.sellerId)) && (
+                      <span className="inline-flex items-center rounded-full bg-[#E53945]/85 backdrop-blur-md px-2.5 py-1 text-[10px] font-bold text-white">Following</span>
+                    )}
+                  </div>
+                  <div className="absolute top-3 right-3">
+                    <button
+                      type="button"
+                      onClick={(e) => toggleSave(e, item)}
+                      className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md border transition ${isSaved(item) ? "bg-[#E53945] border-[#E53945] text-white" : "bg-black/35 border-white/15 text-white hover:bg-black/55"}`}
+                      aria-label={isSaved(item) ? "Saved" : "Save"}
+                    >
+                      <Heart size={18} fill={isSaved(item) ? "currentColor" : "none"} />
+                    </button>
+                  </div>
 
-              <div className="pt-2">
-                <button onClick={handleBuyCoins} disabled={buyLoading} className="w-full py-3.5 bg-[#D4AF37] hover:bg-[#b8952b] disabled:opacity-50 text-black font-bold text-sm rounded-xl transition flex items-center justify-center gap-2">
-                  <ShoppingBag size={16} /> {buyLoading ? "Processing..." : "Pay with TrooCoins"}
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                    <div className="flex items-end justify-between gap-4">
+                      <div className="min-w-0">
+                        <h2 className="text-[20px] sm:text-[24px] font-black leading-tight text-white line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">{item.title}</h2>
+                        <p className="mt-1.5 text-[12px] sm:text-[13px] text-white/75 line-clamp-1">{item.socialProof}</p>
+                      </div>
+                      <div className="shrink-0 rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 px-3 py-2">
+                        <p className="text-[17px] sm:text-[20px] font-black text-white leading-none">{item.priceLabel}</p>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Seller + actions */}
+                <div className="px-4 py-3.5 sm:px-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <Link
+                      href={item.sellerSlug ? `/profile/${item.sellerSlug}` : "#"}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex items-center gap-3 min-w-0"
+                    >
+                      <div className="h-9 w-9 rounded-full overflow-hidden bg-white/10 border border-white/10 shrink-0">
+                        {item.sellerAvatar ? (
+                          <img src={item.sellerAvatar} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="h-full w-full flex items-center justify-center text-xs font-bold text-white/50">{(item.sellerName || "T")[0]}</div>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[13px] font-bold text-white truncate">{item.sellerName}</span>
+                          {item.sellerVerified && <BadgeCheck size={14} className="text-[#4da3ff] shrink-0" />}
+                        </div>
+                        <p className="text-[11px] text-white/40 truncate">
+                          {item.sellerSlug ? `@${item.sellerSlug}` : "Trooflix creator"}
+                          {item.location ? ` · ${item.location}` : ""}
+                        </p>
+                      </div>
+                    </Link>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => shareItem(e, item)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] border border-white/10 text-white/70 hover:text-white hover:bg-white/[0.09] transition"
+                        aria-label="Share"
+                      >
+                        <Share2 size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handlePrimaryAction(item)}
+                        className="inline-flex items-center gap-2 rounded-full bg-white text-black px-4 py-2.5 text-[12px] font-black hover:bg-white/90 transition"
+                      >
+                        {ctaLabel(item.type)}
+                        <ChevronRight size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {/* Floating sell CTA (mobile) */}
+        <Link
+          href="/creator-dashboard/merch"
+          className="sm:hidden fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+86px)] z-[120] inline-flex items-center gap-2 rounded-full bg-[#E53945] px-4 py-3 text-sm font-black text-white shadow-[0_10px_30px_rgba(229,57,69,0.35)]"
+        >
+          <Plus size={16} /> Sell
+        </Link>
+      </div>
+
+      {/* Listing detail */}
+      {selected && !showBuyModal && (
+        <div className="fixed inset-0 z-[400] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
+          <div className="w-full sm:max-w-2xl max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#121214] border border-white/10 shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-[#121214]/95 backdrop-blur border-b border-white/[0.06]">
+              <button onClick={() => setSelected(null)} className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/80 hover:text-white"><ArrowLeft size={18} /></button>
+              <div className="flex items-center gap-2">
+                <button onClick={(e) => shareItem(e, selected)} className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/80 hover:text-white" aria-label="Share"><Share2 size={16} /></button>
+                <button onClick={(e) => toggleSave(e, selected)} className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${isSaved(selected) ? "bg-[#E53945] border-[#E53945] text-white" : "bg-white/[0.06] border-white/10 text-white/80 hover:text-white"}`} aria-label="Save">
+                  <Heart size={16} fill={isSaved(selected) ? "currentColor" : "none"} />
                 </button>
               </div>
             </div>
+
+            <div className="relative aspect-[4/5] sm:aspect-[4/4.2] bg-[#18181b]">
+              <MediaBlock item={{ ...selected, media: [selected.media[selectedImageIdx] || selected.media[0] || "", ...selected.media.slice(1)] }} priority />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+              {selected.media.length > 1 && (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                  {selected.media.slice(0, 6).map((_, i) => (
+                    <button key={i} onClick={() => setSelectedImageIdx(i)} className={`h-1.5 rounded-full transition-all ${i === selectedImageIdx ? "w-5 bg-white" : "w-1.5 bg-white/40"}`} aria-label={`Image ${i + 1}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white/70">
+                    <TypeIcon type={selected.type} size={12} /> {typeLabel(selected.type)}
+                  </span>
+                  <h2 className="mt-3 text-2xl font-black text-white leading-tight">{selected.title}</h2>
+                  <p className="mt-2 text-[13px] text-white/55">{selected.socialProof}</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-2xl font-black text-white">{selected.priceLabel}</p>
+                  {selected.stock != null && selected.type === "physical" && (
+                    <p className="mt-1 text-[11px] text-white/40">{selected.stock > 0 ? `${selected.stock} in stock` : "Sold out"}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Seller */}
+              <Link href={selected.sellerSlug ? `/profile/${selected.sellerSlug}` : "#"} className="mt-5 flex items-center gap-3 rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3">
+                <div className="h-11 w-11 rounded-full overflow-hidden bg-white/10 border border-white/10 shrink-0">
+                  {selected.sellerAvatar ? <img src={selected.sellerAvatar} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full flex items-center justify-center text-sm font-bold text-white/50">{(selected.sellerName || "T")[0]}</div>}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-bold text-white truncate">{selected.sellerName}</span>
+                    {selected.sellerVerified && <BadgeCheck size={15} className="text-[#4da3ff] shrink-0" />}
+                  </div>
+                  <p className="text-[12px] text-white/40 truncate">{selected.sellerSlug ? `@${selected.sellerSlug}` : "Trooflix creator"} · View profile</p>
+                </div>
+                <ChevronRight size={16} className="text-white/30 shrink-0" />
+              </Link>
+
+              {/* Description */}
+              <div className="mt-5">
+                <h3 className="text-sm font-bold text-white mb-2">About this listing</h3>
+                <p className="text-[14px] leading-relaxed text-white/68 whitespace-pre-wrap">{selected.description || "No description provided yet."}</p>
+              </div>
+
+              {/* Type-specific info */}
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="rounded-2xl bg-white/[0.04] border border-white/[0.06] p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/35 mb-1">Type</p>
+                  <p className="text-sm font-semibold text-white flex items-center gap-2"><TypeIcon type={selected.type} size={14} /> {typeLabel(selected.type)}</p>
+                </div>
+                <div className="rounded-2xl bg-white/[0.04] border border-white/[0.06] p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/35 mb-1">{selected.kind === "opportunity" ? "Location" : "Delivery"}</p>
+                  <p className="text-sm font-semibold text-white">
+                    {selected.kind === "opportunity"
+                      ? (selected.location === "remote" ? "Remote" : selected.location === "hybrid" ? "Hybrid" : "In person")
+                      : selected.type === "physical" ? "Physical delivery / pickup"
+                      : selected.type === "digital" ? "Instant digital access"
+                      : selected.type === "course" ? "Online access"
+                      : "Booking / scheduling"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Trust */}
+              <div className="mt-5 rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
+                <div className="flex items-center gap-2 text-[#ffcf70] mb-2">
+                  <Star size={14} fill="currentColor" />
+                  <span className="text-sm font-bold text-white">{selected.ratingAvg ? selected.ratingAvg.toFixed(1) : "New"}</span>
+                  <span className="text-xs text-white/35">{selected.ratingCount ? `(${selected.ratingCount} reviews)` : "No reviews yet"}</span>
+                </div>
+                <p className="text-[12px] text-white/40 leading-relaxed">Reviews and seller ratings appear here after purchases are completed. Trooflix protects buyers with order records and support.</p>
+              </div>
+
+              {/* Actions */}
+              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                {selected.kind === "product" && selected.type === "physical" && (
+                  <button
+                    onClick={() => addToBasket(selected.raw)}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.05] px-5 py-3.5 text-sm font-bold text-white hover:bg-white/[0.09] transition"
+                  >
+                    <ShoppingBag size={16} /> Add to basket
+                  </button>
+                )}
+                <button
+                  onClick={() => handlePrimaryAction(selected)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E53945] px-5 py-3.5 text-sm font-black text-white hover:bg-[#d32f3c] transition"
+                >
+                  {ctaLabel(selected.type)} <ChevronRight size={16} />
+                </button>
+              </div>
+
+              {selected.kind === "product" && selected.type !== "physical" && (
+                <p className="mt-3 text-[11px] text-white/35 leading-relaxed">
+                  Digital access, course delivery, and booking flows are being rolled out. For now, this listing opens the details and the seller can fulfill access manually after purchase/contact.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       )}
 
-      {selectedProduct && (() => {
-        const meta = selectedProduct.metadata && typeof selectedProduct.metadata === "object" ? selectedProduct.metadata : {};
-        const images = [selectedProduct.image_url, ...(Array.isArray(meta.images) ? meta.images : [])].filter(Boolean);
-        const activeImage = images[selectedImageIdx] || images[0];
-        const shippingLocal = meta.shipping_local_cents != null ? Number(meta.shipping_local_cents) / 100 : null;
-        const shippingIntl = meta.shipping_international_cents != null ? Number(meta.shipping_international_cents) / 100 : null;
-        return (
-        <div className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setSelectedProduct(null)}>
-          <div className="bg-white/[0.08] backdrop-blur-2xl border border-white/15 rounded-t-[30px] sm:rounded-[30px] w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col relative shadow-[0_24px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]" onClick={e => e.stopPropagation()}>
-            <button onClick={() => setSelectedProduct(null)} className="absolute top-3 right-3 z-20 p-2 bg-black/45 hover:bg-black/65 border border-white/10 rounded-full text-white transition">
-              <X size={18} />
-            </button>
-
-            <div className="overflow-y-auto">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-                <div className="bg-black/30">
-                  <div className="aspect-square relative">
-                    {activeImage ? <img src={activeImage} alt={selectedProduct.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-white/20"><ShoppingBag size={40} /></div>}
-                  </div>
-                  {images.length > 1 && (
-                    <div className="flex gap-2 p-3 overflow-x-auto">
-                      {images.map((img: string, idx: number) => (
-                        <button key={idx} onClick={() => setSelectedImageIdx(idx)} className={`w-14 h-14 rounded-xl overflow-hidden border shrink-0 ${idx === selectedImageIdx ? "border-[#E53945]" : "border-white/10"}`}>
-                          <img src={img} alt="" className="w-full h-full object-cover" />
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-5 md:p-6">
-                  <p className="text-2xl font-black text-[#1DB954] mb-1">${(selectedProduct.price_cents / 100).toFixed(2)}</p>
-                  <h2 className="text-xl font-bold text-white mb-2 leading-tight">{selectedProduct.name}</h2>
-                  <p className="text-sm text-white/60 mb-4 leading-relaxed">{selectedProduct.description || "No description provided."}</p>
-
-                  <div className="grid grid-cols-2 gap-2 mb-4 text-xs">
-                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Condition</p><p className="font-semibold text-white capitalize">{meta.condition || "new"}</p></div>
-                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Quantity</p><p className="font-semibold text-white">{selectedProduct.stock ?? selectedProduct.inventory_count ?? 0} available</p></div>
-                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Size</p><p className="font-semibold text-white">{meta.size || "—"}</p></div>
-                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Colour</p><p className="font-semibold text-white">{meta.colour || "—"}</p></div>
-                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Local shipping</p><p className="font-semibold text-white">{shippingLocal == null ? "—" : `$${shippingLocal.toFixed(2)}`}</p></div>
-                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">International shipping</p><p className="font-semibold text-white">{shippingIntl == null ? "—" : `$${shippingIntl.toFixed(2)}`}</p></div>
-                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Age restricted</p><p className="font-semibold text-white">{meta.age_restricted ? "Yes" : "No"}</p></div>
-                    <div className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2"><p className="text-white/40 mb-0.5">Returns</p><p className="font-semibold text-white">{meta.returns_accepted === false ? "No returns" : "Accepts returns"}</p></div>
-                  </div>
-
-                  <Link href={`/profile/${selectedProduct.creatorSlug}`} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:bg-white/[0.08] transition group mb-4">
-                    <div className="flex items-center gap-2.5">
-                      {selectedProduct.creatorPhoto ? (
-                        <img src={selectedProduct.creatorPhoto} className="w-9 h-9 rounded-full object-cover border border-white/10" />
-                      ) : (
-                        <div className="w-9 h-9 rounded-full bg-[#E53945] flex items-center justify-center font-bold text-white text-xs">
-                          {selectedProduct.creatorName?.charAt(0) || "C"}
-                        </div>
-                      )}
-                      <div className="flex flex-col">
-                        <p className="text-sm font-bold text-white group-hover:text-[#E53945] transition-colors">{selectedProduct.creatorName}</p>
-                        <p className="text-[11px] text-white/50">Visit Store</p>
-                      </div>
-                    </div>
-                    <ArrowRight size={14} className="text-white/30 group-hover:text-white transition" />
-                  </Link>
-
-                  <div className="flex gap-2">
-                    <button onClick={() => addToBasket(selectedProduct)} className="flex-1 flex items-center justify-center gap-1.5 py-3 bg-white/[0.08] hover:bg-white/[0.12] text-white text-sm font-bold rounded-xl transition border border-white/10">
-                      <Plus size={16} /> Add to Basket
-                    </button>
-                    <button onClick={openBuyModal} className="flex-1 py-3 bg-[#E53945] hover:bg-[#d12e39] text-white text-sm font-bold rounded-xl transition shadow-[0_0_15px_rgba(229,57,69,0.3)]">
-                      Buy Now
-                    </button>
-                  </div>
-                </div>
+      {/* Buy / shipping modal (physical merch) */}
+      {showBuyModal && selected && selected.kind === "product" && (
+        <div className="fixed inset-0 z-[450] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) setShowBuyModal(false); }}>
+          <div className="w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#121214] border border-white/10 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-lg font-black text-white">Checkout</h3>
+                <p className="text-xs text-white/40 mt-0.5">Pay with Trooflix coins</p>
               </div>
+              <button onClick={() => setShowBuyModal(false)} className="h-9 w-9 rounded-full bg-white/[0.06] flex items-center justify-center text-white/70 hover:text-white"><X size={16} /></button>
             </div>
+
+            <div className="flex items-center gap-3 rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 mb-4">
+              <div className="h-14 w-14 rounded-xl bg-white/5 overflow-hidden shrink-0">
+                {selected.media[0] ? <img src={selected.media[0]} alt="" className="h-full w-full object-cover" /> : null}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-white truncate">{selected.title}</p>
+                <p className="text-xs text-white/45 truncate">{selected.sellerName}</p>
+              </div>
+              <p className="text-sm font-black text-white">{selected.priceLabel}</p>
+            </div>
+
+            <div className="space-y-3">
+              {([
+                ["name", "Full name"],
+                ["address", "Address"],
+                ["city", "City"],
+                ["postalCode", "Postal code"],
+                ["country", "Country"],
+              ] as const).map(([key, label]) => (
+                <input
+                  key={key}
+                  value={(shipping as any)[key]}
+                  onChange={(e) => setShipping((s) => ({ ...s, [key]: e.target.value }))}
+                  placeholder={label}
+                  className="w-full rounded-2xl bg-white/[0.05] border border-white/10 px-4 py-3 text-[14px] text-white placeholder:text-white/30 outline-none focus:border-white/20"
+                />
+              ))}
+            </div>
+
+            {buyError && <p className="mt-3 text-sm text-red-400">{buyError}</p>}
+
+            <button
+              onClick={handleBuyCoins}
+              disabled={buyLoading}
+              className="mt-5 w-full rounded-2xl bg-[#E53945] px-5 py-3.5 text-sm font-black text-white hover:bg-[#d32f3c] transition disabled:opacity-60"
+            >
+              {buyLoading ? "Placing order..." : `Pay ${selected.priceLabel}`}
+            </button>
+            <p className="mt-3 text-[11px] text-white/30 text-center leading-relaxed">Your order will be recorded and the seller will be notified. Shipping details are shared for fulfillment.</p>
           </div>
         </div>
-        );
-      })()}
+      )}
 
       <MobileBottomNav />
     </main>
